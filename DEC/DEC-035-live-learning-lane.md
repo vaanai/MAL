@@ -2637,7 +2637,7 @@ Also not measured here: nothing was read from a host; no board disclosure sectio
 
 ### 12. Erratum 1 (2026-11-29, manager24): install details found by the staging dry run
 
-Written 2026-11-29 (`date -u` 2026-11-29T09Z). Source: `/data/mal/hunt-1008/ops/manager24/v4-stage/INSTALL-PLAN.md` and `stage-v4.sh` (sha256 prefix b11f7573), dry validation job #3596 ("STAGED OK", main `0cec4e10a10338738033f8eeedf8b059cf24e91d`; read-only recon jobs #3592 to #3595). Outcome-blind: no H row, board per-day row or host decision was read.
+Written 2026-11-29 (`date -u` 2026-11-29T09Z). Source: `/data/mal/hunt-1008/ops/manager24/v4-stage/INSTALL-PLAN.md` (sha256 prefix 9be04023) and `stage-v4.sh` (sha256 prefix b11f7573), dry validation job #3596 ("STAGED OK", main `0cec4e10a10338738033f8eeedf8b059cf24e91d`; read-only recon jobs #3592 to #3595). Outcome-blind: no H row, board per-day row or host decision was read.
 
 **(a) Since this draft was written, the live executor moved.** On 2026-11-29T02:16:06Z Helm installed executor tree `61f9e125c0cee20f51f486aed9f521e1b729d411` with stake 0.60 SOL and daily stop 1.20 SOL, on Vaan's Helm-chat "Go" (HELM-REPLY-1128-2-GO-done). That install covered the executor part of Am.15 (end_ms 2026-12-31, canary_max_ms 40 d). This step therefore derives its executor config from `live-61f9e125…-s060-b500.json` (sha256 ef589abb…), not from the Am.15 s040 config. The install tree becomes current main `0cec4e10`. Its host code equals `7ab40363` (`git diff 7ab40363 0cec4e10 -- tools/floor_lane_host.py tools/arena_rule_l1_v4.py` is empty), so the §7 host legs carry. Its executor differs only by the code ceilings of PRs #1517 (stake 1.00, daily 1.50) and #1518 (budget 8.0).
 
@@ -2646,7 +2646,7 @@ Written 2026-11-29 (`date -u` 2026-11-29T09Z). Source: `/data/mal/hunt-1008/ops/
 - **Host:** it must also change three keys:
   - `clock_start_ms`: a new bot cannot be registered with a past clock (`tools/arena_paper.py:260-262`). The staged value is 1796212800000 = 2026-12-02T12:00:00Z.
   - `registry` and `ledger_root`: both move into the new root. `ArenaEngine.recover()` loads the open paper positions of every bot in the registry (`tools/arena_paper.py:1144-1160`), so the shared registry would hand v2 positions to the v4 engine.
-- **Units:** both drop-ins also need `ReadWritePaths` for the new state_dir and the new root (`ProtectSystem=strict`). The host drop-in also needs `Environment=GIT_CONFIG_VALUE_0=<new host tree>`.
+- **Units (`ProtectSystem=strict`):** the executor drop-in needs `ReadWritePaths=<new state_dir>` and `ReadOnlyPaths=<new root>` (it only reads the decision log); the host drop-in needs `ReadWritePaths=<new root>` and `Environment=GIT_CONFIG_VALUE_0=<new host tree>`.
 - **First host start:** it needs `--since-hour`. After the first checkpoint, the drop-in is swapped for one without it.
 
 **(c) Section 4's "they stay with the old bridge" option for open v2 positions does not work.** A v4 executor on a fresh state_dir never sells v2 positions, and its first reconcile writes each one off in the lane ledger as `unresolved_intent_10min` with sol_out 0 (`tools/floor_lane_executor.py:448`, `:678-686`). That can trip the daily stop. A second, exit-only v2 process is refused by the per-bot lock (`:394-403`).
@@ -2655,7 +2655,13 @@ Written 2026-11-29 (`date -u` 2026-11-29T09Z). Source: `/data/mal/hunt-1008/ops/
 
 **(d) The new root's refuse-all length (QP-RULING-1126 Q5 "not measured").** In code there is none: with no checkpoint there is no `host_down` span and no blocked pool (`tools/floor_lane_host.py:510-514`, `:524-528`, `:364-368`). The 24 h refuse-all of Am.7 item 3 applies to a restart on the existing root. This is a code reading, not a run, so it stays in §11 as not measured on a host.
 
-**(e) Section 3 (owner's word) is unchanged.** Helm stated on 2026-11-29 (HELM-REPLY-1129-1-host-end) that any host restart needs Vaan's fresh word in Helm chat before its window. The GO HELM-ASK for this step will quote the staged sha256 values and the drain, and Helm puts it to Vaan.
+**(e) Section 3 (owner's word) is unchanged.** Helm stated on 2026-11-29 (HELM-REPLY-1129-1-host-end) that restarting `mal-floor-lane-host` for this window is a separate live action Vaan has not heard about, so Helm will ask him for a fresh word in Helm chat before the chosen window. The GO HELM-ASK for this step will quote the staged sha256 values and the drain, and Helm puts it to Vaan.
+
+**(f) Stale figures elsewhere in this draft, after (a).** These lines were written before the 0.60 install and are superseded:
+- **Section 5, the pre-staged v2 revert config:** it is now the live s060 config on tree `61f9e125c0cee20f51f486aed9f521e1b729d411` (`/etc/mal-floor-lane/live-61f9e125c0cee20f51f486aed9f521e1b729d411-s060-b500.json`), with its old `state_dir` and the old host root, not s040-b500 on `7ab40363`.
+- **Section 6, limits:** the limits carried into v4 are the live ones from HELM-REPLY-1128-2-GO-done: stake 0.60 SOL (`stake_lamports` 600000000), daily stop 1.20 SOL (1200000000), budget 5.00 SOL (5000000000), **wallet floor 0.25 SOL (`wallet_floor_lamports` 250000000)** and max_open 16. This step changes none of them. The "wallet floor 0.75" in sections 6 and 10 does not match the live config. The live value is 0.25, per Helm's read of the installed config. A later stake step (0.75, after the top-up) is its own record under the code ceilings of PRs #1517/#1518.
+- **Section 7, md5 proof at the install head:** section 7's legs ran at `7ab40363`. Before the GO, legs (i)/(ii) (`equiv_v2_v3.py`) and the canary leg (`equiv_canary.py`) are re-run at the real install head `0cec4e10a10338738033f8eeedf8b059cf24e91d`, as the QP condition on #1506 asks (manager job #3605, synthetic fixtures only). Leg (iii) stays spent: the host code at `0cec4e10` equals `7ab40363` (`git diff --stat 7ab40363 0cec4e10 -- tools/floor_lane_host.py tools/arena_paper.py tools/arena_rule_l1.py` is empty).
+- **Not verified:** whether any other lane reads `/var/lib/mal-live/h5-lane/STOP`. The drain in (c) writes that file, so the GO HELM-ASK asks Helm to list which units read it.
 
 **Amendment 15, Erratum 1** (install tree 7ab40363, expected start lines, restage, canary leg, host note) is its own T1 records PR, #1510; it is not part of this amendment.
 
