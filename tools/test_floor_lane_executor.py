@@ -158,7 +158,7 @@ def refusals(br):
 def test_constants_follow_dec035_s2():
     assert X.FLOOR_LANE_STAKE_BOUNDS_LAMPORTS == (20_000_000, 1_000_000_000)
     assert (H.LANE_STAKE_MIN_LAMPORTS, H.LANE_STAKE_MAX_LAMPORTS) == (20_000_000, 30_000_000)  # the H5 lane's own copy is unchanged
-    assert (X.LANE_MAX_OPEN, X.LANE_BUDGET_MAX_LAMPORTS, X.FLOOR_LANE_DAILY_MAX_LAMPORTS, X.LANE_MARK_STALE_MAX_S) == (16, 5_000_000_000, 1_500_000_000, 60)
+    assert (X.LANE_MAX_OPEN, X.LANE_BUDGET_MAX_LAMPORTS, X.FLOOR_LANE_DAILY_MAX_LAMPORTS, X.LANE_MARK_STALE_MAX_S) == (16, 8_000_000_000, 1_500_000_000, 60)
     assert (X.LANE_MAX_OPEN_DEFAULT, X.LANE_BUDGET_DEFAULT_LAMPORTS) == (8, 300_000_000)  # what a block without the keys gets: unchanged
     assert X.LANE_BOT_ID == "floor-lane-1" and X.BOOK_BOT_ID == "l1-floor-v2" and X.FROZEN_SHA == F.FROZEN_SHA
     assert X.LANE_MIN_FEE_RESERVE == 2_100_000 + 160_000 + 1_600_000
@@ -221,7 +221,7 @@ def test_bridge_refuses_stake_mismatch_and_bad_max_open(tmp_path):
         X.FloorLaneBridge(dataclasses.replace(cfg, max_open=17), B.DryPort(1), lane, now_ms=Clock(T0))
 
 
-@pytest.mark.parametrize("k,v", [("max_open", 17), ("budget_lamports", 5_000_000_001), ("daily_loss_lamports", 1_500_000_001), ("mark_stale_s", 61), ("fee_reserve_lamports", 1),
+@pytest.mark.parametrize("k,v", [("max_open", 17), ("budget_lamports", 8_000_000_001), ("daily_loss_lamports", 1_500_000_001), ("mark_stale_s", 61), ("fee_reserve_lamports", 1),
                                  ("bot_id", "h5-lane"), ("surprise", 1)])
 def test_lane_config_only_lowers(tmp_path, k, v):
     raw = lane_raw(tmp_path)
@@ -363,7 +363,7 @@ def test_step_up_bounds_accept_010_stake_060_budget_and_refuse_one_lamport_over(
     cfg, lane, _ = X.make_config(raw)
     assert (lane.stake_lamports, lane.budget_lamports, lane.max_open) == (100_000_000, 600_000_000, 16)
     assert cfg.stake_lamports == 100_000_000 and cfg.total_loss_lamports == 600_000_000 and cfg.per_trade_loss_lamports == 100_000_000 + lane.fee_reserve_lamports
-    for k, v in (("stake_lamports", 1_000_000_001), ("budget_lamports", 5_000_000_001), ("max_open", 17)):
+    for k, v in (("stake_lamports", 1_000_000_001), ("budget_lamports", 8_000_000_001), ("max_open", 17)):
         bad = lane_raw(tmp_path)
         bad["lane"].update(stake_lamports=100_000_000, budget_lamports=600_000_000, max_open=16)
         bad["lane"][k] = v
@@ -1094,7 +1094,7 @@ def test_am5_bounds_accept_ceilings_and_refuse_one_lamport_over(tmp_path):
     assert (lane.budget_lamports, lane.daily_loss_lamports) == (1_200_000_000, 200_000_000)
     assert (cfg.total_loss_lamports, cfg.daily_loss_lamports) == (1_200_000_000, 200_000_000)  # no inner clamp: the C0 table is not used for a lane config
     assert X.FLOOR_LANE_STAKE_BOUNDS_LAMPORTS == (20_000_000, 1_000_000_000) and X.LANE_MAX_OPEN == 16
-    for k, v in (("budget_lamports", 5_000_000_001), ("daily_loss_lamports", 1_500_000_001), ("stake_lamports", 1_000_000_001), ("max_open", 17)):
+    for k, v in (("budget_lamports", 8_000_000_001), ("daily_loss_lamports", 1_500_000_001), ("stake_lamports", 1_000_000_001), ("max_open", 17)):
         bad = lane_raw(tmp_path)
         bad["lane"].update(stake_lamports=STAKE10, budget_lamports=1_200_000_000, daily_loss_lamports=200_000_000, max_open=16)
         bad["lane"][k] = v
@@ -1213,6 +1213,7 @@ STAKE40 = 400_000_000
 DAILY08 = 800_000_000
 STAKE_CEIL = 1_000_000_000  # code ceiling since 2026-11-28
 DAILY_CEIL = 1_500_000_000
+BUDGET_CEIL = 8_000_000_000  # code ceiling since 2026-11-29
 
 
 def _am6_raw(tmp_path, **over):
@@ -1226,8 +1227,8 @@ def test_am6_each_ceiling_accepts_the_max_and_refuses_one_lamport_over(tmp_path)
     cfg, lane, _ = X.make_config(_am6_raw(tmp_path))
     assert (lane.stake_lamports, lane.budget_lamports, lane.daily_loss_lamports, lane.max_open) == (STAKE25, BUDGET21, DAILY05, 16)
     assert (cfg.stake_lamports, cfg.total_loss_lamports, cfg.daily_loss_lamports) == (STAKE25, BUDGET21, DAILY05)
-    assert X.FLOOR_LANE_STAKE_BOUNDS_LAMPORTS == (20_000_000, STAKE_CEIL) and X.LANE_BUDGET_MAX_LAMPORTS == BUDGET50 and X.FLOOR_LANE_DAILY_MAX_LAMPORTS == DAILY_CEIL
-    for k, v in (("stake_lamports", STAKE_CEIL + 1), ("budget_lamports", BUDGET50 + 1), ("daily_loss_lamports", DAILY_CEIL + 1), ("max_open", 17)):
+    assert X.FLOOR_LANE_STAKE_BOUNDS_LAMPORTS == (20_000_000, STAKE_CEIL) and X.LANE_BUDGET_MAX_LAMPORTS == BUDGET_CEIL and X.FLOOR_LANE_DAILY_MAX_LAMPORTS == DAILY_CEIL
+    for k, v in (("stake_lamports", STAKE_CEIL + 1), ("budget_lamports", BUDGET_CEIL + 1), ("daily_loss_lamports", DAILY_CEIL + 1), ("max_open", 17)):
         with pytest.raises(ValueError):
             X.make_config(_am6_raw(tmp_path, **{k: v}))
 
@@ -1320,9 +1321,9 @@ def test_ceiling_budget_5_0_validates(tmp_path):
     assert lane.budget_lamports == BUDGET50 and cfg.total_loss_lamports == BUDGET50
 
 
-def test_ceiling_budget_one_lamport_over_5_0_is_refused(tmp_path):
+def test_ceiling_budget_one_lamport_over_ceiling_is_refused(tmp_path):
     with pytest.raises(X.LaneConfigError):
-        X.make_config(_am6_raw(tmp_path, budget_lamports=BUDGET50 + 1))
+        X.make_config(_am6_raw(tmp_path, budget_lamports=BUDGET_CEIL + 1))
 
 
 def test_presend_at_budget_3_0_allows_10th_open_and_refuses_when_wipe_bound_crosses(tmp_path):
@@ -1349,7 +1350,7 @@ def test_ceilings_040_each_max_accepted_and_one_lamport_over_refused(tmp_path):
     cfg, lane, _ = X.make_config(_am6_raw(tmp_path, stake_lamports=STAKE40, budget_lamports=BUDGET50, daily_loss_lamports=DAILY08))
     assert (lane.stake_lamports, lane.budget_lamports, lane.daily_loss_lamports) == (400_000_000, 5_000_000_000, 800_000_000)
     assert (cfg.stake_lamports, cfg.total_loss_lamports, cfg.daily_loss_lamports) == (400_000_000, 5_000_000_000, 800_000_000)
-    for k, v in (("stake_lamports", STAKE_CEIL + 1), ("budget_lamports", 5_000_000_001), ("daily_loss_lamports", DAILY_CEIL + 1)):
+    for k, v in (("stake_lamports", STAKE_CEIL + 1), ("budget_lamports", 8_000_000_001), ("daily_loss_lamports", DAILY_CEIL + 1)):
         with pytest.raises(ValueError):
             X.make_config(_am6_raw(tmp_path, **{k: v}))
 
@@ -1369,3 +1370,13 @@ def test_ceilings_040_running_config_still_validates(tmp_path):
     cfg, lane, _ = X.make_config(_am6_raw(tmp_path, budget_lamports=4_000_000_000))
     assert (lane.stake_lamports, lane.budget_lamports, lane.daily_loss_lamports) == (STAKE25, 4_000_000_000, DAILY05)
 
+
+
+def test_ceilings_budget_8_0_scale_up_075_config_validates(tmp_path):
+    """2026-11-29: a 0.75 stake / budget 7.00 / daily 1.50 config validates; budget 8.0 is accepted; one lamport over is refused."""
+    cfg, lane, _ = X.make_config(_am6_raw(tmp_path, stake_lamports=750_000_000, budget_lamports=7_000_000_000, daily_loss_lamports=DAILY_CEIL))
+    assert (lane.stake_lamports, lane.budget_lamports, cfg.total_loss_lamports) == (750_000_000, 7_000_000_000, 7_000_000_000)
+    cfg, lane, _ = X.make_config(_am6_raw(tmp_path, budget_lamports=BUDGET_CEIL))
+    assert lane.budget_lamports == BUDGET_CEIL
+    with pytest.raises(ValueError):
+        X.make_config(_am6_raw(tmp_path, budget_lamports=BUDGET_CEIL + 1))
