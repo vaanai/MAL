@@ -2659,7 +2659,7 @@ Written 2026-11-30T19:5xZ by manager24. Records only.
 - **(a) Item C value provenance, quantile ranks.** "below the p98-p99 quantile (32.52 / 44.48)" is one rank off. Over the 102 trades, p98 ≈ 44.48 and p99 ≈ 56.19. 3000 bps (30.0 pp) is below both, so the conclusion is unchanged.
 - **(b) Item C reader cross-check.** Add: a mismatch on the aligned weekly cross-check, where the reader's count differs from recon's `executor_unlisted` over the same window, is **reported as found, with both counts. It is never reconciled away** or explained only in prose. The weekly notebook entry carries both numbers.
 - **(c) Item A owner quote, record.** The 2026-11-28 ~22:30Z MiScusi-chat quote is on record in the manager's state file `ops/manager24/state-manager24.md` and in HELM-ASK-1128-2-GO-scale-s060.md ("Owner's words").
-- **(d) Item D before-ON list, completed from the QP 542819c2 comment:**
+- **(d) Item D before-ON list.** The QP 542819c2 comment on PR #1521 (https://github.com/vaanai/MAL/pull/1521#issuecomment-7287056129) **controls**, including every condition it states (for example, no change to the fallback set while a fallback position is open). The points below are a partial summary only, not a substitute:
   - the union fix, or a binding rule that the fallback set changes only with a lane-stake change;
   - an amendment naming exact values and settling bot_id;
   - a key-ON replay showing that decision rows change only where a `wallet_floor` refusal became a fallback order;
