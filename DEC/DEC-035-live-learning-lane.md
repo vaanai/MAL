@@ -2641,3 +2641,28 @@ The replay gain is +0.000..+0.016 SOL/day: an illustration, not evidence.
 - Fills at 0.75 beyond the first buy, which landed 2026-11-30 with basis +0.751673840 SOL.
 - 429 or latency effects of the guard's extra computation: no extra RPC call is made, per the reviewer's real-path test.
 - Whether the market regime since 2026-11-27 differs.
+
+## Amendment 17 install record and Erratum 1 (2026-11-30)
+
+Written 2026-11-30T19:5xZ by manager24. Records only.
+
+**Install record (item C).** Helm installed the entry-drift guard as staged (HELM-REPLY-1130-2-GO-done: Helm verified the staged files independently before installing).
+- Executor stop at 2026-11-30T19:20:58.511Z, start at 19:20:58Z. PID 2305498 → **2386885**, NRestarts 0. Host PID 3750092 unchanged.
+- Tree `b58c512e7aaeb2dac3c35a494274d1bfa0f07d74`; config `live-b58c512e…-s075-b700-d3000.json`, sha256 d9d9f85d…, matching the staged copy (manager read-only job #3663).
+- Journal start line, 19:20:59Z: `floor_lane_executor mode=live lane_bot=floor-lane-1 book=l1-floor-v2 stake=750000000 rpc_rps=4.0 presend_batch=false canary_max_ms=3456000000 max_entry_drift_bps=3000 fallback_stakes=off`. It equals the expected line in item C.
+- Timing: the open entries were at 07:25:25Z, 07:25:51Z, 14:11:32Z and 16:31:50Z (2026-11-30), so no 24 h time stop fell within ±15 min of the restart.
+- STOP, HALT and the lane STOP were absent before and after. The 5-minute watch was clean.
+- Follow-up: the health watch successor is MiScusi job #3664. LAB_STATE "What is running" carries the restart row. The B 0.75 measure window runs across this restart, as item C says.
+- The daily drift read (item C, `scripts/ops/floor_drift_join.py`) starts with the 2026-12-02 data, run on 2026-12-03. It cannot start earlier because recon book A rows for 2026-11-26..12-01 are under the holdout H seal until 2026-12-02T12:00:00Z.
+
+**Erratum 1 (QP VERDICT 52546400 notes N1, N2; reviewer 52546400 nits).**
+- **(a) Item C value provenance, quantile ranks.** "below the p98-p99 quantile (32.52 / 44.48)" is one rank off. Over the 102 trades, p98 ≈ 44.48 and p99 ≈ 56.19. 3000 bps (30.0 pp) is below both, so the conclusion is unchanged.
+- **(b) Item C reader cross-check.** Add: a mismatch on the aligned weekly cross-check, where the reader's count differs from recon's `executor_unlisted` over the same window, is **reported as found, with both counts. It is never reconciled away** or explained only in prose. The weekly notebook entry carries both numbers.
+- **(c) Item A owner quote, record.** The 2026-11-28 ~22:30Z MiScusi-chat quote is on record in the manager's state file `ops/manager24/state-manager24.md` and in HELM-ASK-1128-2-GO-scale-s060.md ("Owner's words").
+- **(d) Item D before-ON list, completed from the QP 542819c2 comment:**
+  - the union fix, or a binding rule that the fallback set changes only with a lane-stake change;
+  - an amendment naming exact values and settling bot_id;
+  - a key-ON replay showing that decision rows change only where a `wallet_floor` refusal became a fallback order;
+  - fallback trades labelled separately in the daily report, the decay print and any read, but never dropped from a read;
+  - the recon rescales book A to the order's stake or gives fallback trades their own label;
+  - former `wallet_floor` missed rows get their own label.
