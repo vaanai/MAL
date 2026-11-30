@@ -1654,3 +1654,17 @@ def test_real_path_drift_below_limit_sends(tmp_path):
     spot = _real_spot(tmp_path)
     r = RealPath(tmp_path, "send", mark0=spot / 1.1, limit=2000)
     assert r.buy() == (True, None) and len(r.rpc.sent) == 1 and "getBalance" in r.methods()
+
+
+def test_repeated_row_for_a_drift_refused_order_changes_nothing(tmp_path, monkeypatch):
+    br, inner, clk = drift_setup(tmp_path, monkeypatch, 0.3, limit=2000)
+    assert len(refusals(br)) == 1
+    Log(tmp_path).entry(T0 + 500, "o1", pool="P", mark0=DRIFT_MARK0)  # the same order_id again
+    feed(br, clk, T0 + 600)
+    assert len(refusals(br)) == 1 and br.state.attempts == 0 and all(d.get("trades", 0) == 0 for d in br.state.days.values())
+    monkeypatch.setattr(pe, "entry_quote", lambda snap, spend: drift_quote(DRIFT_MARK0, 0.01))
+    Log(tmp_path).entry(T0 + 1000, "o2", pool="Q", mark0=DRIFT_MARK0)
+    feed(br, clk, T0 + 1100)
+    assert br.state.orders["o2"]["status"] == "buy_sent"
+    assert br.state.attempts == 1 and sum(d.get("trades", 0) for d in br.state.days.values()) == 1
+    assert len(refusals(br)) == 1

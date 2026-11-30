@@ -669,8 +669,8 @@ class FloorLaneBridge(F.FloorBridge):
     def _handle_entry_lane(self, row: dict[str, Any]) -> None:
         super().handle_entry(row)
         o = self.state.orders.get(str(row.get("order_id")))
-        if o is not None and o["status"] == "refused" and o.get("refused") == "entry_drift":
-            info = self.port.drift_info(row.get("order_id")) or {}
+        info = self.port.drift_info(row.get("order_id")) or {} if hasattr(self.port, "drift_info") else {}
+        if o is not None and o["status"] == "refused" and o.get("refused") == "entry_drift" and info.get("blocked"):  # `blocked` exists only for THIS handling (cleared after it): a repeated row for the same order_id is a duplicate_entry and changes nothing
             self._log("entry_refused", order_id=str(row.get("order_id")), why="entry_drift", reason="entry_drift", decision_ms=row["ms"], seq=row["seq"],
                       drift_bps=round(info["drift_bps"], 2) if info.get("drift_bps") is not None else None, limit_bps=info.get("limit_bps"))
             # Undo the write-ahead counters of arena_live_bridge.Bridge.handle_entry (attempts + the day's trade count): a refused entry_drift is not a trade and must not eat max_trades_per_day.
