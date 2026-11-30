@@ -2653,7 +2653,7 @@ Written 2026-11-30T19:5xZ by manager24. Records only.
 - Timing: the open entries were at 07:25:25Z, 07:25:51Z, 14:11:32Z and 16:31:50Z (2026-11-30), so no 24 h time stop fell within ±15 min of the restart.
 - STOP, HALT and the lane STOP were absent before and after. The 5-minute watch was clean.
 - Follow-up: the health watch successor is MiScusi job #3664. LAB_STATE "What is running" carries the restart row. The B 0.75 measure window runs across this restart, as item C says.
-- The daily drift read (item C, `scripts/ops/floor_drift_join.py`) starts with the 2026-12-02 data, run on 2026-12-03. It cannot start earlier because recon book A rows for 2026-11-26..12-01 are under the holdout H seal until 2026-12-02T12:00:00Z.
+- The daily drift read (item C, `scripts/ops/floor_drift_join.py`) first runs on 2026-12-03 and covers 2026-11-30 (from the 19:20:58Z start line), 2026-12-01 and 2026-12-02, one output per day. It cannot run earlier because recon book A rows for 2026-11-26..12-01 are under the holdout H seal until 2026-12-02T12:00:00Z. No refusal day is skipped.
 
 **Erratum 1 (QP VERDICT 52546400 notes N1, N2; reviewer 52546400 nits).**
 - **(a) Item C value provenance, quantile ranks.** "below the p98-p99 quantile (32.52 / 44.48)" is one rank off. Over the 102 trades, p98 ≈ 44.48 and p99 ≈ 56.19. 3000 bps (30.0 pp) is below both, so the conclusion is unchanged.
