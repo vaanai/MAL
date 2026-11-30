@@ -1931,3 +1931,145 @@ def test_real_path_fallback_stake_is_the_quoted_and_spent_amount(tmp_path, monke
     r2 = RealPath(tmp_path, "mainreal")
     spends.clear()
     assert r2.buy() == (True, None) and set(spends) == {STAKE}
+
+
+# ------------------------------------------------------------------------------------------------ fallback stakes: refusals that must never use a fallback, start line / start row, late refusals
+def fb_mk2(tmp, clk, inner=None, **kw):
+    """Like fb_mk (wallet short for the lane stake, FB1 would fit) with the fallback stakes handed to the constructor, as run() does."""
+    raw = fb_raw(tmp)
+    write_live_ok(tmp)
+    cfg, lane, live_ok = X.make_config(raw)
+    inner = inner or FakeInner()
+    port = X.FloorLanePort(inner, cfg)
+    br = X.FloorLaneBridge(cfg, port, lane, now_ms=clk, live_ok_path=live_ok, root_checks=False, fallback_stakes=X.parse_fallback_stakes(raw), **kw)
+    inner.balance = lambda: need(br, STAKE) - 1
+    return br, inner
+
+
+def _no_fallback_used(br, inner, why_startswith):
+    assert inner.buys == [] and br._fb_pick is None
+    assert not [r for r in ledger_rows(br.lane_cfg.ledger_path.parent.parent) if r.get("ev") == "send_intent"]
+    assert not any(o.get("stake_fallback") for o in br.state.orders.values())
+    assert refusals(br)[-1]["why"].startswith(why_startswith)
+
+
+def test_fallback_ctor_arg_reaches_port_and_start_row_and_default_start_row_is_unchanged(tmp_path):
+    clk = Clock(T0)
+    br, inner = fb_mk2(tmp_path, clk)
+    assert br.fallback_stakes == (FB1, FB2) and br.port.fallback_stakes == (FB1, FB2)
+    start = [r for r in ledger_rows(tmp_path) if r["ev"] == "start"][0]
+    assert start["lane"]["fallback_stakes_lamports"] == [FB1, FB2]
+    d2 = tmp_path / "plain"
+    d2.mkdir()
+    br2, _ = mk(d2, Clock(T0))
+    start2 = [r for r in ledger_rows(d2) if r["ev"] == "start"][0]
+    assert "fallback_stakes_lamports" not in start2["lane"] and br2.fallback_stakes == ()
+
+
+def test_start_line_echoes_fallback_stakes(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(X.FloorLaneBridge, "run", lambda self, **kw: None)
+    write_live_ok(tmp_path)
+    X.run(fb_raw(tmp_path, a3_record_file=str(tmp_path / "a3.json")), live_flag=True, once=True, root_checks=False, port_factory=lambda cfg: X.FloorLanePort(FakeInner(), cfg), now_ms=Clock(T0), sleep=lambda s: None)
+    line = [x for x in capsys.readouterr().out.splitlines() if x.startswith("floor_lane_executor mode=")][0]
+    assert line.endswith(f"max_entry_drift_bps=off fallback_stakes={FB1},{FB2}")
+    d2 = tmp_path / "b"
+    d2.mkdir()
+    write_live_ok(d2)
+    X.run(lane_raw(d2, a3_record_file=str(d2 / "a3.json")), live_flag=True, once=True, root_checks=False, port_factory=lambda cfg: X.FloorLanePort(FakeInner(), cfg), now_ms=Clock(T0), sleep=lambda s: None)
+    line = [x for x in capsys.readouterr().out.splitlines() if x.startswith("floor_lane_executor mode=")][0]
+    assert line.endswith("max_entry_drift_bps=off fallback_stakes=off")
+
+
+def test_fallback_not_used_under_lane_stop(tmp_path):
+    clk = Clock(T0)
+    br, inner = fb_mk2(tmp_path, clk)
+    (tmp_path / "lane" / "STOP").write_text("stop\n")
+    entry(tmp_path)
+    feed(br, clk)
+    assert inner.buys == [] and br._fb_pick is None and not any(o.get("stake_fallback") for o in br.state.orders.values())
+    assert refusals(br)[-1]["why"] != "wallet_floor"
+
+
+def test_fallback_not_used_under_a3_pause(tmp_path):
+    clk = Clock(T0)
+    a3 = a3_file(tmp_path, {"pins_changed": {"halt": True, "evaluated": True}})
+    br, inner = fb_mk2(tmp_path, clk, a3_record_file=str(a3))
+    entry(tmp_path)
+    feed(br, clk)
+    assert inner.buys == [] and refusals(br)[-1]["why"].startswith("a3_pause") and not any(o.get("stake_fallback") for o in br.state.orders.values())
+
+
+def test_fallback_not_used_with_a_latch(tmp_path):
+    clk = Clock(T0)
+    br, inner = fb_mk2(tmp_path, clk)
+    br._latch("per_trade_loss_cap", "x")
+    entry(tmp_path)
+    feed(br, clk)
+    assert inner.buys == [] and refusals(br)[-1]["why"].startswith("latched:") and not any(o.get("stake_fallback") for o in br.state.orders.values())
+
+
+def test_fallback_not_used_when_lane_full(tmp_path):
+    clk = Clock(T0)
+    br, inner = fb_mk2(tmp_path, clk)
+    other_bot_rows(tmp_path, 8)
+    entry(tmp_path)
+    feed(br, clk)
+    assert inner.buys == [] and [r["why"] for r in refusals(br)] == ["lane_full"] and "o1" not in br.state.orders
+
+
+def test_fallback_not_used_on_lane_budget_presend(tmp_path):
+    clk = Clock(T0)
+    other_bot_rows(tmp_path, 1)
+    other_cash(tmp_path, 270_000_000)
+    br, inner = fb_mk2(tmp_path, clk)
+    entry(tmp_path)
+    feed(br, clk)
+    assert inner.buys == [] and refusals(br)[-1]["why"] == "lane_budget_presend" and "o1" not in br.state.orders
+
+
+def test_late_refusal_after_a_fallback_pick_logs_the_picked_stake_and_sends_nothing(tmp_path, monkeypatch):
+    clk = Clock(T0)
+    br, inner = fb_mk2(tmp_path, clk)
+    monkeypatch.setattr(B.Bridge, "_presend_refusal", lambda self, row: "stale_decision")
+    entry(tmp_path)
+    feed(br, clk)
+    assert inner.buys == [] and br.state.orders["o1"]["status"] == "refused" and br.state.orders["o1"]["stake_lamports"] == FB1
+    r = refusals(br)[-1]
+    assert r["why"] == "stale_decision" and r["presend"] is True and r["stake_lamports"] == FB1 and r["stake_fallback"] is True
+    assert br._fb_pick is None
+
+
+def _fb_drift_setup(tmp_path, monkeypatch, drift, limit=2000):
+    monkeypatch.setattr(pe, "entry_quote", lambda snap, spend: drift_quote(DRIFT_MARK0, drift, spend=spend))  # the quote follows the spend (the fallback size)
+    clk = Clock(T0)
+    raw = fb_raw(tmp_path, max_entry_drift_bps=limit)
+    write_live_ok(tmp_path)
+    inner = DriftInner()
+    cfg, lane, live_ok = X.make_config(raw)
+    port = X.FloorLanePort(inner, cfg)
+    port.max_entry_drift_bps = X.parse_max_entry_drift_bps(raw)
+    br = X.FloorLaneBridge(cfg, port, lane, now_ms=clk, live_ok_path=live_ok, root_checks=False, fallback_stakes=X.parse_fallback_stakes(raw))
+    inner.balance = lambda: need(br, STAKE) - 1
+    lg = Log(tmp_path)
+    lg.start(T0 - 1000)
+    lg.entry(T0, "o1", pool="P", mark0=DRIFT_MARK0)
+    feed(br, clk)
+    return br, inner, clk
+
+
+def test_fallback_then_drift_refusal_undoes_once_and_never_retries_a_smaller_stake(tmp_path, monkeypatch):
+    br, inner, clk = _fb_drift_setup(tmp_path, monkeypatch, 0.3)
+    o = br.state.orders["o1"]
+    assert o["status"] == "refused" and o["refused"] == "entry_drift" and o["stake_fallback"] is True and o["stake_lamports"] == FB1
+    assert inner.sends == 0 and inner.buys == [] and br.state.bought == [] and br.open_orders() == {}
+    assert br.state.attempts == 0 and all(d.get("trades", 0) == 0 for d in br.state.days.values())  # undone exactly once (not -1)
+    drift_rows = [r for r in refusals(br) if r["why"] == "entry_drift"]
+    assert len(drift_rows) == 1 and drift_rows[0]["stake_lamports"] == FB1 and drift_rows[0]["stake_fallback"] is True
+    assert br._fb_pick is None
+    Log(tmp_path).entry(T0 + 500, "o1", pool="P", mark0=DRIFT_MARK0)  # the same order again: a duplicate, nothing changes
+    feed(br, clk, T0 + 600)
+    assert br.state.attempts == 0 and all(d.get("trades", 0) == 0 for d in br.state.days.values()) and inner.sends == 0
+    assert len([r for r in refusals(br) if r["why"] == "entry_drift"]) == 1
+    with br.lane.locked():
+        view = H.lane_fold(br.lane.read(), br._lane_marks, T0 + 700, 60.0, "floor-lane-1")
+    assert view.open == {} and view.cost == 0
