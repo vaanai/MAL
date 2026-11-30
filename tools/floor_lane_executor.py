@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 from tools import arena_live_bridge as B
+from tools.arena_declog import utc_day
 from tools import floor_entry_drift as D
 from tools import floor_arena_executor as F
 from tools import h5_arena_executor as h5a
@@ -672,6 +673,15 @@ class FloorLaneBridge(F.FloorBridge):
             info = self.port.drift_info(row.get("order_id")) or {}
             self._log("entry_refused", order_id=str(row.get("order_id")), why="entry_drift", reason="entry_drift", decision_ms=row["ms"], seq=row["seq"],
                       drift_bps=round(info["drift_bps"], 2) if info.get("drift_bps") is not None else None, limit_bps=info.get("limit_bps"))
+            # Undo the write-ahead counters of arena_live_bridge.Bridge.handle_entry (attempts + the day's trade count): a refused entry_drift is not a trade and must not eat max_trades_per_day.
+            # Floor lane code only (arena_live_bridge.py is unchanged). Same day key and scope as the write-ahead (`last_action_ms` = its `now`).
+            if o.get("live") and isinstance(o.get("last_action_ms"), int):
+                d = self.state.days.get(utc_day(o["last_action_ms"]))
+                if d is not None and d.get("trades", 0) > 0:
+                    d["trades"] -= 1
+                if self.state.attempts > 0:
+                    self.state.attempts -= 1
+                self._save()
         if self.lane is not None and o is not None and o["status"] == "refused" and o.get("send_ms") is not None:
             # the port refused after the write-ahead (a lane race, a gate or an executor skip, whatever the label): nothing was sent. Close the intent if one was written, release the mint.
             if o["mint"] in self.state.bought:

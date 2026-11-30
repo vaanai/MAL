@@ -1561,3 +1561,96 @@ def test_run_threads_the_key_to_the_live_port(tmp_path):
 
     X.run(raw, live_flag=True, once=True, root_checks=False, port_factory=factory, now_ms=Clock(T0), sleep=lambda s: None)
     assert seen and seen[0].max_entry_drift_bps == 1234
+
+
+def test_refused_entry_drift_leaves_counters_orders_and_lane_unchanged(tmp_path, monkeypatch):
+    """Review A: the write-ahead's attempts / daily trade count are undone; nothing open, in flight or held in the lane."""
+    br, inner, _ = drift_setup(tmp_path, monkeypatch, 0.3, limit=2000)
+    assert br.state.orders["o1"]["status"] == "refused" and br.state.orders["o1"]["refused"] == "entry_drift"
+    assert br.state.attempts == 0 and all(d.get("trades", 0) == 0 for d in br.state.days.values())
+    assert br.state.bought == [] and br.open_orders() == {} and inner.held == {} and inner.buys == []
+    with br.lane.locked():
+        view = H.lane_fold(br.lane.read(), br._lane_marks, T0 + 100, 60.0, "floor-lane-1")
+    assert view.open == {} and view.cost == 0 and view.pnl == 0
+    saved = json.loads((tmp_path / "state" / "bridge-state-live.json").read_text()) if (tmp_path / "state" / "bridge-state-live.json").exists() else None
+    if saved is not None:
+        assert saved.get("attempts", 0) == 0
+
+
+def test_a_sent_entry_still_counts_its_trade(tmp_path, monkeypatch):
+    br, inner, _ = drift_setup(tmp_path, monkeypatch, 0.1, limit=2000)
+    assert br.state.attempts == 1 and sum(d.get("trades", 0) for d in br.state.days.values()) == 1
+
+
+# ------------------------------------------------------------------------------------------------ entry drift guard on the REAL LiveExecutor.handle_signal path (review B)
+class RealPath:
+    """The real make_live_port BridgeExecutor (probe_live.LiveExecutor.handle_signal) over the probe tests' fake chain, inside FloorLanePort. `wrapped=False` removes the two
+    instance wrappers (the main-equivalent port)."""
+
+    def __init__(self, tmp, tag, *, wrapped=True, mark0=None, limit=None):
+        from tools.test_floor_lane_presend_batch import _stack, make_rpc, RPS
+
+        Keypair, _, _, mint, _, _ = _stack()
+        self.mint, self.clk = mint, Clock(T0)
+        d = Path(tmp) / tag
+        d.mkdir()
+        write_live_ok(d)
+        cfg, _lane, _ok = X.make_config(lane_raw(d))
+        kp = Keypair.from_seed(bytes(range(32)))
+        self.rpc = make_rpc(self.clk, mint, str(kp.pubkey()), {}, 500_000_000)
+        limited = pe.LimitedRpc(self.rpc, rps=RPS, max_rps=5.0, clock=lambda: self.clk.t / 1000.0, sleep=lambda s: setattr(self.clk, "t", self.clk.t + int(round(s * 1000))))
+        self.inner = B.make_live_port(cfg, limited, kp, now_ms=self.clk)
+        self.port = X.FloorLanePort(self.inner, cfg, pre_buy=lambda o: None)
+        if not wrapped:
+            for k in ("_snapshot", "_balance"):
+                del self.inner.ex.__dict__[k]
+        self.port.max_entry_drift_bps = limit
+        if mark0 is not None:
+            self.port.note_entry({"order_id": "o1", "meta": {"mark0": mark0}})
+
+    def buy(self):
+        return self.port.buy({"order_id": "o1", "mint": self.mint, "decision_ms": self.clk.t - 100, "stake_lamports": STAKE})
+
+    def methods(self):
+        return [m for m, _ in self.rpc.log]
+
+
+def _real_spot(tmp):
+    """The pool spot the real quote sees (price at quote / mark0 = 1 + drift, so a probe mark0 of 1e-8 gives spot = 1e-8 x (1 + drift))."""
+    r = RealPath(tmp, "probe", mark0=1e-8)
+    assert r.buy()[0] is True
+    d = r.port.drift_info("o1")["drift_bps"]
+    return 1e-8 * (1 + d / 1e4)
+
+
+def test_real_path_key_absent_is_identical_to_the_unwrapped_port(tmp_path):
+    pytest.importorskip("solders")
+    spot = _real_spot(tmp_path)
+    outs = []
+    for tag, wrapped in (("wrapped", True), ("plain", False)):
+        r = RealPath(tmp_path, tag, wrapped=wrapped, mark0=spot / 1.5)
+        res = r.buy()
+        outs.append((res, r.methods(), [b for _, b in r.rpc.sent], dict(r.inner.ex.state.pending), r.inner.ex.state.attempts, list(r.inner.ex.state.bought)))
+    assert outs[0][0] == (True, None) and outs[0][2]  # a real signed buy went out
+    assert outs[0][1:] == outs[1][1:]  # same RPC calls, same signed bytes, same executor state
+
+
+def test_real_path_drift_above_limit_refuses_with_no_balance_read_or_send(tmp_path):
+    pytest.importorskip("solders")
+    spot = _real_spot(tmp_path)
+    r = RealPath(tmp_path, "block", mark0=spot / 1.1, limit=500)  # about +1000 bps
+    res = r.buy()
+    assert res == (False, "entry_drift")
+    m = r.methods()
+    assert "getBalance" not in m and "sendTransaction" not in m and r.rpc.sent == []
+    ex = r.inner.ex
+    assert not ex.state.pending and not ex.state.open and ex.state.attempts == 0 and ex.state.bought == []
+    info = r.port.drift_info("o1")
+    assert info["blocked"] is True and info["limit_bps"] == 500 and 900 < info["drift_bps"] < 1100
+
+
+def test_real_path_drift_below_limit_sends(tmp_path):
+    pytest.importorskip("solders")
+    spot = _real_spot(tmp_path)
+    r = RealPath(tmp_path, "send", mark0=spot / 1.1, limit=2000)
+    assert r.buy() == (True, None) and len(r.rpc.sent) == 1 and "getBalance" in r.methods()
