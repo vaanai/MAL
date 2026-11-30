@@ -2555,3 +2555,67 @@ Written 2026-11-28T11:4xZ (`date -u` 11:46:55Z) by the manager, after the resume
 - **Notices.** Helm: HELM-REPLY-1128-1 answered by `/data/mal/hunt-1008/push-1016/hunt29/p1/HELM-ASK-1128-1-a3-pump-repin-answer.md` (agree hold; already holding; re-pin after review; no Helm install). The resume FYI to Helm is the section "Update 2026-11-28T10:0xZ: re-pinned; FLOOR entries clear (FYI, no action)" of that file (sha256 `874a7c67540967669218a9bb74869ac836a0bed20ede77237df74b6d3042cd18` as of 2026-11-28 11:4xZ). Owner notice (QP-1128 Q4): the manager's session message at the resume and notebook `n_nlreg-gt7HJRKw`. These are notices, not approvals.
 
 No book has cleared the promotion gate. floor-lane-1 has not cleared the promotion gate.
+
+## Amendment 17 (2026-11-30): floor-lane-1 executor steps of 2026-11-29 and 2026-11-30 (record), and the entry-drift guard ON at 3000 bps
+
+**Status.** Items A and B are records of installs already made on the owner's word. Item C authorises one executor config key, `max_entry_drift_bps` 3000, only after QP OK and REVIEWER APPROVE on this PR at its exact head and a Helm install. Item D authorises nothing. Written 2026-11-30T18:2xZ (`date -u` 18:21:16Z) by manager24 at main `b58c512e7aaeb2dac3c35a494274d1bfa0f07d74`. Amendment 16 is the open DRAFT on PR #1509, so this is Amendment 17. No book has cleared the promotion gate. Nothing here says FLOOR makes money.
+
+### A. Record: stake 0.60 / daily stop 1.20 (2026-11-29)
+- **Owner's word.** Vaan to the manager in MiScusi chat, 2026-11-28 ~22:30Z: "as long as these things are pointed in the direction of profit, they're in my best interest and you have the go for them". Vaan's Helm-chat "Go" is recorded in HELM-REPLY-1128-2-GO-done.
+- **Code.** PR #1517 (stake ceiling 1.00, daily ceiling 1.50), merged at `61f9e125`.
+- **Install.** Helm, executor only, 2026-11-29T02:16:06Z. Tree `61f9e125c0cee20f51f486aed9f521e1b729d411`; config `live-61f9e125…-s060-b500.json`, sha256 ef589abb…; executor PID 1302448. Start line: `stake=600000000 rpc_rps=4.0 presend_batch=false canary_max_ms=3456000000`. The same config carried the Am.15 executor clocks (end_ms 2026-12-31, canary 40 d). Budget 5.00, wallet floor 0.25 and max_open 16 were unchanged.
+
+### B. Record: stake 0.75 / daily stop 1.50 / budget 7.00 (2026-11-30)
+- **Owner's word.** Vaan in Helm chat, ~2026-11-30T16:22Z, verbatim from HELM-REPLY-1130-1-GO-done: "Yea were like figuring out what's most profitable I think we might try to do something where we go a couple 0.75 trades and then the rest a lower number just so we don't miss too many trades or something and adding some guards and whatnot, so you have my yes for all that stuff and any of this new stuff".
+- **Code.** PR #1518 (budget code ceiling 5.0 → 8.0), merged at `0cec4e10`.
+- **Install.** Helm, executor only, 2026-11-30T16:24:10Z. Tree `0cec4e10a10338738033f8eeedf8b059cf24e91d`; config `live-0cec4e10…-s075-b700.json`, sha256 d515d932…. It differs from ef589abb in three keys only: stake 750000000, daily_loss 1500000000, budget 7000000000. Executor PID 2305498. Start line: `stake=750000000 rpc_rps=4.0 presend_batch=false canary_max_ms=3456000000`. The host was not restarted.
+- **Why the step came before the owner's top-up.** The executor's `committed_loss_stop` (`tools/floor_arena_executor.py:241-253`) refuses an entry when the following exceeds the budget: max(0, −realized), plus the sum over open positions of (stake + 0.00386 SOL), plus the new position. Realized gains add no headroom.
+  - So at 0.60 / 5.00 the lane holds at most 8 open positions. It refused 9 signals on 11-29 for that reason (bridge rows `entry_refused committed_loss_stop`, job #3616).
+  - A replay with this rule (`ops/reports/2026-11-29/floor-review/capsim2.py`) gives about +0.30 SOL/day at 0.60 / 5.00 and about +0.39 at 0.75 / 7.00 on ~5.6 SOL capital. Inputs: 14 days of real signals; returns resampled from the 90 real closes at stake 0.25+ (in-sample, no fail-model legs); impact subtracted. **This is an illustration, not evidence.**
+- **The owner's mixed-size idea.** A few 0.75 positions with the rest small (capsim3) earned less in the same replay (+0.21..+0.31 SOL/day), so it was not built. The "fill" variant (the lane stake, else a smaller stake only on a wallet-floor refusal) is code PR #1521. It is merged OFF; see D.
+- **Measurement and step-back** (fixed before the first 0.75 buy; `/data/mal/hunt-1008/ops/manager24/s075/MEASURE-PLAN.md`). `tools/floor_fills_vs_model.py` runs at 5 and at 10 closed 0.75 trades and daily, against the baseline of 102 live trades (jobs #3628-#3630): own fill vs own quote median −0.02 pp, max +0.42 pp. Revert to the s060 config (remove the s075 drop-in; no ask needed) on any of these:
+  - any non-transient buy or sell failure;
+  - over the first 10 buys, a fill-vs-quote median above +1.0 pp, or any single buy above +5 pp;
+  - a sell-vs-quote median more than 2 pp below over the first 10 exits;
+  - Am.13 Y2.
+
+  First-10 returns are not a trigger.
+
+### C. Entry-drift guard ON: `max_entry_drift_bps` 3000
+- **Code.** PR #1519, opt-in guard: it refuses a buy whose quote is more than N bps above the model price at the decision print. PR #1520 adds the start-line echo and an `entry_drift` line in the §5 daily report. PR #1521 adds the fallback stakes, OFF.
+  - All three are merged at main `b58c512e`, each with REVIEWER APPROVE and QP OK at its exact head.
+  - md5 decision-equivalence at each head (jobs #3639, #3642, #3659): legs (i)/(ii) `72d36014bc21820149f39acb99348b95` and canary `2f591f6e5d3a777860d385461640e999`, IDENTICAL.
+- **Value: 3000 bps (+30%) as a risk cap, chosen from the drift distribution alone** (QP pr1519-qp-09162b0c, "before ON": at least 3000 bps). Over the 102 live trades, slip_pp (live entry vs the model price at the decision) has a median near 0, and 4 trades are above 30 pp.
+  - The outcome split (slip > 20 pp: n 5, mean −17.0% vs +8.8%) is a cut chosen after looking. It is **not** P&L or gate evidence, and it does not set this value.
+  - A 2000 bps filter would need a pre-registered forward holdout first: at least 10 future trades above 2000 bps (QP).
+- **Why the guard and not speed.** The entry-race study (`ops/reports/2026-11-30/entry-race/REPORT.md`; 80 trades with on-chain windows) found the following on the 5 jump trades:
+  - The pool price was already +11% at decision slot +1 and +37% at +2, before the host received the print.
+  - No send-path change reaches that. presend_batch plus Helius Sender is worth about ±0.01 SOL/day.
+- **Staged** (job #3660; nothing live touched):
+  - Tree `/usr/local/lib/mal-floor-lane-executor/b58c512e7aaeb2dac3c35a494274d1bfa0f07d74`: HEAD equal, 0 dirty, root.
+  - Config `live-b58c512e…-s075-b700-d3000.json`, sha256 **d9d9f85dd4b1ca3e7a4bfb4706dd484bcf194823ee5ad6d3e20a6629b4c62378**. It equals d515d932 plus the one top-level key `"max_entry_drift_bps": 3000`; `make_config` and `parse_max_entry_drift_bps` validate it (3000).
+  - Drop-in `/etc/mal-floor-lane/staged-d3000/zzzzzzzzzzz-s075-b700-d3000.conf` (11 z), sha256 b11117f99c54a2be55bf9ee593765bf8ad430390a7a27ea3adec3585a099309d.
+  - Expected start line: `stake=750000000 rpc_rps=4.0 presend_batch=false canary_max_ms=3456000000 max_entry_drift_bps=3000 fallback_stakes=off`.
+- **What else changes with this tree.** On every measurable buy, `buy_sent` carries `drift_bps`. The start line gains two fields (append only; hourly greps match on prefix and mid-line fields; reviewer, pr1520). Nothing else changes: stake, budget, daily stop, wallet floor, max_open, exits, A3, STOP files, host, clocks.
+- **Tracking (QP conditions).**
+  - `entry_drift` refusals are their own category in the §5 report (PR #1520) and in the manager's hourly and daily reads.
+  - The §5 "sends" line still counts them: readers subtract the `entry_drift` count.
+  - The refused orders' sim outcome is read by a fixed manager read. `osb_live_extract.py` stays sealed (SEALS-BRIEF (o)), so no line in it changes. Each day the manager joins `entry_refused entry_drift` order_ids from the bridge log to book A's outcome for the same entry (the missed tracker, `ops/manager24/missed-tracker.py`, which values sim-only rows at 0.25), and reports count and flat/pressure SOL per week.
+  - EXP-029 Erratum 1g S stays: no read is ever scored as if the guard had been on before its start line.
+- **Review.** At 10 `entry_drift` refusals or 2026-12-31, whichever comes first, the manager reports the joined sim outcome. Changing the value needs a new amendment.
+- **Step-back.** Remove `zzzzzzzzzzz-s075-b700-d3000.conf`, daemon-reload, restart the executor. That returns to the s075 config on `0cec4e10`. No ask is needed.
+
+### D. Fallback stakes: merged OFF, not authorised
+`fallback_stakes_lamports` (PR #1521) stays absent. QP 542819c2 lists what is owed before ON:
+- a union fix, so fallback closes stay in the QP-RULING-1118 brake window across restarts (or a binding rule that the fallback set changes only with a lane-stake change);
+- an amendment naming exact values, which also settles whether this needs a new bot_id;
+- a key-ON replay showing that decision rows change only where a `wallet_floor` refusal became a fallback order;
+- separate labels in the daily report, the decay print, recon and the missed rows.
+
+The replay gain is +0.000..+0.016 SOL/day: an illustration, not evidence.
+
+### E. Not measured
+- The guard's P&L effect.
+- Fills at 0.75 beyond the first buy, which landed 2026-11-30 with basis +0.751673840 SOL.
+- 429 or latency effects of the guard's extra computation: no extra RPC call is made, per the reviewer's real-path test.
+- Whether the market regime since 2026-11-27 differs.
