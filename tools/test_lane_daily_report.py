@@ -190,3 +190,36 @@ def test_daily_stop_status_is_labelled_cost_basis(tmp_path):
     with l.locked():
         l.append({"ev": "snap", "ts_ms": D0, "day": DAY, "pnl_lamports": 0, "pnl_cost_lamports": 0, "estimated": False})
     assert report(tmp_path)["lane"]["daily_stop"]["status"] == "ok (cost-basis, no marks)"
+
+
+def _ref(ts, drift, why="entry_drift", lane="floor-lane-1", **kw):
+    r = {"kind": "entry_refused", "mode": "live", "bot_id": "l1-floor-v2", "lane_bot_id": lane, "order_id": f"o{ts}", "why": why, "reason": why, "ts_ms": ts, "decision_ms": ts - 5}
+    if drift is not None:
+        r["drift_bps"] = drift
+    return {**r, **kw}
+
+
+def test_entry_drift_refusals_are_their_own_category(tmp_path):
+    l = led(tmp_path)
+    intent(l, "M1", T0, "s1")
+    bl = tmp_path / "bl.jsonl"
+    rows = [_ref(T0 + 1, 120.5), _ref(T0 + 2, 300.0), _ref(T0 + 3, None), _ref(T0 + 4, 50.0, why="stale_decision"), _ref(T0 + 5, 9.0, lane="other-lane"),
+            _ref(T0 + 6, 9.0, mode="dry"), _ref(D1 + 1, 999.0), _ref(D0 - 1, 888.0)]
+    bl.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    rep = R.build(l.path, DAY, [bl])
+    e = rep["bots"]["floor-lane-1"]["entry_drift_refusals"]
+    assert e == {"n": 3, "drift_bps_n": 2, "drift_bps_median": 210.25, "drift_bps_max": 300.0}
+    out = R.summary(rep).splitlines()
+    assert out[-1].startswith("entry_drift refusals floor-lane-1: 3 (not trades;") and "max 300.0" in out[-1]
+    assert out[-2].startswith("lane: ")  # existing lines come first and keep their order
+
+
+def test_no_entry_drift_refusals_reads_zero_and_existing_lines_unchanged(tmp_path):
+    l = led(tmp_path)
+    intent(l, "M1", T0, "s1")
+    rep = R.build(l.path, DAY)
+    e = rep["bots"]["floor-lane-1"]["entry_drift_refusals"]
+    assert e["n"] == 0 and e["drift_bps_median"] == R.NA and e["drift_bps_max"] == R.NA
+    out = R.summary(rep).splitlines()
+    assert len(out) == 4 and out[0].startswith(f"{DAY} floor-lane-1: sends 1") and out[1].startswith("  gap: landing delay") and out[2].startswith("lane: ")
+    assert out[3] == f"entry_drift refusals floor-lane-1: 0 (not trades; drift_bps median {R.NA}, max {R.NA}, n with drift_bps 0)"

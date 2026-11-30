@@ -555,9 +555,9 @@ class FloorLaneBridge(F.FloorBridge):
     """FloorBridge plus the lane. With a DRY config it adds nothing (no ledger is read or written). With a live config the shared lane ledger is read under its lock before every send."""
 
     def __init__(self, cfg: B.Config, port: B.OrderPort, lane_cfg: H.LaneConfig, *, now_ms: Callable[[], int] | None = None, live_ok_path: str | Path = LIVE_OK_DEFAULT,
-                 tier_path: Path = B.TIER_PATH, root_checks: bool = True, close_blocked: Callable[[str], bool | None] | None = None, dry_replay_caps: bool = False, a3_record_file: str = "", bot_lock: Any = None, a3_floor_flag_list: bool = False, expected_q_star: int | None = None, expected_tp: float | None = None) -> None:
+                 tier_path: Path = B.TIER_PATH, root_checks: bool = True, close_blocked: Callable[[str], bool | None] | None = None, dry_replay_caps: bool = False, a3_record_file: str = "", bot_lock: Any = None, a3_floor_flag_list: bool = False, expected_q_star: int | None = None, expected_tp: float | None = None, fallback_stakes: Sequence[int] = ()) -> None:
         self.lane_cfg = lane_cfg
-        self._fallback_stakes: tuple[int, ...] = ()
+        self._fallback_stakes: tuple[int, ...] = tuple(int(x) for x in fallback_stakes)
         self._fb_pick: int | None = None  # set by floor_problem during ONE handle_entry, applied to that order in _presend_refusal, cleared in handle_entry's finally
         self.lane: FloorLaneLedger | None = None
         self._lane_bot_lock: Any = None
@@ -584,9 +584,11 @@ class FloorLaneBridge(F.FloorBridge):
             assert isinstance(port, FloorLanePort)
             port.pre_buy = self._lane_pre_buy
             port.on_error = self._latch
+            port.fallback_stakes = self._fallback_stakes
             self._lane_record("start", "", code_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), frozen_sha=FROZEN_SHA, book=cfg.bot_id,
                               lane={"bot_id": LANE_BOT_ID, "stake_lamports": lane_cfg.stake_lamports, "max_open": lane_cfg.max_open, "budget_lamports": lane_cfg.budget_lamports,
-                                    "daily_loss_lamports": lane_cfg.daily_loss_lamports, "fee_reserve_lamports": lane_cfg.fee_reserve_lamports, "mark_stale_s": lane_cfg.mark_stale_s},
+                                    "daily_loss_lamports": lane_cfg.daily_loss_lamports, "fee_reserve_lamports": lane_cfg.fee_reserve_lamports, "mark_stale_s": lane_cfg.mark_stale_s,
+                                    **({"fallback_stakes_lamports": list(self._fallback_stakes)} if self._fallback_stakes else {})},
                               **({"a3_floor_flag_list": True} if self.a3_floor_flag_list else {}))
             self._lane_reconcile(self.now_ms(), force=True)
 
@@ -646,7 +648,7 @@ class FloorLaneBridge(F.FloorBridge):
         return super()._presend_refusal(row)
 
     def _log(self, kind: str, **kw: Any) -> None:
-        if kind in ("buy_sent", "buy_port_refused"):
+        if kind in ("buy_sent", "buy_port_refused", "entry_refused"):
             o = self.state.orders.get(str(kw.get("order_id")))
             if o is not None and o.get("stake_fallback") is True:
                 kw["stake_lamports"] = o["stake_lamports"]  # the parent's log call carries its local (lane) stake
@@ -991,9 +993,9 @@ def run(raw: Mapping[str, Any], *, live_flag: bool, once: bool = False, root_che
     port = (port_factory or functools.partial(build_live_port, rpc_rps=rpc_rps, **({"presend_batch": True} if parse_presend_batch(raw) else {})))(cfg) if live_flag else B.DryPort(cfg.dry_balance_lamports)
     if live_flag and isinstance(port, FloorLanePort):
         port.max_entry_drift_bps = parse_max_entry_drift_bps(raw)  # already validated by make_config; None = guard off
-    br = FloorLaneBridge(cfg, port, lane, now_ms=now_ms, live_ok_path=live_ok, root_checks=root_checks, a3_record_file=a3_file, bot_lock=lock, a3_floor_flag_list=a3_fl, expected_q_star=F.expected_q_star(raw), expected_tp=F.expected_tp(raw))
-    br.fallback_stakes = parse_fallback_stakes(raw)  # already validated by make_config; () = off
-    print(f"floor_lane_executor mode={cfg.mode} lane_bot={LANE_BOT_ID} book={cfg.bot_id} stake={cfg.stake_lamports} rpc_rps={rpc_rps} presend_batch={str(parse_presend_batch(raw)).lower()} canary_max_ms={cfg.canary_max_ms}", flush=True)
+    fb = parse_fallback_stakes(raw)  # already validated by make_config; () = off
+    br = FloorLaneBridge(cfg, port, lane, now_ms=now_ms, live_ok_path=live_ok, root_checks=root_checks, a3_record_file=a3_file, bot_lock=lock, a3_floor_flag_list=a3_fl, expected_q_star=F.expected_q_star(raw), expected_tp=F.expected_tp(raw), fallback_stakes=fb)
+    print(f"floor_lane_executor mode={cfg.mode} lane_bot={LANE_BOT_ID} book={cfg.bot_id} stake={cfg.stake_lamports} rpc_rps={rpc_rps} presend_batch={str(parse_presend_batch(raw)).lower()} canary_max_ms={cfg.canary_max_ms} max_entry_drift_bps={parse_max_entry_drift_bps(raw) or 'off'} fallback_stakes={','.join(str(x) for x in fb) or 'off'}", flush=True)
     kw = {"sleep": sleep} if sleep is not None else {}
     br.run(once=once, **kw)
     return 0
