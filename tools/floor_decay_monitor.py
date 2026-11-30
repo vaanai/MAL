@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import json
 import statistics
+from fractions import Fraction
 import sys
 from pathlib import Path
 from typing import Any, Sequence
@@ -44,8 +45,10 @@ FAR = 1 << 62
 S010 = 100_000_000  # 0.10 SOL
 
 
-def start_stakes(rows: list[dict[str, Any]]) -> list[tuple[int, int]]:
-    """(ts_ms, stake_lamports) of every ledger `start` row that carries a stake (top level or lane.stake_lamports), in ledger order."""
+def start_stakes(rows: list[dict[str, Any]]) -> list[tuple]:
+    """(ts_ms, stake_lamports) of every ledger `start` row that carries a stake (top level or lane.stake_lamports), in ledger order.
+    A start row that carries a non-empty lane.fallback_stakes_lamports (opt-in fallback stakes of floor_lane_executor) gets a third element, the tuple of those stakes;
+    without that key the tuples are the 2-tuples they always were."""
     out = []
     for r in rows:
         if r.get("ev") != "start":
@@ -53,7 +56,11 @@ def start_stakes(rows: list[dict[str, Any]]) -> list[tuple[int, int]]:
         lane = r.get("lane") if isinstance(r.get("lane"), dict) else {}
         st = r.get("stake_lamports") if isinstance(r.get("stake_lamports"), int) else lane.get("stake_lamports")
         if isinstance(st, int) and not isinstance(st, bool):
-            out.append((R._i(r.get("ts_ms")), st))
+            fb = lane.get("fallback_stakes_lamports")
+            if isinstance(fb, list) and fb and all(isinstance(x, int) and not isinstance(x, bool) and x > 0 for x in fb):
+                out.append((R._i(r.get("ts_ms")), st, tuple(fb)))
+            else:
+                out.append((R._i(r.get("ts_ms")), st))
     return out
 
 
@@ -80,7 +87,7 @@ def closed_events(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def evaluate(events: list[dict[str, Any]], stake_default: int | None = None, starts: Sequence[tuple[int, int]] = (), _prefix: bool = False) -> dict[str, Any]:
+def evaluate(events: list[dict[str, Any]], stake_default: int | None = None, starts: Sequence[tuple] = (), _prefix: bool = False) -> dict[str, Any]:
     """s and the population start come from the ledger `start` rows (ruling A1: a stake change starts a new population at its start line):
     s = the stake of the latest start row; the population start = the first start of the trailing run of start rows at that stake (a restart at the same stake,
     as in Am.12, continues the population). With no start row: s = --stake-lamports, else the stake of the latest intent; population start = 0.
@@ -88,10 +95,19 @@ def evaluate(events: list[dict[str, Any]], stake_default: int | None = None, sta
     Which closes count. COUNTED in the window, X2 and its HWM: closes whose send_intent stake == s and whose intent is at or after the population start
     (a close with no intent in the ledger is counted, at stake s, if it closes at or after the start; the number is printed). NOT COUNTED there: a carried-over close
     at another stake, or of an intent before the population start (0.10 and 0.25 trades are never mixed in a window); it counts toward lifetime and Y2 only.
-    The window is the last 20 counted closes by close order."""
+    The window is the last 20 counted closes by close order.
+
+    Fallback stakes (opt-in, QP-RULING-1118 needs a QP OK for this extension): when the latest start row carries lane.fallback_stakes_lamports, a close after the population
+    start whose intent stake is one of them counts exactly like a close at s. Thresholds are unchanged. A window that holds only closes at s (or with no intent) is judged in integers
+    as before; a window that holds a fallback close is judged per trade in units of that trade's own stake: X1 sum(r_i / stake_i) <= -1, Y1 <= -3 (the same -0.05 / -0.15 mean).
+    X2 (SOL drawdown >= 3 s) and Y2 (SOL) are in SOL as before. With no fallback key nothing here changes."""
+    fb: frozenset[int] = frozenset()
     if starts:
         s, pop_start = starts[-1][1], starts[-1][0]
-        for ts, st in reversed(starts):
+        if len(starts[-1]) > 2:
+            fb = frozenset(starts[-1][2])
+        for x in reversed(starts):
+            ts, st = x[0], x[1]
             if st != s:
                 break
             pop_start = ts
@@ -110,7 +126,7 @@ def evaluate(events: list[dict[str, Any]], stake_default: int | None = None, sta
                 ok = e["ts_ms"] >= pop_start
                 inherited += ok
             else:
-                ok = e["stake"] == s and (e["intent_ts_ms"] or 0) >= pop_start
+                ok = (e["stake"] == s or e["stake"] in fb) and (e["intent_ts_ms"] or 0) >= pop_start
             if not ok:
                 other += 1
                 continue
@@ -127,6 +143,9 @@ def evaluate(events: list[dict[str, Any]], stake_default: int | None = None, sta
                            "n_closed_other_stake_or_before_start": other, "n_inherited_stake": inherited, "armed": len(pop) >= N,
                            "realized_lifetime_lamports": life, "lifetime_hwm_lamports": hwm_l, "lifetime_drawdown_lamports": hwm_l - life,
                            "realized_population_lamports": run, "population_hwm_lamports": hwm_p, "population_drawdown_lamports": hwm_p - run}
+    if fb:
+        out["fallback_stakes_lamports"] = sorted(fb, reverse=True)
+        out["n_population_fallback"] = sum(1 for e in pop if e["stake"] in fb)
     flags = {"X1": False, "X2": False, "Y1": False, "Y2": out["lifetime_drawdown_lamports"] >= Y2_LAMPORTS}
     if s:
         flags["X2"] = out["population_drawdown_lamports"] >= 3 * s
@@ -135,12 +154,19 @@ def evaluate(events: list[dict[str, Any]], stake_default: int | None = None, sta
         out["median_r_lamports"] = statistics.median(e["r"] for e in pop)
     out["margins_lamports"] = {"X1": None, "Y1": None, "X2": 3 * s - out["population_drawdown_lamports"] if s else None, "Y2": Y2_LAMPORTS - out["lifetime_drawdown_lamports"]}
     if len(pop) >= N and s:
-        sm = sum(e["r"] for e in pop[-N:])
+        win = pop[-N:]
+        sm = sum(e["r"] for e in win)
         out["last20_sum_lamports"] = sm
         out["last20_mean_lamports"] = sm / N
-        out["last20_mean_over_stake"] = sm / N / s
-        flags["X1"], flags["Y1"] = sm <= -s, sm <= -3 * s  # mean <= -0.05 s / -0.15 s, times N = 20, exact in integers
-        out["margins_lamports"]["X1"], out["margins_lamports"]["Y1"] = sm + s, sm + 3 * s  # positive = room left, <= 0 = fired
+        if any(e["stake"] is not None and e["stake"] != s for e in win):  # a fallback-stake close in the window: per trade, in units of its own stake
+            fsum = sum(Fraction(e["r"], e["stake"] if e["stake"] is not None else s) for e in win)
+            out["last20_mean_over_stake"] = float(fsum) / N
+            flags["X1"], flags["Y1"] = fsum <= -1, fsum <= -3
+            out["margins_lamports"]["X1"], out["margins_lamports"]["Y1"] = int((fsum + 1) * s), int((fsum + 3) * s)  # the same room, in lamports of the lane stake
+        else:
+            out["last20_mean_over_stake"] = sm / N / s
+            flags["X1"], flags["Y1"] = sm <= -s, sm <= -3 * s  # mean <= -0.05 s / -0.15 s, times N = 20, exact in integers
+            out["margins_lamports"]["X1"], out["margins_lamports"]["Y1"] = sm + s, sm + 3 * s  # positive = room left, <= 0 = fired
     out["flags"] = flags
     x = flags["X1"] or flags["X2"]
     x_at_010 = bool(x and s is not None and s <= S010)  # ruling A4 row 3: X at 0.10 is a lane STOP, not a further shrink
@@ -156,7 +182,7 @@ def evaluate(events: list[dict[str, Any]], stake_default: int | None = None, sta
     return out
 
 
-def evaluate_closes(events: list[dict[str, Any]], stake_default: int | None, starts: Sequence[tuple[int, int]], since_ms: int) -> list[dict[str, Any]]:
+def evaluate_closes(events: list[dict[str, Any]], stake_default: int | None, starts: Sequence[tuple], since_ms: int) -> list[dict[str, Any]]:
     """The state right after each closed trade with ts_ms >= since_ms, from events[:i+1] and the start rows at or before that close; only closes with exit_code > 0 are returned."""
     out = []
     for i, e in enumerate(events):
