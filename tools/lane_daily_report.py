@@ -22,6 +22,7 @@ tools.floor_lane_executor.FloorLaneLedger, so floor-lane-1 and DSL lane books ar
    buy_landed  order_id, ts_ms, dry                                  arena_live_bridge.py:1143 (ts_ms = when the bridge saw the landing, not chain time)
    sell_sent   order_id, decision_ms (the intended exit instant), decision_to_send_ms   arena_live_bridge.py:1125
    sell_landed order_id, reason, ts_ms, dry                          arena_live_bridge.py:1155
+   entry_refused  why/reason "entry_drift", drift_bps (may be null), ts_ms: counted per day in its own `entry_drift_refusals` category (not a trade; arena_live_bridge / floor_lane_executor)
  Not recorded in any of these files: a decision/sim price or a fill price. Fill slippage in bps is therefore always `n/a (field not recorded)`.
  The lane ledger's exit rows carry no exit reason; exits by reason come from the bridge log's sell_landed rows (or n/a).
 
@@ -243,6 +244,15 @@ def gap_report(bot: str, bridge: list[dict[str, Any]], d0: int, d1: int) -> dict
     }
 
 
+def drift_refusal_report(bot: str, bridge: list[dict[str, Any]], d0: int, d1: int) -> dict[str, Any]:
+    """Bridge `entry_refused` rows with reason `entry_drift` (the opt-in max_entry_drift_bps guard) on this UTC day, as their own category: a deliberate live/sim
+    divergence, not an execution miss and not a trade (QP pr1519 C5). Same row filter as gap_report. drift_bps is read when present; rows without it are counted in n only."""
+    xs = [r for r in bridge if r.get("mode") == "live" and bot in (r.get("lane_bot_id"), r.get("bot_id")) and not r.get("dry") and r.get("kind") == "entry_refused"
+          and "entry_drift" in (r.get("why"), r.get("reason")) and d0 <= _i(r.get("ts_ms")) < d1]
+    d = [float(r["drift_bps"]) for r in xs if isinstance(r.get("drift_bps"), (int, float)) and not isinstance(r.get("drift_bps"), bool)]
+    return {"n": len(xs), "drift_bps_n": len(d), "drift_bps_median": statistics.median(d) if d else NA, "drift_bps_max": max(d) if d else NA}
+
+
 def build(lp: Path, day: str, bridge_logs: Sequence[Path] = (), limits: dict[str, int] | None = None) -> dict[str, Any]:
     """lp is the ledger FILE. A missing file raises FileNotFoundError: a wrong path must never read as a zero-trade day."""
     d0, d1 = day_bounds(day)
@@ -258,6 +268,7 @@ def build(lp: Path, day: str, bridge_logs: Sequence[Path] = (), limits: dict[str
     for b in bots:
         rep = bot_report([r for r in rows if r.get("bot_id") == b], d0, d1)
         rep["gap"] = gap_report(b, bridge, d0, d1)
+        rep["entry_drift_refusals"] = drift_refusal_report(b, bridge, d0, d1)
         out["bots"][b] = rep
     out["lane"] = lane_budget(rows, lp, d0, d1, bots[0] if bots else "report", limits)
     return out
@@ -272,6 +283,9 @@ def summary(rep: dict[str, Any]) -> str:
         lines.append(f"  gap: landing delay median {ld['median_ms'] if isinstance(ld, dict) else ld} ms, slippage {r['gap']['fill_slippage_bps']}")
     L = rep["lane"]
     lines.append(f"lane: cost-capped pnl {L['capped_pnl_sol']} SOL, budget headroom {L['budget_headroom_sol']} of {sol(L['budget_lamports'])} SOL, daily stop {L['daily_stop']['status']} (limit -{sol(L['daily_stop']['limit_lamports'])})")
+    for b, r in rep["bots"].items():  # appended after every pre-existing line
+        e = r["entry_drift_refusals"]
+        lines.append(f"entry_drift refusals {b}: {e['n']} (not trades; drift_bps median {e['drift_bps_median']}, max {e['drift_bps_max']}, n with drift_bps {e['drift_bps_n']})")
     if not rep["bots"]:
         lines.insert(0, f"{rep['day']}: no ledger rows (zero trades)")
     return "\n".join(lines)
