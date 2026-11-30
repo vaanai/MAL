@@ -26,8 +26,8 @@ class Fx:
         self.rows.append({"schema": "x", "bot_id": BOT, "row_id": f"r{len(self.rows)}", "ev": ev, "ts_ms": self.t, "mint": mint,
                           "sol_in_lamports": 0, "sol_out_lamports": 0, **kw})
 
-    def start(self, stake):
-        self.row("start", "", stake_lamports=stake)
+    def start(self, stake, **kw):
+        self.row("start", "", stake_lamports=stake, **kw)
         return self
 
     def trade(self, r, stake=S25, intent=True):
@@ -304,3 +304,70 @@ def test_since_ms_ignores_start_rows_after_the_close(tmp_path, capsys):
     capsys.readouterr()
     assert M.main(["--ledger-file", str(p), "--since-ms", "0"]) == 10
     assert f"fired_at_close ts={_close_ts(fx, 20)} flags=X1 exit=10" in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------------------------------------ opt-in fallback stakes (lane.fallback_stakes_lamports on the start row)
+FB = 200_000_000
+
+
+def _mixed(tmp, name, key, n_fb=10, r_fb=-20_000_000, n_main=10):
+    fx = Fx(sub(tmp, name))
+    fx.start(S25, **({"lane": {"fallback_stakes_lamports": key}} if key is not None else {}))
+    for i in range(max(n_fb, n_main)):
+        if i < n_main:
+            fx.trade(0, S25)
+        if i < n_fb:
+            fx.trade(r_fb, FB)
+    return fx
+
+
+def test_key_absent_output_is_unchanged_and_fallback_closes_stay_uncounted(tmp_path):
+    base = run(_mixed(tmp_path, "a", None))
+    empty = run(_mixed(tmp_path, "b", []))
+    nul = run(_mixed(tmp_path, "c", None))
+    assert json.dumps(base, sort_keys=True) == json.dumps(empty, sort_keys=True) == json.dumps(nul, sort_keys=True)
+    assert "fallback_stakes_lamports" not in base and "n_population_fallback" not in base
+    assert base["n_closed_population"] == 10 and base["n_closed_other_stake_or_before_start"] == 10 and not base["armed"]
+    assert M.render({**base}, BOT) == M.render({**empty}, BOT)
+    assert all(len(t) == 2 for t in M.start_stakes(_mixed(tmp_path, "d", None).rows))
+
+
+def test_fallback_closes_count_and_x1_is_per_trade_in_own_stake_units(tmp_path):
+    res = run(_mixed(tmp_path, "e", [FB]))
+    assert res["n_closed_population"] == 20 and res["armed"] and res["n_population_fallback"] == 10 and res["fallback_stakes_lamports"] == [FB]
+    # 10 closes at -0.10 of their own stake: sum(r/stake) = -1.0 -> X1 fires; the lane-stake integer rule (-200M <= -250M) would not
+    assert res["last20_sum_lamports"] == -200_000_000 and res["last20_sum_lamports"] > -S25
+    assert res["flags"]["X1"] is True and res["flags"]["Y1"] is False
+    assert abs(res["last20_mean_over_stake"] - (-0.05)) < 1e-12
+    assert res["margins_lamports"]["X1"] == 0 and res["exit_code"] == 10  # S25 > 0.10: step-down
+
+
+def test_fallback_window_just_inside_x1_and_y1_boundaries(tmp_path):
+    ok = run(_mixed(tmp_path, "f", [FB], r_fb=-19_999_999))
+    assert ok["flags"]["X1"] is False and ok["margins_lamports"]["X1"] > 0
+    y = run(_mixed(tmp_path, "g", [FB], r_fb=-60_000_000))  # 10 x -0.30 = -3.0
+    assert y["flags"]["Y1"] is True and y["exit_code"] == 20
+    y2 = run(_mixed(tmp_path, "h", [FB], r_fb=-59_999_999))
+    assert y2["flags"]["Y1"] is False and y2["flags"]["X1"] is True
+
+
+def test_only_the_configured_fallback_stakes_count(tmp_path):
+    res = run(_mixed(tmp_path, "i", [FB - 1]))
+    assert res["n_closed_population"] == 10 and res["n_closed_other_stake_or_before_start"] == 10
+
+
+def test_a_pure_lane_stake_window_with_the_key_set_matches_the_no_key_integer_rule(tmp_path):
+    a, b = Fx(sub(tmp_path, "j")), Fx(sub(tmp_path, "k"))
+    a.start(S25, lane={"fallback_stakes_lamports": [FB]}).many([-S25 // 20] * 20)
+    b.start(S25).many([-S25 // 20] * 20)
+    ra, rb = run(a), run(b)
+    for k in ("flags", "margins_lamports", "last20_sum_lamports", "last20_mean_over_stake", "n_closed_population"):
+        assert ra[k] == rb[k]
+
+
+def test_fallback_set_comes_from_the_latest_start_row(tmp_path):
+    fx = Fx(sub(tmp_path, "l"))
+    fx.start(S25, lane={"fallback_stakes_lamports": [FB]}).trade(0, FB)
+    fx.start(S25).trade(0, FB)  # restart with the key removed: the earlier close at FB is still before no-key start; the latest row has no fallback
+    res = run(fx)
+    assert "fallback_stakes_lamports" not in res and res["n_closed_population"] == 0
