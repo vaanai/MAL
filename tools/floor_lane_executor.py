@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 from tools import arena_live_bridge as B
+from tools import floor_entry_drift as D
 from tools import floor_arena_executor as F
 from tools import h5_arena_executor as h5a
 from tools import h5_lane_executor as H
@@ -147,6 +148,20 @@ def parse_presend_batch(raw: Mapping[str, Any]) -> bool:
     return v
 
 
+MAX_ENTRY_DRIFT_BPS_MAX = 100_000
+
+
+def parse_max_entry_drift_bps(raw: Mapping[str, Any]) -> int | None:
+    """Optional top-level key `max_entry_drift_bps`: refuse a buy whose QUOTE is more than this many bps above the model price at the decision print (tools/floor_entry_drift.py).
+    Absent or null = guard OFF (None; behaviour unchanged). Otherwise an int in 1..100000; anything else (bool, float, string, out of range) is a refusal."""
+    v = raw.get("max_entry_drift_bps")
+    if v is None:
+        return None
+    if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= MAX_ENTRY_DRIFT_BPS_MAX:
+        raise ValueError(f"config max_entry_drift_bps must be an int in [1, {MAX_ENTRY_DRIFT_BPS_MAX}] or absent/null (got {v!r})")
+    return v
+
+
 def make_config(raw: Mapping[str, Any]) -> tuple[B.Config, H.LaneConfig, str]:
     """(bridge Config, lane config, live_ok_path). Fail closed: ValueError on any pin that does not hold. All FLOOR pins of F.make_config apply (bot arm, frozen sha, hold)."""
     mode = raw.get("mode", B.DRY)
@@ -154,6 +169,7 @@ def make_config(raw: Mapping[str, Any]) -> tuple[B.Config, H.LaneConfig, str]:
         raise ValueError("config mode must be 'dry' or 'live'")
     parse_rpc_rps(raw)
     parse_presend_batch(raw)
+    parse_max_entry_drift_bps(raw)
     if mode == B.LIVE and not LIVE_BUILT:
         raise ValueError("live_not_built")
     if mode == B.LIVE and any(raw.get(k) for k in ("stop_file", "halt_file")):
@@ -283,6 +299,35 @@ class FloorLanePort(B.OrderPort):
         object.__setattr__(ex.limits, "max_attempts", LANE_PROBE_MAX_ATTEMPTS)
         object.__setattr__(ex.limits, "max_days", LANE_PROBE_MAX_DAYS)
         object.__setattr__(ex.limits, "priority_lamports", F.PRIORITY_LAMPORTS)  # the book's fee profile p155 (DEC-031 Am.8), not the bridge's 500,000 default
+        # Entry drift (opt-in guard + logging). Instance-level wrappers on the executor's `_snapshot` and `_balance`: handle_signal calls them in that order, `_balance` after the
+        # entry quote exists and before the signature, the write-ahead or any send. They act only while `buy` has a context open, never raise into the executor, and are not installed on
+        # an executor without both methods. probe_live.py / probe_executor.py are unchanged (other books pin their bytes).
+        self.max_entry_drift_bps: int | None = None
+        self._mark0: dict[str, Any] = {}
+        self._drift: dict[str, dict[str, Any]] = {}
+        self._gctx: dict[str, Any] | None = None
+        snap_fn, bal_fn = getattr(ex, "_snapshot", None), getattr(ex, "_balance", None)
+        if callable(snap_fn) and callable(bal_fn):
+            def _snap(mint: str, *a: Any, **k: Any) -> Any:
+                out = snap_fn(mint, *a, **k)
+                g = self._gctx
+                if g is not None and g["mint"] == mint:
+                    try:
+                        g["snap"] = out[0]
+                    except Exception:  # noqa: BLE001
+                        pass
+                return out
+
+            def _bal(*a: Any, **k: Any) -> Any:
+                g = self._gctx
+                if g is not None and not g["done"]:
+                    g["done"] = True
+                    self._measure(g)
+                    if g["block"]:
+                        return None  # the executor skips `balance_unreadable` before any signature, write-ahead or send; `buy` relabels it entry_drift
+                return bal_fn(*a, **k)
+
+            ex._snapshot, ex._balance = _snap, _bal
 
     def mint_for_pool(self, pool: str, meta: Mapping[str, Any]) -> str | None:
         return self.inner.mint_for_pool(pool, meta)
@@ -305,6 +350,40 @@ class FloorLanePort(B.OrderPort):
     def stage_stamps(self, mint: str) -> dict[str, Any]:
         return self.inner.stage_stamps(mint)
 
+    def note_entry(self, row: Mapping[str, Any]) -> None:
+        """The bridge hands over the decision row's meta.mark0 (the order dict does not carry it)."""
+        meta = row.get("meta")
+        self._mark0[str(row.get("order_id"))] = meta.get("mark0") if isinstance(meta, Mapping) else None
+
+    def drift_info(self, order_id: Any) -> dict[str, Any] | None:
+        return self._drift.get(str(order_id))
+
+    def clear_entry(self, order_id: Any) -> None:
+        self._mark0.pop(str(order_id), None)
+        self._drift.pop(str(order_id), None)
+
+    def _measure(self, g: dict[str, Any]) -> None:
+        """Fills g['drift_bps'] (or g['why']) from the executor's own quote; sets g['block'] only when the limit is set and the measured drift is above it. Never raises."""
+        try:
+            snap = g.get("snap")
+            if snap is None or getattr(snap, "quote_priced", None) is None:
+                g["why"] = "no_snapshot"
+                return
+            from tools import probe_executor as pe  # local: a DRY run never imports the solana stack
+
+            spend = int(self.inner.ex.limits.size_lamports)
+            q = pe.entry_quote(snap, spend)
+            fee_lam = int(q["fee_ppm"]) * spend // 1_000_000  # probe_live: pool_fee_est_lamports
+            d, why = D.entry_drift_bps(spend, fee_lam, q["tokens"], q["mark"], g.get("mark0"))
+            if d is None:
+                g["why"] = why or "unmeasured"
+                return
+            g["drift_bps"] = d
+            if self.max_entry_drift_bps is not None and d > self.max_entry_drift_bps:
+                g["block"] = True
+        except Exception:  # noqa: BLE001 - the guard never blocks what it cannot measure
+            g["why"] = "measure_error"
+
     def buy(self, order: Mapping[str, Any]) -> tuple[bool, str | None]:
         if self.pre_buy is None:
             return False, "gate:no_pre_buy_check"
@@ -318,11 +397,27 @@ class FloorLanePort(B.OrderPort):
         sent = getattr(getattr(self.inner.ex, "limits", None), "size_lamports", None)
         if sent is not None and sent != order.get("stake_lamports"):
             return False, "gate:stake_sent_differs"
+        oid = str(order.get("order_id"))
+        g: dict[str, Any] = {"mint": order["mint"], "mark0": self._mark0.get(oid), "snap": None, "done": False, "block": False, "drift_bps": None, "why": None}
+        self._gctx = g
         try:
-            return self.inner.buy(order)
+            res = self.inner.buy(order)
+            if g["done"]:
+                self._drift[oid] = {"drift_bps": g["drift_bps"], "why": g["why"]}
+            if g["block"] and not res[0]:
+                lim = self.max_entry_drift_bps
+                self._drift[oid].update(blocked=True, limit_bps=lim)
+                try:
+                    self.inner.ex._log("skip", order["mint"], reason="entry_drift", drift_bps=round(g["drift_bps"], 2), limit_bps=lim)
+                except Exception:  # noqa: BLE001
+                    pass
+                return False, "entry_drift"
+            return res
         except BaseException as exc:  # a tx may already be pending in the executor state: latch, re-raise (the write-ahead order and the ledger intent stay for reconcile)
             self._error(f"inner.buy raised {type(exc).__name__}")
             raise
+        finally:
+            self._gctx = None
 
     def _error(self, why: str) -> None:
         if self.on_error is not None:
@@ -467,6 +562,14 @@ class FloorLaneBridge(F.FloorBridge):
             self._lane_bot_lock = None
 
     def _log(self, kind: str, **kw: Any) -> None:
+        if kind == "buy_sent" and hasattr(self.port, "drift_info"):
+            info = self.port.drift_info(kw.get("order_id"))
+            if info is not None:
+                if info.get("drift_bps") is not None:
+                    kw["drift_bps"] = round(info["drift_bps"], 2)
+                elif getattr(self.port, "max_entry_drift_bps", None) is not None:
+                    kw["entry_drift_note"] = D.UNMEASURED  # guard on, drift not measurable: not blocked
+                    kw["entry_drift_why"] = info.get("why")
         super()._log(kind, lane_bot_id=LANE_BOT_ID, **kw)
 
     # -- limits: the lane's, not the dry C0 table
@@ -554,8 +657,21 @@ class FloorLaneBridge(F.FloorBridge):
         return LANE_REASON.get(why, why) if why else None
 
     def handle_entry(self, row: dict[str, Any]) -> None:
+        if hasattr(self.port, "note_entry"):
+            self.port.note_entry(row)
+        try:
+            self._handle_entry_lane(row)
+        finally:
+            if hasattr(self.port, "clear_entry"):
+                self.port.clear_entry(row.get("order_id"))
+
+    def _handle_entry_lane(self, row: dict[str, Any]) -> None:
         super().handle_entry(row)
         o = self.state.orders.get(str(row.get("order_id")))
+        if o is not None and o["status"] == "refused" and o.get("refused") == "entry_drift":
+            info = self.port.drift_info(row.get("order_id")) or {}
+            self._log("entry_refused", order_id=str(row.get("order_id")), why="entry_drift", reason="entry_drift", decision_ms=row["ms"], seq=row["seq"],
+                      drift_bps=round(info["drift_bps"], 2) if info.get("drift_bps") is not None else None, limit_bps=info.get("limit_bps"))
         if self.lane is not None and o is not None and o["status"] == "refused" and o.get("send_ms") is not None:
             # the port refused after the write-ahead (a lane race, a gate or an executor skip, whatever the label): nothing was sent. Close the intent if one was written, release the mint.
             if o["mint"] in self.state.bought:
@@ -760,6 +876,8 @@ def run(raw: Mapping[str, Any], *, live_flag: bool, once: bool = False, root_che
             print(f"floor_lane_executor ALERT startup_refused {exc}", flush=True)
             return 2
     port = (port_factory or functools.partial(build_live_port, rpc_rps=rpc_rps, **({"presend_batch": True} if parse_presend_batch(raw) else {})))(cfg) if live_flag else B.DryPort(cfg.dry_balance_lamports)
+    if live_flag and isinstance(port, FloorLanePort):
+        port.max_entry_drift_bps = parse_max_entry_drift_bps(raw)  # already validated by make_config; None = guard off
     br = FloorLaneBridge(cfg, port, lane, now_ms=now_ms, live_ok_path=live_ok, root_checks=root_checks, a3_record_file=a3_file, bot_lock=lock, a3_floor_flag_list=a3_fl, expected_q_star=F.expected_q_star(raw), expected_tp=F.expected_tp(raw))
     print(f"floor_lane_executor mode={cfg.mode} lane_bot={LANE_BOT_ID} book={cfg.bot_id} stake={cfg.stake_lamports} rpc_rps={rpc_rps} presend_batch={str(parse_presend_batch(raw)).lower()} canary_max_ms={cfg.canary_max_ms}", flush=True)
     kw = {"sleep": sleep} if sleep is not None else {}
