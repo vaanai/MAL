@@ -37,6 +37,8 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 from tools import arena_live_bridge as B
+from tools.arena_declog import utc_day
+from tools import floor_entry_drift as D
 from tools import floor_arena_executor as F
 from tools import h5_arena_executor as h5a
 from tools import h5_lane_executor as H
@@ -72,7 +74,7 @@ A3_POLL_MS = 60_000
 LIVE_OK_DEFAULT = "/etc/mal-arena-live/floor-lane-1/LIVE_OK"
 LATCH_NO_ATA_REFUND = "ata_rent_not_refunded"
 LATCH_BUY_ERROR = "lane_buy_error"
-LANE_KEYS = {"ledger_path", "stop_path", "bot_id", "stake_lamports", "max_open", "budget_lamports", "daily_loss_lamports", "fee_reserve_lamports", "mark_stale_s"}
+LANE_KEYS = {"ledger_path", "stop_path", "bot_id", "stake_lamports", "max_open", "budget_lamports", "daily_loss_lamports", "fee_reserve_lamports", "mark_stale_s", "fallback_stakes_lamports"}
 LANE_REASON = {"lane_max_open": "lane_full"}  # the ledger's label, as this book reports it
 
 
@@ -147,6 +149,50 @@ def parse_presend_batch(raw: Mapping[str, Any]) -> bool:
     return v
 
 
+MAX_ENTRY_DRIFT_BPS_MAX = 100_000
+
+
+def parse_max_entry_drift_bps(raw: Mapping[str, Any]) -> int | None:
+    """Optional top-level key `max_entry_drift_bps`: refuse a buy whose QUOTE is more than this many bps above the model price at the decision print (tools/floor_entry_drift.py).
+    Absent or null = guard OFF (None; behaviour unchanged). Otherwise an int in 1..100000; anything else (bool, float, string, out of range) is a refusal."""
+    v = raw.get("max_entry_drift_bps")
+    if v is None:
+        return None
+    if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= MAX_ENTRY_DRIFT_BPS_MAX:
+        raise ValueError(f"config max_entry_drift_bps must be an int in [1, {MAX_ENTRY_DRIFT_BPS_MAX}] or absent/null (got {v!r})")
+    return v
+
+
+MAX_FALLBACK_STAKES = 3
+
+
+def parse_fallback_stakes(raw: Mapping[str, Any]) -> tuple[int, ...]:
+    """Optional `lane.fallback_stakes_lamports`: up to 3 ints, strictly descending, each below lane.stake_lamports and inside FLOOR_LANE_STAKE_BOUNDS_LAMPORTS.
+    Absent, null or [] = no fallback (behaviour unchanged). Anything else that does not hold is a ValueError (fail closed). `raw` is the whole config."""
+    lane = raw.get("lane")
+    v = lane.get("fallback_stakes_lamports") if isinstance(lane, Mapping) else None
+    if v is None:
+        return ()
+    if not isinstance(v, (list, tuple)):
+        raise ValueError(f"lane.fallback_stakes_lamports must be a list of ints or absent (got {v!r})")
+    if not v:
+        return ()
+    if len(v) > MAX_FALLBACK_STAKES:
+        raise ValueError(f"lane.fallback_stakes_lamports has at most {MAX_FALLBACK_STAKES} entries (got {len(v)})")
+    lo, _hi = FLOOR_LANE_STAKE_BOUNDS_LAMPORTS
+    main = _whole(lane, "stake_lamports")
+    prev = main
+    for x in v:
+        if isinstance(x, bool) or not isinstance(x, int):
+            raise ValueError(f"lane.fallback_stakes_lamports entries must be ints (got {x!r})")
+        if x < lo:
+            raise ValueError(f"lane.fallback_stakes_lamports entry {x} is below the stake lower bound {lo}")
+        if x >= prev:
+            raise ValueError(f"lane.fallback_stakes_lamports must be strictly descending and each below lane.stake_lamports {main} (got {list(v)})")
+        prev = x
+    return tuple(int(x) for x in v)
+
+
 def make_config(raw: Mapping[str, Any]) -> tuple[B.Config, H.LaneConfig, str]:
     """(bridge Config, lane config, live_ok_path). Fail closed: ValueError on any pin that does not hold. All FLOOR pins of F.make_config apply (bot arm, frozen sha, hold)."""
     mode = raw.get("mode", B.DRY)
@@ -154,11 +200,13 @@ def make_config(raw: Mapping[str, Any]) -> tuple[B.Config, H.LaneConfig, str]:
         raise ValueError("config mode must be 'dry' or 'live'")
     parse_rpc_rps(raw)
     parse_presend_batch(raw)
+    parse_max_entry_drift_bps(raw)
     if mode == B.LIVE and not LIVE_BUILT:
         raise ValueError("live_not_built")
     if mode == B.LIVE and any(raw.get(k) for k in ("stop_file", "halt_file")):
         raise ValueError("live refused: stop_file / halt_file cannot be set in live (the wallet-wide files are pinned; the lane STOP is lane.stop_path)")
     lane = parse_lane(raw.get("lane"))
+    parse_fallback_stakes(raw)
     if raw.get("stake_lamports") not in (None, lane.stake_lamports):
         raise ValueError("top-level stake_lamports must be absent or equal lane.stake_lamports")
     live_ok = raw.get("live_ok_path", LIVE_OK_DEFAULT)
@@ -265,6 +313,7 @@ class FloorLanePort(B.OrderPort):
         self.inner, self.cfg, self.pre_buy, self.on_error = inner, cfg, pre_buy, on_error
         self._rows: dict[tuple[str, str], list[dict[str, Any]]] = {}
         self._reprime_at: dict[str, int] = {}
+        self.fallback_stakes: tuple[int, ...] = ()  # opt-in (lane.fallback_stakes_lamports): the only stakes besides cfg.stake_lamports this port will send, and only for an order flagged stake_fallback
         ex = inner.ex
         orig = ex._log
 
@@ -283,6 +332,35 @@ class FloorLanePort(B.OrderPort):
         object.__setattr__(ex.limits, "max_attempts", LANE_PROBE_MAX_ATTEMPTS)
         object.__setattr__(ex.limits, "max_days", LANE_PROBE_MAX_DAYS)
         object.__setattr__(ex.limits, "priority_lamports", F.PRIORITY_LAMPORTS)  # the book's fee profile p155 (DEC-031 Am.8), not the bridge's 500,000 default
+        # Entry drift (opt-in guard + logging). Instance-level wrappers on the executor's `_snapshot` and `_balance`: handle_signal calls them in that order, `_balance` after the
+        # entry quote exists and before the signature, the write-ahead or any send. They act only while `buy` has a context open, never raise into the executor, and are not installed on
+        # an executor without both methods. probe_live.py / probe_executor.py are unchanged (other books pin their bytes).
+        self.max_entry_drift_bps: int | None = None
+        self._mark0: dict[str, Any] = {}
+        self._drift: dict[str, dict[str, Any]] = {}
+        self._gctx: dict[str, Any] | None = None
+        snap_fn, bal_fn = getattr(ex, "_snapshot", None), getattr(ex, "_balance", None)
+        if callable(snap_fn) and callable(bal_fn):
+            def _snap(mint: str, *a: Any, **k: Any) -> Any:
+                out = snap_fn(mint, *a, **k)
+                g = self._gctx
+                if g is not None and g["mint"] == mint:
+                    try:
+                        g["snap"] = out[0]
+                    except Exception:  # noqa: BLE001
+                        pass
+                return out
+
+            def _bal(*a: Any, **k: Any) -> Any:
+                g = self._gctx
+                if g is not None and not g["done"]:
+                    g["done"] = True
+                    self._measure(g)
+                    if g["block"]:
+                        return None  # the executor skips `balance_unreadable` before any signature, write-ahead or send; `buy` relabels it entry_drift
+                return bal_fn(*a, **k)
+
+            ex._snapshot, ex._balance = _snap, _bal
 
     def mint_for_pool(self, pool: str, meta: Mapping[str, Any]) -> str | None:
         return self.inner.mint_for_pool(pool, meta)
@@ -305,6 +383,40 @@ class FloorLanePort(B.OrderPort):
     def stage_stamps(self, mint: str) -> dict[str, Any]:
         return self.inner.stage_stamps(mint)
 
+    def note_entry(self, row: Mapping[str, Any]) -> None:
+        """The bridge hands over the decision row's meta.mark0 (the order dict does not carry it)."""
+        meta = row.get("meta")
+        self._mark0[str(row.get("order_id"))] = meta.get("mark0") if isinstance(meta, Mapping) else None
+
+    def drift_info(self, order_id: Any) -> dict[str, Any] | None:
+        return self._drift.get(str(order_id))
+
+    def clear_entry(self, order_id: Any) -> None:
+        self._mark0.pop(str(order_id), None)
+        self._drift.pop(str(order_id), None)
+
+    def _measure(self, g: dict[str, Any]) -> None:
+        """Fills g['drift_bps'] (or g['why']) from the executor's own quote; sets g['block'] only when the limit is set and the measured drift is above it. Never raises."""
+        try:
+            snap = g.get("snap")
+            if snap is None or getattr(snap, "quote_priced", None) is None:
+                g["why"] = "no_snapshot"
+                return
+            from tools import probe_executor as pe  # local: a DRY run never imports the solana stack
+
+            spend = int(self.inner.ex.limits.size_lamports)
+            q = pe.entry_quote(snap, spend)
+            fee_lam = int(q["fee_ppm"]) * spend // 1_000_000  # probe_live: pool_fee_est_lamports
+            d, why = D.entry_drift_bps(spend, fee_lam, q["tokens"], q["mark"], g.get("mark0"))
+            if d is None:
+                g["why"] = why or "unmeasured"
+                return
+            g["drift_bps"] = d
+            if self.max_entry_drift_bps is not None and d > self.max_entry_drift_bps:
+                g["block"] = True
+        except Exception:  # noqa: BLE001 - the guard never blocks what it cannot measure
+            g["why"] = "measure_error"
+
     def buy(self, order: Mapping[str, Any]) -> tuple[bool, str | None]:
         if self.pre_buy is None:
             return False, "gate:no_pre_buy_check"
@@ -315,14 +427,43 @@ class FloorLanePort(B.OrderPort):
             return False, "gate:pre_buy_error"
         if why is not None:
             return False, "gate:" + str(why)
+        limits = getattr(self.inner.ex, "limits", None)
+        main_size = getattr(limits, "size_lamports", None)
+        fb_stake = order.get("stake_lamports")
+        use_fb = (order.get("stake_fallback") is True and isinstance(fb_stake, int) and not isinstance(fb_stake, bool) and fb_stake in self.fallback_stakes and main_size is not None)
+        if use_fb:
+            object.__setattr__(limits, "size_lamports", int(fb_stake))  # the executor quotes and spends limits.size_lamports; restored to the lane stake below
+        try:
+            return self._buy_gated(order, use_fb)
+        finally:
+            if use_fb:
+                object.__setattr__(limits, "size_lamports", main_size)
+
+    def _buy_gated(self, order: Mapping[str, Any], use_fb: bool) -> tuple[bool, str | None]:
         sent = getattr(getattr(self.inner.ex, "limits", None), "size_lamports", None)
         if sent is not None and sent != order.get("stake_lamports"):
             return False, "gate:stake_sent_differs"
+        oid = str(order.get("order_id"))
+        g: dict[str, Any] = {"mint": order["mint"], "mark0": self._mark0.get(oid), "snap": None, "done": False, "block": False, "drift_bps": None, "why": None}
+        self._gctx = g
         try:
-            return self.inner.buy(order)
+            res = self.inner.buy(order)
+            if g["done"]:
+                self._drift[oid] = {"drift_bps": g["drift_bps"], "why": g["why"]}
+            if g["block"] and not res[0]:
+                lim = self.max_entry_drift_bps
+                self._drift[oid].update(blocked=True, limit_bps=lim)
+                try:
+                    self.inner.ex._log("skip", order["mint"], reason="entry_drift", drift_bps=round(g["drift_bps"], 2), limit_bps=lim)
+                except Exception:  # noqa: BLE001
+                    pass
+                return False, "entry_drift"
+            return res
         except BaseException as exc:  # a tx may already be pending in the executor state: latch, re-raise (the write-ahead order and the ledger intent stay for reconcile)
             self._error(f"inner.buy raised {type(exc).__name__}")
             raise
+        finally:
+            self._gctx = None
 
     def _error(self, why: str) -> None:
         if self.on_error is not None:
@@ -414,8 +555,10 @@ class FloorLaneBridge(F.FloorBridge):
     """FloorBridge plus the lane. With a DRY config it adds nothing (no ledger is read or written). With a live config the shared lane ledger is read under its lock before every send."""
 
     def __init__(self, cfg: B.Config, port: B.OrderPort, lane_cfg: H.LaneConfig, *, now_ms: Callable[[], int] | None = None, live_ok_path: str | Path = LIVE_OK_DEFAULT,
-                 tier_path: Path = B.TIER_PATH, root_checks: bool = True, close_blocked: Callable[[str], bool | None] | None = None, dry_replay_caps: bool = False, a3_record_file: str = "", bot_lock: Any = None, a3_floor_flag_list: bool = False, expected_q_star: int | None = None, expected_tp: float | None = None) -> None:
+                 tier_path: Path = B.TIER_PATH, root_checks: bool = True, close_blocked: Callable[[str], bool | None] | None = None, dry_replay_caps: bool = False, a3_record_file: str = "", bot_lock: Any = None, a3_floor_flag_list: bool = False, expected_q_star: int | None = None, expected_tp: float | None = None, fallback_stakes: Sequence[int] = ()) -> None:
         self.lane_cfg = lane_cfg
+        self._fallback_stakes: tuple[int, ...] = tuple(int(x) for x in fallback_stakes)
+        self._fb_pick: int | None = None  # set by floor_problem during ONE handle_entry, applied to that order in _presend_refusal, cleared in handle_entry's finally
         self.lane: FloorLaneLedger | None = None
         self._lane_bot_lock: Any = None
         self._lane_marks: dict[str, tuple[int, int]] = {}
@@ -441,9 +584,11 @@ class FloorLaneBridge(F.FloorBridge):
             assert isinstance(port, FloorLanePort)
             port.pre_buy = self._lane_pre_buy
             port.on_error = self._latch
+            port.fallback_stakes = self._fallback_stakes
             self._lane_record("start", "", code_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), frozen_sha=FROZEN_SHA, book=cfg.bot_id,
                               lane={"bot_id": LANE_BOT_ID, "stake_lamports": lane_cfg.stake_lamports, "max_open": lane_cfg.max_open, "budget_lamports": lane_cfg.budget_lamports,
-                                    "daily_loss_lamports": lane_cfg.daily_loss_lamports, "fee_reserve_lamports": lane_cfg.fee_reserve_lamports, "mark_stale_s": lane_cfg.mark_stale_s},
+                                    "daily_loss_lamports": lane_cfg.daily_loss_lamports, "fee_reserve_lamports": lane_cfg.fee_reserve_lamports, "mark_stale_s": lane_cfg.mark_stale_s,
+                                    **({"fallback_stakes_lamports": list(self._fallback_stakes)} if self._fallback_stakes else {})},
                               **({"a3_floor_flag_list": True} if self.a3_floor_flag_list else {}))
             self._lane_reconcile(self.now_ms(), force=True)
 
@@ -466,7 +611,56 @@ class FloorLaneBridge(F.FloorBridge):
             self._lane_bot_lock.close()
             self._lane_bot_lock = None
 
+    @property
+    def fallback_stakes(self) -> tuple[int, ...]:
+        return self._fallback_stakes
+
+    @fallback_stakes.setter
+    def fallback_stakes(self, v: Sequence[int]) -> None:
+        """Opt-in fallback stakes (lane.fallback_stakes_lamports, validated by parse_fallback_stakes). Mirrored onto the live port, which sends no stake it was not told of."""
+        self._fallback_stakes = tuple(int(x) for x in v)
+        if isinstance(self.port, FloorLanePort):
+            self.port.fallback_stakes = self._fallback_stakes
+
+    def floor_problem(self, stake: int, bal: int | None, scope: bool = True) -> str | None:
+        """Wallet floor and committed-loss check. Opt-in fallback: when the lane stake is refused for `wallet_floor` and for nothing else (the budget check runs first inside
+        the parent, so a `committed_loss_stop` is returned as such), the first configured fallback stake that passes the same parent check (budget AND wallet floor) is picked.
+        The pick is only recorded here; handle_entry's own `stake` local is the lane stake, so the order is rewritten in _presend_refusal before any send."""
+        why = super().floor_problem(stake, bal, scope)
+        if why != "wallet_floor" or not self._fallback_stakes or stake != self.cfg.stake_lamports or self.lane is None:
+            return why
+        for fb in self._fallback_stakes:
+            if super().floor_problem(fb, bal, scope) is None:
+                self._fb_pick = fb
+                return None
+        return why
+
+    def _presend_refusal(self, row: Mapping[str, Any]) -> str | None:
+        """Runs after the write-ahead save and before any send. Applies a fallback pick (floor_problem) to this order and saves; otherwise the parent's checks, unchanged."""
+        pick, self._fb_pick = self._fb_pick, None
+        if pick is not None:
+            o = self.state.orders.get(str(row.get("order_id")))
+            if o is not None and o.get("status") == "buy_sending":
+                o["stake_lamports_lane"] = o["stake_lamports"]
+                o["stake_lamports"] = int(pick)
+                o["stake_fallback"] = True
+                self._save()
+        return super()._presend_refusal(row)
+
     def _log(self, kind: str, **kw: Any) -> None:
+        if kind in ("buy_sent", "buy_port_refused", "entry_refused"):
+            o = self.state.orders.get(str(kw.get("order_id")))
+            if o is not None and o.get("stake_fallback") is True:
+                kw["stake_lamports"] = o["stake_lamports"]  # the parent's log call carries its local (lane) stake
+                kw["stake_fallback"] = True
+        if kind == "buy_sent" and hasattr(self.port, "drift_info"):
+            info = self.port.drift_info(kw.get("order_id"))
+            if info is not None:
+                if info.get("drift_bps") is not None:
+                    kw["drift_bps"] = round(info["drift_bps"], 2)
+                elif getattr(self.port, "max_entry_drift_bps", None) is not None:
+                    kw["entry_drift_note"] = D.UNMEASURED  # guard on, drift not measurable: not blocked
+                    kw["entry_drift_why"] = info.get("why")
         super()._log(kind, lane_bot_id=LANE_BOT_ID, **kw)
 
     # -- limits: the lane's, not the dry C0 table
@@ -548,14 +742,51 @@ class FloorLaneBridge(F.FloorBridge):
             return "latched:" + sorted(self.state.latches)[0]
         stake = order.get("stake_lamports")
         lo, hi = FLOOR_LANE_STAKE_BOUNDS_LAMPORTS
-        if not isinstance(stake, int) or isinstance(stake, bool) or not lo <= stake <= hi or stake != self.cfg.stake_lamports:
+        fb_ok = order.get("stake_fallback") is True and stake in self._fallback_stakes  # only a configured fallback stake, only on an order floor_problem flagged
+        if not isinstance(stake, int) or isinstance(stake, bool) or not lo <= stake <= hi or (stake != self.cfg.stake_lamports and not fb_ok):
             return "lane_stake_out_of_bounds"
         why = self.lane.reserve(str(order["mint"]), f"intent:{order['order_id']}", self._lane_marks, self.now_ms(), stake)
         return LANE_REASON.get(why, why) if why else None
 
+    def _book_pnl(self, o: dict[str, Any], pnl: int, why: str) -> None:
+        """A fallback order's per-trade loss limit is ITS stake + fee reserve (the parent uses the lane stake's). Every other order: the parent, unchanged."""
+        if o.get("stake_fallback") is not True or not isinstance(o.get("stake_lamports"), int):
+            return super()._book_pnl(o, pnl, why)
+        self.state.realized_lamports += pnl
+        d = self.state.days.setdefault(utc_day(self.now_ms()), {"trades": 0, "realized": 0})
+        d["realized"] += pnl
+        if pnl <= -(int(o["stake_lamports"]) + self.lane_cfg.fee_reserve_lamports):
+            self._latch("per_trade_loss_cap", f"{o['order_id']} pnl {pnl}")
+        if self.state.realized_lamports <= -self.cfg.total_loss_lamports:
+            self._latch("total_loss_cap", f"realized {self.state.realized_lamports}")
+
     def handle_entry(self, row: dict[str, Any]) -> None:
+        if hasattr(self.port, "note_entry"):
+            self.port.note_entry(row)
+        self._fb_pick = None
+        try:
+            self._handle_entry_lane(row)
+        finally:
+            self._fb_pick = None
+            if hasattr(self.port, "clear_entry"):
+                self.port.clear_entry(row.get("order_id"))
+
+    def _handle_entry_lane(self, row: dict[str, Any]) -> None:
         super().handle_entry(row)
         o = self.state.orders.get(str(row.get("order_id")))
+        info = self.port.drift_info(row.get("order_id")) or {} if hasattr(self.port, "drift_info") else {}
+        if o is not None and o["status"] == "refused" and o.get("refused") == "entry_drift" and info.get("blocked"):  # `blocked` exists only for THIS handling (cleared after it): a repeated row for the same order_id is a duplicate_entry and changes nothing
+            self._log("entry_refused", order_id=str(row.get("order_id")), why="entry_drift", reason="entry_drift", decision_ms=row["ms"], seq=row["seq"],
+                      drift_bps=round(info["drift_bps"], 2) if info.get("drift_bps") is not None else None, limit_bps=info.get("limit_bps"))
+            # Undo the write-ahead counters of arena_live_bridge.Bridge.handle_entry (attempts + the day's trade count): a refused entry_drift is not a trade and must not eat max_trades_per_day.
+            # Floor lane code only (arena_live_bridge.py is unchanged). Same day key and scope as the write-ahead (`last_action_ms` = its `now`).
+            if o.get("live") and isinstance(o.get("last_action_ms"), int):
+                d = self.state.days.get(utc_day(o["last_action_ms"]))
+                if d is not None and d.get("trades", 0) > 0:
+                    d["trades"] -= 1
+                if self.state.attempts > 0:
+                    self.state.attempts -= 1
+                self._save()
         if self.lane is not None and o is not None and o["status"] == "refused" and o.get("send_ms") is not None:
             # the port refused after the write-ahead (a lane race, a gate or an executor skip, whatever the label): nothing was sent. Close the intent if one was written, release the mint.
             if o["mint"] in self.state.bought:
@@ -760,8 +991,11 @@ def run(raw: Mapping[str, Any], *, live_flag: bool, once: bool = False, root_che
             print(f"floor_lane_executor ALERT startup_refused {exc}", flush=True)
             return 2
     port = (port_factory or functools.partial(build_live_port, rpc_rps=rpc_rps, **({"presend_batch": True} if parse_presend_batch(raw) else {})))(cfg) if live_flag else B.DryPort(cfg.dry_balance_lamports)
-    br = FloorLaneBridge(cfg, port, lane, now_ms=now_ms, live_ok_path=live_ok, root_checks=root_checks, a3_record_file=a3_file, bot_lock=lock, a3_floor_flag_list=a3_fl, expected_q_star=F.expected_q_star(raw), expected_tp=F.expected_tp(raw))
-    print(f"floor_lane_executor mode={cfg.mode} lane_bot={LANE_BOT_ID} book={cfg.bot_id} stake={cfg.stake_lamports} rpc_rps={rpc_rps} presend_batch={str(parse_presend_batch(raw)).lower()} canary_max_ms={cfg.canary_max_ms}", flush=True)
+    if live_flag and isinstance(port, FloorLanePort):
+        port.max_entry_drift_bps = parse_max_entry_drift_bps(raw)  # already validated by make_config; None = guard off
+    fb = parse_fallback_stakes(raw)  # already validated by make_config; () = off
+    br = FloorLaneBridge(cfg, port, lane, now_ms=now_ms, live_ok_path=live_ok, root_checks=root_checks, a3_record_file=a3_file, bot_lock=lock, a3_floor_flag_list=a3_fl, expected_q_star=F.expected_q_star(raw), expected_tp=F.expected_tp(raw), fallback_stakes=fb)
+    print(f"floor_lane_executor mode={cfg.mode} lane_bot={LANE_BOT_ID} book={cfg.bot_id} stake={cfg.stake_lamports} rpc_rps={rpc_rps} presend_batch={str(parse_presend_batch(raw)).lower()} canary_max_ms={cfg.canary_max_ms} max_entry_drift_bps={parse_max_entry_drift_bps(raw) or 'off'} fallback_stakes={','.join(str(x) for x in fb) or 'off'}", flush=True)
     kw = {"sleep": sleep} if sleep is not None else {}
     br.run(once=once, **kw)
     return 0

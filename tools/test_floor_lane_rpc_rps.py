@@ -100,13 +100,22 @@ def test_real_limiter_interval_and_burst():
         assert lim.interval == interval and lim.burst == pe.PRIORITY_BURST
 
 
-@pytest.mark.parametrize("extra,shown", [({}, "rpc_rps=2.0 presend_batch=false"), ({"rpc_rps": 4}, "rpc_rps=4.0 presend_batch=false"), ({"presend_batch": True}, "presend_batch=true"), ({}, "canary_max_ms=1209600000"), ({"canary_max_ms": 2_592_000_000}, "canary_max_ms=2592000000")])
+@pytest.mark.parametrize("extra,shown", [({}, "rpc_rps=2.0 presend_batch=false"), ({"rpc_rps": 4}, "rpc_rps=4.0 presend_batch=false"), ({"presend_batch": True}, "presend_batch=true"), ({}, "canary_max_ms=1209600000"), ({"canary_max_ms": 2_592_000_000}, "canary_max_ms=2592000000"), ({}, "canary_max_ms=1209600000 max_entry_drift_bps=off fallback_stakes=off\n"), ({"max_entry_drift_bps": 150}, "canary_max_ms=1209600000 max_entry_drift_bps=150 fallback_stakes=off\n")])
 def test_run_logs_effective_value(tmp_path, capsys, extra, shown):
     write_live_ok(tmp_path)
     from tools.test_floor_lane_a3_flag_list import Clock, T0, a3_file
     raw = lane_raw(tmp_path, a3_record_file=str(a3_file(tmp_path)), **extra)
     X.run(raw, live_flag=True, once=True, root_checks=False, port_factory=lambda c: X.FloorLanePort(FakeInner(), c), now_ms=Clock(T0), sleep=lambda s: None)
     assert shown in capsys.readouterr().out
+
+
+def test_run_logs_fallback_stakes(tmp_path, capsys):
+    write_live_ok(tmp_path)
+    from tools.test_floor_lane_a3_flag_list import Clock, T0, a3_file
+    raw = lane_raw(tmp_path, a3_record_file=str(a3_file(tmp_path)), max_entry_drift_bps=150)
+    raw["lane"]["fallback_stakes_lamports"] = [23_000_000, 21_000_000]
+    X.run(raw, live_flag=True, once=True, root_checks=False, port_factory=lambda c: X.FloorLanePort(FakeInner(), c), now_ms=Clock(T0), sleep=lambda s: None)
+    assert "max_entry_drift_bps=150 fallback_stakes=23000000,21000000\n" in capsys.readouterr().out
 
 
 def test_run_passes_key_to_build_live_port(tmp_path, monkeypatch):
