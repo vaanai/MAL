@@ -1380,3 +1380,184 @@ def test_ceilings_budget_8_0_scale_up_075_config_validates(tmp_path):
     assert lane.budget_lamports == BUDGET_CEIL
     with pytest.raises(ValueError):
         X.make_config(_am6_raw(tmp_path, budget_lamports=BUDGET_CEIL + 1))
+
+
+# ------------------------------------------------------------------------------------------------ entry drift guard (max_entry_drift_bps)
+from tools import floor_entry_drift as ED  # noqa: E402
+from tools import floor_fills_vs_model as FVM  # noqa: E402
+
+DRIFT_MARK0 = 2.0e-8
+DRIFT_QE = 1.0e11
+DRIFT_FEE_PPM = 2500
+
+
+def drift_quote(mark0, drift, spend=STAKE, qe=DRIFT_QE, fee_ppm=DRIFT_FEE_PPM):
+    """A quote dict (probe_executor.entry_quote shape) whose drift against mark0 is `drift` (fraction), built from the ENTRY CHECK formula."""
+    fee = fee_ppm * spend // 1_000_000
+    net = spend - fee
+    model = mark0 * (1 + net / qe) / (1 - fee / spend)
+    tokens = spend / (model * (1 + drift) * 1000.0)
+    r = qe / (qe + net)
+    return {"tokens": tokens, "net_in": net, "fee_ppm": fee_ppm, "mark": net / (r * 1000.0 * tokens)}
+
+
+class DriftEx(FakeEx):
+    def __init__(self):
+        super().__init__()
+        self.snaps, self.bal_calls, self.last_skip = [], 0, None
+
+    def _snapshot(self, mint, commitment=None):
+        self.snaps.append(mint)
+        return types.SimpleNamespace(quote_priced=1), "pool", None
+
+    def _balance(self):
+        self.bal_calls += 1
+        return 500_000_000
+
+
+class DriftInner(FakeInner):
+    """buy() follows handle_signal's order: snapshot, quote, balance read (None = skip `balance_unreadable`, nothing sent), then the send."""
+
+    def __init__(self):
+        super().__init__()
+        self.ex = DriftEx()
+        self.sends = 0
+
+    def buy(self, order):
+        self.ex._snapshot(order["mint"])
+        if self.ex._balance() is None:
+            self.ex.last_skip = "balance_unreadable"
+            self.ex._log("skip", order["mint"], reason="balance_unreadable")
+            return False, "balance_unreadable"
+        self.sends += 1
+        return super().buy(order)
+
+
+def drift_setup(tmp_path, monkeypatch, drift, *, mark0=DRIFT_MARK0, limit=None):
+    q = drift_quote(DRIFT_MARK0, drift)
+    monkeypatch.setattr(pe, "entry_quote", lambda snap, spend: q)
+    clk = Clock(T0)
+    raw = lane_raw(tmp_path)
+    if limit is not None:
+        raw["max_entry_drift_bps"] = limit
+    inner = DriftInner()
+    write_live_ok(tmp_path)
+    cfg, lane, live_ok = X.make_config(raw)
+    port = X.FloorLanePort(inner, cfg)
+    port.max_entry_drift_bps = X.parse_max_entry_drift_bps(raw)
+    br = X.FloorLaneBridge(cfg, port, lane, now_ms=clk, live_ok_path=live_ok, root_checks=False)
+    lg = Log(tmp_path)
+    lg.start(T0 - 1000)
+    lg.entry(T0, "o1", pool="P", **({"mark0": mark0} if mark0 is not None else {}))
+    feed(br, clk)
+    return br, inner, clk
+
+
+def bridge_rows(br, kind):
+    return [r for r in (json.loads(x) for x in br.log_path.read_text().splitlines()) if r.get("kind") == kind]
+
+
+@pytest.mark.parametrize("bad", [0, -1, 100_001, True, False, 1.5, "5", [5]])
+def test_max_entry_drift_bps_invalid_values_are_refused(tmp_path, bad):
+    with pytest.raises(ValueError):
+        X.parse_max_entry_drift_bps({"max_entry_drift_bps": bad})
+    with pytest.raises(ValueError):
+        X.make_config(lane_raw(tmp_path, max_entry_drift_bps=bad))
+
+
+def test_max_entry_drift_bps_valid_values(tmp_path):
+    assert X.parse_max_entry_drift_bps({}) is None
+    assert X.parse_max_entry_drift_bps({"max_entry_drift_bps": None}) is None
+    assert X.parse_max_entry_drift_bps({"max_entry_drift_bps": 1}) == 1
+    assert X.parse_max_entry_drift_bps({"max_entry_drift_bps": 100_000}) == 100_000
+    X.make_config(lane_raw(tmp_path, max_entry_drift_bps=2000))
+
+
+@pytest.mark.parametrize("drift", [-0.05, 0.0, 0.02, 0.2, 0.7])
+def test_drift_formula_matches_floor_fills_vs_model(drift):
+    """The quote drift equals floor_fills_vs_model.entry_check's entry_slip_pp for a fill at the quoted tokens (same fixture, same formula)."""
+    q = drift_quote(DRIFT_MARK0, drift)
+    fee = q["fee_ppm"] * STAKE // 1_000_000
+    got, why = ED.entry_drift_bps(STAKE, fee, q["tokens"], q["mark"], DRIFT_MARK0)
+    assert why is None
+    assert got == pytest.approx(drift * 1e4, abs=1e-6)
+    buy = {"spend_lamports": STAKE, "tokens_received": q["tokens"], "pool_fee_est_lamports": fee, "expected_tokens": q["tokens"], "mark_send": q["mark"], "tokens_source": "meta"}
+    chk = FVM.entry_check(buy, DRIFT_MARK0)
+    assert chk["impact_adjusted"] is True
+    assert got == pytest.approx(chk["entry_slip_pp"] * 100.0, abs=1e-6)
+
+
+@pytest.mark.parametrize("args", [(STAKE, 0, 0, 1e-8, 2e-8), (STAKE, 0, 1e9, 1e-8, None), (STAKE, 0, 1e9, 1e-8, 0), (0, 0, 1e9, 1e-8, 2e-8), (STAKE, STAKE, 1e9, 1e-8, 2e-8), ("x", 0, 1e9, 1e-8, 2e-8)])
+def test_drift_unusable_inputs_are_not_a_number(args):
+    d, why = ED.entry_drift_bps(*args)
+    assert d is None and why
+
+
+def test_guard_off_sends_and_logs_drift_on_buy_sent(tmp_path, monkeypatch):
+    br, inner, _ = drift_setup(tmp_path, monkeypatch, 0.5)  # +5000 bps, no key: not refused
+    assert inner.sends == 1 and br.state.orders["o1"]["status"] == "buy_sent"
+    row = bridge_rows(br, "buy_sent")[0]
+    assert row["drift_bps"] == pytest.approx(5000.0, abs=0.01)
+    assert "entry_drift_note" not in row and refusals(br) == []
+
+
+def test_guard_off_unmeasured_adds_no_field(tmp_path, monkeypatch):
+    br, inner, _ = drift_setup(tmp_path, monkeypatch, 0.5, mark0=None)
+    row = bridge_rows(br, "buy_sent")[0]
+    assert inner.sends == 1 and not any(k.startswith(("drift", "entry_drift")) for k in row)
+
+
+def test_guard_on_drift_above_limit_refuses_before_any_send(tmp_path, monkeypatch):
+    br, inner, _ = drift_setup(tmp_path, monkeypatch, 0.3, limit=2000)  # +3000 bps > 2000
+    assert inner.sends == 0 and inner.buys == []
+    rows = refusals(br)
+    assert len(rows) == 1 and rows[0]["why"] == "entry_drift" and rows[0]["reason"] == "entry_drift"
+    assert rows[0]["drift_bps"] == pytest.approx(3000.0, abs=0.01) and rows[0]["limit_bps"] == 2000
+    assert bridge_rows(br, "buy_sent") == []
+    o = br.state.orders["o1"]
+    assert o["status"] == "refused" and o["refused"] == "entry_drift"
+    assert "MP" not in br.state.bought and br.open_orders() == {}  # not open, not in flight, mint released
+    led = ledger_rows(tmp_path)
+    assert [r["ev"] for r in led if r["ev"] in ("send_intent", "writeoff", "fill")] == ["send_intent", "writeoff"]
+    assert led[-1]["reason"] == "not_sent"
+    with br.lane.locked():
+        view = H.lane_fold(br.lane.read(), br._lane_marks, T0 + 100, 60.0, "floor-lane-1")
+    assert view.open == {} and view.cost == 0 and view.pnl == 0  # counts toward neither max_open nor the budget
+    last = inner.ex.rows[-1]
+    assert last[0] == "skip" and last[2]["reason"] == "entry_drift"
+
+
+def test_guard_on_drift_below_limit_sends(tmp_path, monkeypatch):
+    br, inner, _ = drift_setup(tmp_path, monkeypatch, 0.1, limit=2000)  # +1000 bps <= 2000
+    assert inner.sends == 1 and refusals(br) == []
+    assert bridge_rows(br, "buy_sent")[0]["drift_bps"] == pytest.approx(1000.0, abs=0.01)
+
+
+def test_guard_on_unmeasurable_sends_with_info(tmp_path, monkeypatch):
+    br, inner, _ = drift_setup(tmp_path, monkeypatch, 0.9, limit=100, mark0=None)
+    row = bridge_rows(br, "buy_sent")[0]
+    assert inner.sends == 1 and refusals(br) == []
+    assert row["entry_drift_note"] == "entry_drift_unmeasured" and row["entry_drift_why"] == "no_mark0" and "drift_bps" not in row
+
+
+def test_guard_on_a_refused_entry_does_not_hold_a_slot(tmp_path, monkeypatch):
+    br, inner, clk = drift_setup(tmp_path, monkeypatch, 0.3, limit=2000)
+    assert br.state.orders["o1"]["status"] == "refused"
+    monkeypatch.setattr(pe, "entry_quote", lambda snap, spend: drift_quote(DRIFT_MARK0, 0.01))  # the next entry is fine
+    Log(tmp_path).entry(T0 + 1000, "o2", pool="Q", mark0=DRIFT_MARK0)
+    feed(br, clk, T0 + 1100)
+    assert br.state.orders["o2"]["status"] == "buy_sent" and inner.sends == 1
+
+
+def test_run_threads_the_key_to_the_live_port(tmp_path):
+    raw = lane_raw(tmp_path, max_entry_drift_bps=1234, a3_record_file=str(tmp_path / "a3.json"))
+    write_live_ok(tmp_path)
+    seen = []
+
+    def factory(c):
+        p = X.FloorLanePort(FakeInner(), c)
+        seen.append(p)
+        return p
+
+    X.run(raw, live_flag=True, once=True, root_checks=False, port_factory=factory, now_ms=Clock(T0), sleep=lambda s: None)
+    assert seen and seen[0].max_entry_drift_bps == 1234
