@@ -4,7 +4,7 @@
 | --- | --- |
 | **Status** | IN FORCE from merge. Written 2026-11-02 (`date -u` 20:5xZ), manager19. |
 | **Decider** | Vaan (owner). Approval in chat, 2026-11-02 ~20:45Z: "You have the yes on it, and you can communicate with helm, my grokbot agent, for whatever you need." MiScusi notebook n_H7IIZL1Qke4dVA. |
-| **Amends** | CLAUDE.md "Hard rules" (paper only) and the "North star" live clause, for this lane only. For books in this lane it overrides DEC-032's owner-ask step, its "Helm only" STOP rule and its A3 owner-resume line (§2 item 6, §4): the owner's approval above covers every book run under this DEC, within the limits in §2. |
+| **Amends** | CLAUDE.md "Hard rules" (paper only) and the "North star" live clause, for this lane only. For books in this lane it overrides DEC-032's owner-ask step, its "Helm only" STOP rule and its A3 owner-resume line (§2 item 6, §4): the owner's approval above covers every book run under this DEC, within the limits in §2. From Amendment 18 (2026-12-01) it also overrides DEC-032 §3's funded-based wallet floor for floor-lane-1: that lane's floor is its configured `wallet_floor_lamports`. |
 | **Does not amend** | The promotion gate. Any registered read's rules or scoring (§7 adds a disclosure only). Hosts, firewall, SSH, Cloudflare. |
 
 ## 1. Why
@@ -2667,7 +2667,7 @@ Written 2026-11-30T19:5xZ by manager24. Records only.
   - the recon rescales book A to the order's stake or gives fallback trades their own label;
   - former `wallet_floor` missed rows get their own label.
 
-## Amendment 18 (2026-12-01): floor-lane-1 wallet floor 0.75 to 0.25 SOL (drop `funded_lamports`) and lane budget 7.00 to 8.00 SOL (executor config only; DRAFT)
+## Amendment 18 (2026-12-01): floor-lane-1 wallet floor 0.75 to 0.25 SOL (drop `funded_lamports`) and lane budget 7.00 to 8.00 SOL (executor config only; installed 2026-12-01T03:52:26Z, see the install record)
 
 Written 2026-12-01 (`date -u` 2026-12-01T02:4xZ; first commit 02:47:21Z) by manager24. Outcome-blind: no H row, board per-day row or host decision was read.
 
@@ -2717,3 +2717,29 @@ The daily stop (1.50) and the per-entry drift guard are unchanged. The 0.25 floo
 **After the install.** The v4 staging (Am.16 Erratum 2) derives its executor config from the live config: `stage-v4.sh` `OLD_EXEC`, `OLD_EXEC_SHA`, the `NEW_EXEC` name and its diff label are repointed to the installed wf25 config before the v4 stage. The hourly script's lane line (`ops/manager23/hourly.sh` line 1) and the lane report loop (job #3681) are moved to the installed config the same day.
 
 No book has cleared the promotion gate. floor-lane-1 has not cleared the promotion gate. Nothing here says FLOOR makes money.
+
+## Amendment 18 install record (2026-12-01)
+
+Written 2026-12-01T05:5xZ (`date -u`) by manager24. Records only.
+
+**Owner's word (the Am.18 precondition, met).** Vaan in Helm chat, 2026-11-30 7:51 PM PST (2026-12-01T03:51Z), verbatim: "Yess on everything". Helm records it as his answer to Helm's question on lowering the effective wallet floor from 0.75 to 0.25 SOL (removing `funded_lamports`) and raising the lane budget from 7.00 to 8.00 SOL (HELM-REPLY-1201-1-GO-done, "Authority"). Helm notes it does not cover funding, keys, clock resets, host changes, or other stake, daily-stop or max_open changes.
+
+**Install (HELM-REPLY-1201-1-GO-done; ask HELM-ASK-1201-1-GO-floor-b800.md, sha256 `091024860391d41cbc9e9388e23ad335fe54b68b9a2f371adf9b632158a02dc8`).** Helm installed the FULL variant (floor 0.25 and budget 8.00). The floor-only b700 variant was not installed.
+- Helm's pre-install checks: tree HEAD `b58c512e7aaeb2dac3c35a494274d1bfa0f07d74`, 0 dirty files; config sha256 `ff6c0d0aea0aa92b0c20dc7f0034f34d91ba8b779869a51f4e2edadb5c92ce58`, whose sorted-key diff against `d9d9f85d…` is exactly `funded_lamports` removed and `lane.budget_lamports` 7000000000 → 8000000000; `make_config` at the live tree, old: wallet_floor 750000000, budget 7000000000; new: wallet_floor 250000000, budget 8000000000; every other value identical.
+- Drop-in `zzzzzzzzzzzz-s075-b800-d3000-wf25.conf`, sha256 `eb86208caaab24241815c94fd5725741d900d4db2c10c32200d8f07f8cc6acbd`, sorts last. Backup of the drop-in dir: `/etc/mal-floor-lane/mal-floor-lane.service.d.bak-20261130c`. The d3000 config and drop-in stay on disk for rollback.
+- Executor stop began 2026-12-01T03:52:25.914Z (inactive 03:52:25.951Z); start 03:52:26.313Z. PID 2386885 → **2612055**, NRestarts 0. Host PID 3750092 unchanged.
+- Journal start line, 03:52:27Z: `floor_lane_executor mode=live lane_bot=floor-lane-1 book=l1-floor-v2 stake=750000000 rpc_rps=4.0 presend_batch=false canary_max_ms=3456000000 max_entry_drift_bps=3000 fallback_stakes=off`. It equals the Am.17 C line (Am.18 changes no logged key). No `startup_refused`.
+- Timing: the nearest 24 h time stop of an open position was 12-01T07:25:51Z, more than 3.5 h after the restart.
+- LIVE_OK present and unchanged; the lane STOP, `/var/lib/mal-live/STOP` and HALT absent before and after. Helm's 5-minute watch (03:52–03:57Z) was clean.
+
+**Manager verification (read-only).**
+- Job #3697: the running config sha256 is `ff6c0d0a…`, and `make_config` on it prints stake 750000000, daily 1500000000, budget 8000000000, max_open 16, wallet_floor_lamports 250000000. (The job exited 1 only because its final `grep -c` for refused/error journal lines counted 0.)
+- Hourly #3703: one new buy landed after the install (live buys 116/116, failed 0), with 8 open after it. That is the first entry the 0.75 floor would have refused. Hourly #3704 (05:42Z): exec 2612055 active, `entry_refused` rows carry no RPC-error words, STOP 0.
+
+**Follow-ups done the same day.** The health watch seg14 #3664 exited 3 on the PID change (by design). Its successor seg15 #3696 was cancelled for the STOP-test fix below and replaced by seg16 #3702. `ops/manager23/hourly.sh` line 1 and the lane report loop (#3681 → #3698) moved to the wf25-b800 config. `stage-v4.sh` was repointed (Am.18 "After the install"): `OLD_EXEC` is the wf25-b800 config, `OLD_EXEC_SHA` `ff6c0d0a…`, `NEW_EXEC` `live-$SHA-s075-b800-d3000-wf25-v4.json`, its diff label reads "executor vs live s075-b800-d3000-wf25", the guard list at line 50 adds the d3000 and wf25-b700 configs, and the executor drop-in is the 12 z name. The health watch's STOP test now uses `sudo -n test -e`. Before this, an unprivileged test could not see the lane STOP file in its 700 directory (job #3700). The executor reads STOP itself, so trading safety was not affected.
+
+**Reference sha256 for rollback checks.** From this install the recorded live config sha256 is `ff6c0d0a…`. After an Am.18 rollback it is `d9d9f85d…` again.
+
+**Rollback (no ask needed).** Remove `zzzzzzzzzzzz-s075-b800-d3000-wf25.conf`, daemon-reload, restart. That returns to `d9d9f85d` (floor 0.75, budget 7.00).
+
+**Not measured.** The Am.18 table is an illustration, not an outcome. The one post-install buy above is a landing check only: it shows the lower floor admits an entry. No fill quality, return, P&L or refusal-rate figure after the install is claimed here. floor-lane-1 has not cleared the promotion gate.
