@@ -2666,3 +2666,54 @@ Written 2026-11-30T19:5xZ by manager24. Records only.
   - fallback trades labelled separately in the daily report, the decay print and any read, but never dropped from a read;
   - the recon rescales book A to the order's stake or gives fallback trades their own label;
   - former `wallet_floor` missed rows get their own label.
+
+## Amendment 18 (2026-12-01): floor-lane-1 wallet floor 0.75 to 0.25 SOL (drop `funded_lamports`) and lane budget 7.00 to 8.00 SOL (executor config only; DRAFT)
+
+Written 2026-12-01 (`date -u` 2026-12-01T02:4xZ; first commit 02:47:21Z) by manager24. Outcome-blind: no H row, board per-day row or host decision was read.
+
+**Found.** The live executor config (`live-b58c512e7aaeb2dac3c35a494274d1bfa0f07d74-s075-b700-d3000.json`, sha256 `d9d9f85d…`) carries `funded_lamports` 1,000,000,000 and `wallet_floor_lamports` 250,000,000. The effective floor is `max(max(0.05 SOL, funded − 0.25 SOL), configured)` = **750,000,000 lamports** (`tools/floor_arena_executor.py:87-90`, `:163-166`; `make_config` at the live tree prints `wallet_floor_lamports 750000000`, staging job #3690). Amendment 4 item 5 set the formula (`wallet_floor_lamports` = max(0.05, funded − 0.25)) and the 1.00 SOL `funded_lamports` dates from the canary funding; Amendments 5, 6, 11, 12, 14 and 15 recorded the resulting 0.75 floor. Several later records said 0.25 instead, by reading the `wallet_floor_lamports` key alone: Helm's HELM-REPLY-1130-1-GO-done ("Wallet floor 0.25"), and the manager's replays capsim, capsim2 and capsim3 (`ops/reports/2026-11-29/floor-review/`, each hard-codes 250_000_000).
+
+**Erratum to Amendment 17.** (i) Item A: "Budget 5.00, wallet floor 0.25 and max_open 16 were unchanged" reads "wallet floor 0.75 (configured 0.25, raised to 0.75 by `funded_lamports`)". (ii) "Capital vs budget": "the 0.25 wallet floor is the binding limit" reads "the 0.75 wallet floor is the binding limit"; the capsim2 figures there assumed 0.25.
+
+Live evidence (read-only): on 2026-12-01 at 02:24Z, 02:41Z and 02:42Z three entries were refused `wallet_floor` (bridge rows, job #3686) with 7 open and a balance of 1,057,172,360 lamports (hourly job #3685 getBalance). A 0.75 buy needs 750,000,000 + 160,000 + 2,100,000 + 8 × 1,600,000 + floor: 1,515,060,000 at the 0.75 floor, 1,015,060,000 at 0.25. All 7 open orders are status `open` (landed; job #3688), so no unlanded stake was held.
+
+**What changes (executor config only; tree `b58c512e` unchanged, no code change).**
+1. **Wallet floor:** remove `funded_lamports` from the config. The floor becomes the configured `wallet_floor_lamports` 250,000,000 (0.25 SOL). `funded_lamports` is read by nothing else in the floor-lane-1 executor (`tools/floor_arena_executor.py:163` only). The per-open sell reserve (1,600,000 each), the send fee and the rent reserve stay in the floor check unchanged. The 0.25 SOL floor stays as a cash buffer for exits; it is not a loss limit (the loss limits are the budget and the daily stop).
+2. **Lane budget:** `lane.budget_lamports` 7,000,000,000 → 8,000,000,000 (code ceiling 8.0, PR #1518). With realized gains adding no headroom (`committed_loss_stop`, `floor_arena_executor.py:252`), max open at 0.75 goes from 9 to 10.
+
+Stake 0.75, daily stop 1.50, max_open 16, wallet_floor_count_held_once true, `max_entry_drift_bps` 3000, end_ms 2026-12-31 and canary 40 d are unchanged; staging job #3691 compared every key and only these two differ.
+
+**Staged (job #3691, read-only to running units).**
+- Config `/etc/mal-floor-lane/live-b58c512e7aaeb2dac3c35a494274d1bfa0f07d74-s075-b800-d3000-wf25.json`, sha256 `ff6c0d0aea0aa92b0c20dc7f0034f34d91ba8b779869a51f4e2edadb5c92ce58`. `make_config` at the live tree: stake 750000000, daily 1500000000, budget 8000000000, max_open 16, wallet_floor_lamports 250000000, held_once True.
+- Drop-in `/etc/mal-floor-lane/staged-wf25/zzzzzzzzzzzz-s075-b800-d3000-wf25.conf` (12 z, sorts after the live 11 z d3000 drop-in), sha256 `eb86208caaab24241815c94fd5725741d900d4db2c10c32200d8f07f8cc6acbd`.
+- Floor-only variant (if the owner declines the budget step): config `…-s075-b700-d3000-wf25.json`, sha256 `5723127181f4281679aab456f19900f9ff98af2fb19eb44ec15960eb8735582f`; drop-in `zzzzzzzzzzzz-s075-b700-d3000-wf25.conf`, sha256 `71f33ad8b7518fe9523997a69072701560935ea4348eefa18c19124dc7a7c2ae` (job #3690).
+
+**Expected effect (illustration, not a measurement).** capsim2 re-run with the floor as a parameter (14-day signal instants, 9.64 signals/day, mean return 8.07% of stake, 400 resamples, seed 1), stake 0.75, capital 6.02 SOL (wallet plus open basis at 01:4xZ):
+
+| budget | floor | SOL/day | accepted/day | wallet_floor refusals/day | budget refusals/day |
+| --- | --- | --- | --- | --- | --- |
+| 7.00 | 0.75 (live now) | +0.383 | 6.49 | 1.88 | 1.27 |
+| 7.00 | 0.25 | +0.393 | 6.67 | 1.37 | 1.61 |
+| 8.00 | 0.25 | +0.406 | 6.88 | 1.77 | 0.99 |
+
+The gain is small (about +0.02 SOL/day for both changes) and in-sample: returns are resampled from 90 closed live trades at stake ≥ 0.25 (the same pool as capsim2), there is no fail-model leg, and the impact term is the review's interpolation. With a +2.0 SOL top-up the floor stops binding (0.00-0.02 wallet_floor refusals/day) and the budget step is worth about +0.023/day on its own.
+
+**Risk (before and after, at capital 6.02 SOL = wallet 1.808846200 + open basis 4.210043040 at hourly #3683).** The 0.75 floor has also worked as a loss bound in practice: cash below it is never staked.
+
+| | now (floor 0.75, budget 7.00) | after (floor 0.25, budget 8.00) |
+| --- | --- | --- |
+| most cash that can be staked and lost (capital − floor) | about 5.27 SOL | about 5.77 SOL (+0.50) |
+| opens the wallet floor admits from all-cash 6.02 at 0.75 | 6 | 7 |
+| opens admitted with today's mix (5 × 0.75 + 2 × 0.60 open) | 7 | 8 |
+| opens the budget admits at 0.75 (`committed_loss_stop`) | 9 | 10 |
+| lifetime loss limit (budget; realized gains add no headroom) | 7.00 | 8.00 (above capital either way) |
+
+The daily stop (1.50) and the per-entry drift guard are unchanged. The 0.25 floor still keeps cash for exits; the per-open sell reserve and rent reserve stay in the check. **DEC-032 §3's funded-based floor no longer applies to floor-lane-1:** from this amendment its floor is the configured `wallet_floor_lamports` (code minimum 0.05 SOL), and `funded_lamports` is absent from its config. DEC-035 controls for this lane (DEC-035 "Amends" row).
+
+**Owner's word: an explicit yes to THIS change is a precondition of the install.** The owner accepted the 0.75 SOL floor in his own words at earlier steps; when he said yes on 2026-11-30, Helm's ask and reply described the floor as 0.25, so he was not told it was 0.75. His earlier words include Am.14: "6.07 SOL lifetime limit and the 0.75 SOL wallet floor unchanged", and Am.15: "lifetime limit 5.00 SOL plus FLOOR's realized profit at the switch (about 6.12 SOL now), 0.75 SOL wallet floor unchanged". His broad word of 2026-11-30 (HELM-REPLY-1130-1-GO-done, in full: "Yea were like figuring out what's most profitable I think we might try to do something where we go a couple 0.75 trades and then the rest a lower number just so we don't miss too many trades or something and adding some guards and whatnot, so you have my yes for all that stuff and any of this new stuff") is therefore **not** read as covering a lower floor or a higher budget. The HELM-ASK puts this exact question to Vaan in Helm chat: "FLOOR: the wallet's reserved cash has really been 0.75 SOL, not the 0.25 we told you on 11-30 (an old setting from the first 1 SOL funding). Lower it to 0.25 SOL (frees ~0.5 SOL for about one more 0.75 trade when cash is tight; the most FLOOR can lose in practice rises from about 5.27 to 5.77 SOL of ~6.0) and raise the lane loss budget from 7.00 to 8.00 SOL? Executor-only restart, staged." Helm installs only on his yes, and installs the floor-only variant if he says yes to the floor but not to the budget. The HELM-REPLY quotes his words, and the install record adds them here.
+
+**Install.** One HELM-ASK, executor-only restart (the same kind as HELM-REPLY-1130-1/-2): stop; copy the drop-in; daemon-reload; start. Not within 15 min of a due 24 h time stop of an open position; the ask lists the stop instants from the landed times (job #3692: 12-01 07:25, 14:11, 16:31, 21:09, 21:55Z; 12-02 01:02, 01:43Z) and any newer ones. Checks: the start line (`stake=750000000 rpc_rps=4.0 presend_batch=false canary_max_ms=3456000000 max_entry_drift_bps=3000 fallback_stakes=off`); `systemctl show mal-floor-lane -p ExecStart -p DropInPaths` names the wf25 config and the 12 z drop-in last; the config sha256; no `startup_refused`; and, by the manager's read-only job after the start, `make_config` on the running config prints `wallet_floor_lamports 250000000` and the budget (8000000000, or 7000000000 for the floor-only variant). The d3000 config file stays on disk for rollback. **Rollback (no ask):** remove the 12 z drop-in, daemon-reload, restart → the d3000 config exactly as now.
+
+**After the install.** The v4 staging (Am.16 Erratum 2) derives its executor config from the live config: `stage-v4.sh` `OLD_EXEC`, `OLD_EXEC_SHA`, the `NEW_EXEC` name and its diff label are repointed to the installed wf25 config before the v4 stage. The hourly script's lane line (`ops/manager23/hourly.sh` line 1) and the lane report loop (job #3681) are moved to the installed config the same day.
+
+No book has cleared the promotion gate. floor-lane-1 has not cleared the promotion gate. Nothing here says FLOOR makes money.
