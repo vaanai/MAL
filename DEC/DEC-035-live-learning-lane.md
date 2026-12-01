@@ -2667,7 +2667,7 @@ Written 2026-11-30T19:5xZ by manager24. Records only.
   - the recon rescales book A to the order's stake or gives fallback trades their own label;
   - former `wallet_floor` missed rows get their own label.
 
-## Amendment 18 (2026-12-01): floor-lane-1 wallet floor 0.75 to 0.25 SOL (drop `funded_lamports`) and lane budget 7.00 to 8.00 SOL (executor config only; DRAFT)
+## Amendment 18 (2026-12-01): floor-lane-1 wallet floor 0.75 to 0.25 SOL (drop `funded_lamports`) and lane budget 7.00 to 8.00 SOL (executor config only; installed 2026-12-01T03:52:26Z, see the install record)
 
 Written 2026-12-01 (`date -u` 2026-12-01T02:4xZ; first commit 02:47:21Z) by manager24. Outcome-blind: no H row, board per-day row or host decision was read.
 
@@ -2736,10 +2736,10 @@ Written 2026-12-01T05:5xZ (`date -u`) by manager24. Records only.
 - Job #3697: the running config sha256 is `ff6c0d0a…`, and `make_config` on it prints stake 750000000, daily 1500000000, budget 8000000000, max_open 16, wallet_floor_lamports 250000000. (The job exited 1 only because its final `grep -c` for refused/error journal lines counted 0.)
 - Hourly #3703: one new buy landed after the install (live buys 116/116, failed 0), with 8 open after it. That is the first entry the 0.75 floor would have refused. Hourly #3704 (05:42Z): exec 2612055 active, `entry_refused` rows carry no RPC-error words, STOP 0.
 
-**Follow-ups done the same day.** The health watch seg14 #3664 exited 3 on the PID change (by design); its successor is #3702. `ops/manager23/hourly.sh` line 1 and the lane report loop (#3681 → #3698) moved to the wf25-b800 config. `stage-v4.sh` was repointed (Am.18 "After the install"): `OLD_EXEC` is the wf25-b800 config, `OLD_EXEC_SHA` `ff6c0d0a…`, `NEW_EXEC` `live-$SHA-s075-b800-d3000-wf25-v4.json`, and the executor drop-in is the 12 z name. The health watch's STOP test now uses `sudo -n test -e`. Before this, an unprivileged test could not see the lane STOP file in its 700 directory (job #3700). The executor reads STOP itself, so trading safety was not affected.
+**Follow-ups done the same day.** The health watch seg14 #3664 exited 3 on the PID change (by design). Its successor seg15 #3696 was cancelled for the STOP-test fix below and replaced by seg16 #3702. `ops/manager23/hourly.sh` line 1 and the lane report loop (#3681 → #3698) moved to the wf25-b800 config. `stage-v4.sh` was repointed (Am.18 "After the install"): `OLD_EXEC` is the wf25-b800 config, `OLD_EXEC_SHA` `ff6c0d0a…`, `NEW_EXEC` `live-$SHA-s075-b800-d3000-wf25-v4.json`, its diff label reads "executor vs live s075-b800-d3000-wf25", the guard list at line 50 adds the d3000 and wf25-b700 configs, and the executor drop-in is the 12 z name. The health watch's STOP test now uses `sudo -n test -e`. Before this, an unprivileged test could not see the lane STOP file in its 700 directory (job #3700). The executor reads STOP itself, so trading safety was not affected.
 
 **Reference sha256 for rollback checks.** From this install the recorded live config sha256 is `ff6c0d0a…`. After an Am.18 rollback it is `d9d9f85d…` again.
 
 **Rollback (no ask needed).** Remove `zzzzzzzzzzzz-s075-b800-d3000-wf25.conf`, daemon-reload, restart. That returns to `d9d9f85d` (floor 0.75, budget 7.00).
 
-**Not measured.** The Am.18 table is an illustration, not an outcome. No fill, return or refusal-rate figure after the install is claimed here. floor-lane-1 has not cleared the promotion gate.
+**Not measured.** The Am.18 table is an illustration, not an outcome. The one post-install buy above is a landing check only: it shows the lower floor admits an entry. No fill quality, return, P&L or refusal-rate figure after the install is claimed here. floor-lane-1 has not cleared the promotion gate.
