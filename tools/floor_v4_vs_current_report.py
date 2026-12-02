@@ -165,6 +165,14 @@ def reason_word(raw):
     return "other", "other"
 
 
+def ghost_word(raw):
+    """label of a host-open ghost's refusal: same mapping as the skip table; recon may carry `executor:<word>` already, a bare word gets the prefix once"""
+    if not raw:
+        return "-"
+    r = str(raw)
+    return reason_word(r if r.startswith("executor:") else "executor:" + r)[0]
+
+
 def exit_word(raw):
     return None if raw is None else (raw if raw in EXIT_WORDS else "other")
 
@@ -427,7 +435,7 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
     if gh:
         w("| order_id | host entry | host open until | sent | executor refusal word | host exit row |\n|---|---|---|---|---|---|")
         for g in gh:
-            w("| %s | %s | %s | %s | %s | %s |" % (g.get("order_id"), g.get("entry_utc"), g.get("host_open_until_utc"), g.get("sent"), reason_word("executor:" + g["refused_why"])[0] if g.get("refused_why") else "-", g.get("host_exit_row")))
+            w("| %s | %s | %s | %s | %s | %s |" % (g.get("order_id"), g.get("entry_utc"), g.get("host_open_until_utc"), g.get("sent"), ghost_word(g.get("refused_why")), g.get("host_exit_row")))
     else:
         w("(none open at the as-of instant)")
     w("")

@@ -548,3 +548,19 @@ def test_board_row_values_at_the_live_stake_count_as_board_rung(fx):
     assert "main side: recon rung 0, board rung (exact stake) 2, interpolated 0, linear fallback 0; peer side: board rung (exact stake) 2, interpolated 0, linear fallback 0;" in t2
     # a1 at 0.25: main +0.05, peer +0.04; a2 at 0.5: main -0.04, peer +0.14 (fixture 0.5 rows are 2 x the 0.25 value)
     assert "+0.010000 SOL; osb-ce1 peer at 0.25" in m and "+0.180000 SOL; live minus main sim" in m
+
+
+def test_ghost_table_shows_real_refusal_label_not_double_prefix(fx):
+    tmp, b, rr = fx
+    r = recon(rr)
+    base = r["host_open_ghosts"][0]
+    words = ["executor:wallet_floor", "executor:committed_loss_stop", "executor:entry_drift", "lane_budget", "executor:brand_new_word"]
+    r["host_open_ghosts"] = [dict(base, order_id="gw%d" % i, refused_why=w) for i, w in enumerate(words)]
+    rc, t = run(tmp, write(tmp, b, r))
+    sec = t.split("## 4. Host-open ghosts")[1].split("## 5.")[0]
+    row = {l.split("|")[1].strip(): l for l in sec.splitlines() if l.startswith("| gw")}
+    assert "executor:executor:" not in sec
+    assert "| executor:wallet_floor |" in row["gw0"] and "| executor:lane_budget |" in row["gw3"]
+    assert R.ghost_word("executor:committed_loss_stop") == R.reason_word("executor:committed_loss_stop")[0]
+    assert R.ghost_word("executor:entry_drift") == R.reason_word("executor:entry_drift")[0]
+    assert "| executor:other |" in row["gw4"] and R.ghost_word(None) == "-"
