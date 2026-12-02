@@ -1054,3 +1054,66 @@ def test_missed_pricing_changes_no_existing_field(tmp_path, monkeypatch):
         return json.dumps(res, sort_keys=True).encode()
 
     assert strip(new) == strip(old)
+
+
+# ------------------------------------------------------------------------------------------ v4 switch (DEC-035 Am.16): --arm, --live-arm
+def _book(tmp):
+    return sim_book(tmp, ten()[0])
+
+
+def test_arm_default_is_the_old_constant_and_output_is_identical(tmp_path):
+    assert R.ARM == "l1-floor-v2"
+    mp = _book(tmp_path)
+    res = []
+    for name, extra in (("r0", []), ("r1", ["--arm", "l1-floor-v2"])):
+        ex = write_extract(tmp_path / "extract", ten()[1])
+        out = tmp_path / name
+        assert R.main(["--extract-dir", str(ex), "--manifest", str(mp), "--out-dir", str(out), "--now-ms", str(TB.END + 60_000), *extra], roots=(str(tmp_path),), out_roots=(str(out),)) == 0
+        res.append((hashlib.md5((out / "recon.json").read_bytes()).hexdigest(), hashlib.md5((out / "recon.md").read_bytes()).hexdigest()))
+    assert res[0] == res[1]
+    assert load(tmp_path / "r0")["counts"]["matched"] == 10
+
+
+def test_arm_reads_the_given_decision_dir(tmp_path):
+    mp = _book(tmp_path)
+    dirs = list(tmp_path.glob("**/decisions/l1-floor-v2"))
+    assert len(dirs) == 1
+    dirs[0].rename(dirs[0].parent / "l1-floor-v4")
+    ex = write_extract(tmp_path / "extract", ten()[1])
+    outs = {}
+    for name, extra in (("d", []), ("v4", ["--arm", "l1-floor-v4"])):
+        out = tmp_path / name
+        R.main(["--extract-dir", str(ex), "--manifest", str(mp), "--out-dir", str(out), "--now-ms", str(TB.END + 60_000), *extra], roots=(str(tmp_path),), out_roots=(str(out),))
+        outs[name] = load(out) if (out / "recon.json").exists() else None
+    assert outs["v4"] is not None and outs["v4"]["counts"]["matched"] == 10
+    assert outs["d"] is None or outs["d"]["counts"]["matched"] != 10  # the v2 default no longer finds the sim's decision rows
+
+
+def test_live_arm_is_checked_against_the_extract_header(tmp_path):
+    mp = _book(tmp_path)
+    for header_arm, extra, want in (("l1-floor-v4", ["--live-arm", "l1-floor-v4"], 0), ("l1-floor-v2", ["--live-arm", "l1-floor-v4"], 2), ("l1-floor-v4", ["--live-arm", "l1-floor-v2"], 2), ("l1-floor-v2", [], 0), ("l1-floor-v4", [], 0)):
+        ex = write_extract(tmp_path / "extract", ten()[1])
+        body = (ex / R.EXTRACT_NAME).read_bytes().split(b"\n", 1)
+        hdr = json.loads(body[0])
+        hdr["arm"] = header_arm
+        new = (json.dumps(hdr) + "\n").encode() + body[1]
+        (ex / R.EXTRACT_NAME).write_bytes(new)
+        (ex / R.META_NAME).write_text(json.dumps({"extract_sha256": hashlib.sha256(new).hexdigest()}))
+        out = tmp_path / ("o_%s_%d" % (header_arm, len(extra)) + (extra[1] if extra else ""))
+        assert R.main(["--extract-dir", str(ex), "--manifest", str(mp), "--out-dir", str(out), "--now-ms", str(TB.END + 60_000), *extra], roots=(str(tmp_path),), out_roots=(str(out),)) == want
+
+
+def test_post_switch_extract_window_ignores_pre_switch_rows(tmp_path):
+    """the recon window starts at max(extract since, book start): a v4 extract with since = the switch hour drops v2-era sim entries from the compared window"""
+    mp = _book(tmp_path)
+    ex = write_extract(tmp_path / "extract", [live_order("m%d" % k, k) for k in range(5, 10)])  # v4-era live rows only (entries 5..9)
+    body = (ex / R.EXTRACT_NAME).read_bytes().split(b"\n", 1)
+    hdr = json.loads(body[0])
+    hdr["arm"], hdr["since_ms"] = "l1-floor-v4", entry_ms(5) - 1000  # T = just before entry 5
+    new = (json.dumps(hdr) + "\n").encode() + body[1]
+    (ex / R.EXTRACT_NAME).write_bytes(new)
+    (ex / R.META_NAME).write_text(json.dumps({"extract_sha256": hashlib.sha256(new).hexdigest()}))
+    out = tmp_path / "post"
+    assert R.main(["--extract-dir", str(ex), "--manifest", str(mp), "--out-dir", str(out), "--now-ms", str(TB.END + 60_000), "--live-arm", "l1-floor-v4"], roots=(str(tmp_path),), out_roots=(str(out),)) == 0
+    res = load(out)
+    assert res["counts"]["matched"] == 5 and res["counts"]["sim_only"] == 0  # the five pre-T sim entries (0..4) are outside the window, not counted as sim-only

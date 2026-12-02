@@ -282,7 +282,7 @@ def read_twin(twin_path, a_manifest, roots=None):
     return {"book_id": m["book_id"], "positions": {p["pid"]: p for p in info["pnl"].get("positions", [])}, "flags": flags}
 
 
-def read_sim(manifest_path, roots=None, twin_path=None):
+def read_sim(manifest_path, roots=None, twin_path=None, arm=ARM):
     """-> dict for book A: the board's own pricing (osb_board.inspect_book) and A's decision rows, both from ONE run directory (a moved `book` link is refused)."""
     try:
         m = O.load_manifest(manifest_path)
@@ -296,7 +296,7 @@ def read_sim(manifest_path, roots=None, twin_path=None):
     if info["pnl"] is None or info["end"] is None:
         raise Refusal("book A has no priced hour yet (state %s)" % info["state"])
     entries, exits = [], {}
-    d = Path(run0) / "decisions" / ARM
+    d = Path(run0) / "decisions" / arm
     for f in sorted(d.glob("*.jsonl")) if d.is_dir() else []:
         for ln in f.read_bytes().split(b"\n"):
             if not ln.strip():
@@ -949,7 +949,10 @@ def run(a, roots=None, out_roots=None, now_ms=None):
     except OSError:
         raise Refusal("another osb_recon run holds the lock")
     ex_rows, ex_meta = read_extract(a.extract_dir)
-    sim = read_sim(a.manifest, roots, a.twin_manifest)
+    live_arm = getattr(a, "live_arm", None)
+    if live_arm is not None and ex_rows[0].get("arm") != live_arm:
+        raise Refusal("extract header arm is not the expected live arm")
+    sim = read_sim(a.manifest, roots, a.twin_manifest, getattr(a, "arm", ARM))
     res = reconcile(ex_rows, ex_meta, sim, now)
     md = recon_md(res)
     check_output(res, md)
@@ -1001,6 +1004,8 @@ def main(argv=None, **kw):
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--now-ms", type=int, default=None)
+    ap.add_argument("--arm", default=ARM, help="decision-log arm directory under the paper book's run (<run>/decisions/<arm>); default %s" % ARM)
+    ap.add_argument("--live-arm", default=None, help="if given, refuse unless the extract header's arm (the live host arm) equals it, e.g. l1-floor-v4 after the DEC-035 Am.16 switch")
     ap.add_argument("--twin-manifest", default=None, help="book A's gap_exclusion hold twin (optional)")
     ap.add_argument("--lt-twin-manifest", default=None, help="latency-twin mode: book A's latency twin osb-a-lt-a (QP-RULING-1116-recon-latency-twin); writes recon-lt-a.json / .md only")
     ap.add_argument("--lt-s-end-utc", default=None, help="latency-twin mode: S window end YYYY-MM-DDTHH:MM:SSZ, the first differing executor start line (an input from the manager); default open")
