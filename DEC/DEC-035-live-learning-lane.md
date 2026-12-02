@@ -2834,6 +2834,44 @@ Section 2's `PENDING` field is filled by this subsection: **H = PASS for CE1**, 
 
 QP verification: /data/mal/hunt-1008/ops/QP-RULING-1202-H-read.md (pending at the time of writing)
 
+### Install basis update (2026-12-02)
+
+**This subsection controls where the text of Amendment 16 above (sections 3 to 9, Erratum 1 and Erratum 2) differs from it.** Written 2026-12-02 for manager24. Records only; no host, unit, config or live file was touched. Sources: `/data/mal/hunt-1008/ops/manager24/v4-stage/stage-v4.sh` and `INSTALL-PLAN.md` (both read in full for this subsection), Amendment 17 and Amendment 18 and their install records on main, `/data/mal/hunt-1008/push-1016/hunt29/p1/HELM-REPLY-1127-2-owner-words-am15-am16.md` and `HELM-REPLY-1129-1-host-end.md`. `INSTALL-PLAN.md` was written at the 0.60 stage; where it and `stage-v4.sh` differ, the script's pins below are the ones quoted.
+
+**1. The live executor, and the v4 executor config derived from it.**
+- The live executor is tree `b58c512e7aaeb2dac3c35a494274d1bfa0f07d74` with config `live-b58c512e7aaeb2dac3c35a494274d1bfa0f07d74-s075-b800-d3000-wf25.json` (sha256 `ff6c0d0aea0aa92b0c20dc7f0034f34d91ba8b779869a51f4e2edadb5c92ce58`): stake 0.75 SOL, daily stop 1.50 SOL, budget 8.00 SOL, wallet floor 0.25 SOL, `max_open` 16, entry-drift guard `max_entry_drift_bps` 3000, end 2026-12-31 (Amendment 17 and Amendment 18, on main). Section 6 ("stake 0.40, budget 5.00, daily stop 0.80, wallet floor 0.75") and Erratum 1 (f) and Erratum 2 (a) (s060 and s075-b700 figures) are superseded by these values.
+- `stage-v4.sh` (`OLD_EXEC`, `OLD_EXEC_SHA`) pins that path and sha256 as the source and refuses if the unit does not run it. It writes `live-<SHA>-s075-b800-d3000-wf25-v4.json`. The v4 executor config is that config with only these keys changed: `rule_id` `l1-floor-v4` (added), `bot_id` `l1-floor-v2` to `l1-floor-v4`, `expected_q_star_lamports` 1000000000 (added), `expected_tp` 1.3 (added), `root` (the new host root) and `state_dir` (fresh). The script asserts that no other key differs. Stake, daily stop, budget, wallet floor, drift guard and all other keys are unchanged.
+
+**2. The install tree.**
+- The v4 install tree is `b58c512e7aaeb2dac3c35a494274d1bfa0f07d74`, the same tree as the live executor. It contains the v4 rule code.
+- Check run for this record: `git diff 7ab40363a9f2ef46a7fbd114a41d6f7a17168eb7 b58c512e7aaeb2dac3c35a494274d1bfa0f07d74 -- tools/floor_lane_host.py tools/arena_rule_l1_v4.py` is **empty**. The host code and the v4 rule code at `b58c512e` are therefore byte-identical to `7ab40363`, and the section 7 host legs carry (leg (iii) stays spent). The md5 legs (i)/(ii) and the canary leg for the executor at `b58c512e` are not claimed here: Erratum 1 (f) and Erratum 2 (b) already require them at the real install head before the GO, and that remains owed at the exact install head.
+
+**3. The host.**
+- A new host config per `stage-v4.sh`, derived from `host-aa05923f-ssnl.json` (sha256 `dc833d79d388729e1c32f34e7a12f1d7b77abb73ccd9206a995969497316c975`), with only these keys changed: `rule_id` `l1-floor-v4`, `tp` 1.3, `q_star_lamports` 1000000000, `root` (new), `ledger_root` and `registry` (both inside the new root), `clock_start_ms` and `end_ms`. The script asserts that no other key differs.
+- `clock_start_ms` default 1796212800000 (2026-12-02T12:00:00Z), after the H cut-off; the registration refuses a clock earlier than the registration moment, so the registered clock is whatever the staging run fixes, and the GO names it.
+- `end_ms` 1798848000000 = 2027-01-02T00:00:00Z. That is the Am.15 host end, bundled in the same restart. The host currently ends 2026-12-16 (`end_ms` 1797379200000).
+
+**4. The drain (INSTALL-PLAN.md section 2 and section 3).**
+- A v4 executor on a fresh `state_dir` never sells open v2 positions and writes each off in the lane ledger at its first reconcile (`unresolved_intent_10min`, sol_out 0), so the switch happens only with nothing open.
+- The manager writes the lane STOP file (`/var/lib/mal-live/h5-lane/STOP`) at **T_switch minus 24 h 15 min**. STOP blocks new entries only; open positions keep the rule's exits and the 24 h clock. At T_switch the manager checks zero orders open or in flight in the old bridge state and zero `floor-lane-1:` positions open in the ledger fold. **The switch happens only with zero open orders and zero open positions**; otherwise it waits. The manager removes the STOP at the switch (plan step 6).
+- The cost is about 24 h with no new entries. This supersedes Section 4's "v2 positions ... stay with the old bridge" option and the "1 to 2 days with no new entries" estimate for the new root (a code reading, not a run: the refuse-all length on a new root stays not measured).
+
+**5. The owner's word.**
+- Vaan's words of 2026-11-27 09:37 PST, quoted by Helm (HELM-REPLY-1127-2, sha256 `c397c95274027de431e8523f58808e137ac49b82e8621c9d70c57d180388d09f`), verbatim:
+
+> "Yes on everything, I'm still trying on the top up it's just taking forever."
+
+- They answered Helm's three-item question. Item 2, as Helm lists it: "Am.16: switch l1-floor-v2 to l1-floor-v4 (vault 1.0 SOL, TP 1.3x) in the same install, below decision-grade, only if the 2026-12-02 fresh-day holdout passes. The Am.9 section 3 automatic revert is waived for this step; the step-back check (30 v4 trades or 2026-12-12) and the Am.14 rollbacks stay." H has now passed for CE1 (the subsection above). Item 2 covers this step on that condition, with the Am.9 section 3 automatic revert waived.
+- **Since those words, the facts they were given on have changed:** the stake 0.40 became 0.75 and the budget 5.00 became 8.00; the executor tree `7ab40363` became `b58c512e`; the executor config is now the `s075-b800-d3000-wf25` config; the drain of about 24 h was not part of the question; and the host end 2027-01-02 is a restart Helm itself holds for Vaan's fresh word (HELM-REPLY-1129-1-host-end: "restarting mal-floor-lane-host is a separate live action he hasn't heard about, so Helm will ask him before the chosen window"). HELM-REPLY-1127-2 itself says "anything outside these words needs a fresh yes from Vaan".
+- **Precondition of the install:** a fresh yes from Vaan in Helm chat, quoted word for word by Helm in a HELM-REPLY, that names the v4 switch at stake 0.75 on tree `b58c512e`, the 24 h drain with no new entries, and the host end 2027-01-02. Without it, nothing is installed. The 2026-11-27 words are not read as that yes.
+
+**6. The step-back check.**
+- The step-back text of section 5 (QP-RULING-1126 Q2, verbatim) stands, with the Am.14 rollback set B1 to B4 and Y2, and no threshold changes (30 closed v4 trades or 2026-12-12T00:00:00Z, whichever is first).
+- **Baseline period, replacing the 0.40 and 0.60 "v2 live realized per complete day" reading:** the v2 side of the comparison is the v2 live realized SOL per complete day over the **7 complete days before the drain start** (the instant of the lane STOP in point 4), at the live stake of those days (0.75 where the stake was 0.75). The inputs are the manager's hourly counts and the lane's daily counts, named as such; they are not records. The regime-confound disclosure of section 5 stands: the check is a brake, not a test.
+- The v2 revert config is the live config in point 1 (tree `b58c512e`, `s075-b800-d3000-wf25`) with its old `state_dir` and old host root, plus the Am.15 host config for the host end; it replaces section 5's s040-b500 and Erratum 1 (f)'s s060 text.
+
+**7. Not measured.** Live v4 performance (no v4 order has been sent); the impact of the vault and TP at stake 0.75 (the H table is at 0.25 and its size caveat applies); the refuse-all length and the host RSS on a new root with the seed (the plan's section 4 and section 7 are code readings); the md5 legs of the executor at `b58c512e`. No book has cleared the promotion gate. Nothing here says FLOOR or l1-floor-v4 makes money.
+
 ## Amendment 17 (2026-11-30): floor-lane-1 executor steps of 2026-11-29 and 2026-11-30 (record), and the entry-drift guard ON at 3000 bps
 
 **Status.** Items A and B are records of two installs made before this text was written (see B for exactly what the owner said and what was installed). Item C authorises one executor config key, `max_entry_drift_bps` 3000, only after QP OK and REVIEWER APPROVE on this PR at its exact head and a Helm install. Item D authorises nothing. Written 2026-11-30T18:2xZ (`date -u` 18:21:16Z) by manager24 at main `b58c512e7aaeb2dac3c35a494274d1bfa0f07d74`. Amendment 16 is the open DRAFT on PR #1509, so this is Amendment 17. No book has cleared the promotion gate. Nothing here says FLOOR makes money.
