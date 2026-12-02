@@ -393,6 +393,51 @@ def sim_price(pos, stake_sol):
     return s / (tok * 1000.0) if tok > 0 else None
 
 
+BOARD_LAT_TAG = "1p9"  # the latency column the board prices at (osb_board.price_snapshot -> floor_nov_pnl, lat "1p9"); the landing dict is that column's state
+SLIP_FIELDS = ("a_lat_tag", "a_rung_src", "a_drift_pp", "a_ref_vs_mark0_pp", "a_impact_pp", "a_fee_ppm", "live_vs_ref_pp", "slip_identity_ok")  # QP-RULING-1202-stake-impact-ADD1 R1; every value is a tag, a bool or a dimensionless pp / ppm
+SLIP_IDENTITY_REL = 1e-6
+
+
+def slip_fields(pos, stake_sol, lp, slip_pp):
+    """QP-RULING-1202-stake-impact-ADD1 R1: the entry slip split into dimensionless terms, from A's landing state (the 0.25 row, else the 0.10 row, at BOARD_LAT_TAG, the same source sim_price uses).
+    Returns tags, pp, ppm and one bool only; no price, reserve or state value. A term that cannot be derived is None (never a guess).
+      a_drift_pp        = (sim_price at stake -> 0 on the landing state / ref - 1) * 100; ref = the ledger's decision spot (landing `spot`). The zero-stake price keeps the pool fee, so this term holds run-up AND fee.
+      a_ref_vs_mark0_pp = (ref / mark0 - 1) * 100, mark0 = the A entry row's meta.mark0 (expected 0)
+      a_impact_pp       = net / (Qe + net) * 100 at the live stake, net = stake * (1 - fee)
+      a_fee_ppm         = tools.arena_stack.fee_ppm(Qe, Be)
+      live_vs_ref_pp    = (live_price / ref - 1) * 100
+      slip_identity_ok  = entry_slip_pp equals ((1 + live_vs_ref) * (1 - impact) / (1 + drift) - 1) * 100 to within SLIP_IDENTITY_REL (relative, scale floored at 1 pp); None if any term is None"""
+    out = dict.fromkeys(SLIP_FIELDS)
+    land = (pos or {}).get("landing") or {}
+    status = (pos or {}).get("status") or {}
+    out["a_rung_src"] = "0.25" if status.get("0.25") == "closed" else "0.10" if status.get("0.1") == "closed" else None
+    if out["a_rung_src"] is not None:
+        out["a_lat_tag"] = BOARD_LAT_TAG
+    Qe, Be = land.get("Qe"), land.get("Be")
+    if not all(is_num(x) and x > 0 for x in (Qe, Be)):
+        return out
+    try:
+        fee = float(AS.fee_ppm(Qe, Be))
+    except Exception:  # noqa: BLE001
+        return out
+    out["a_fee_ppm"] = fee
+    net = stake_sol * 1e9 * (1 - fee / 1e6)
+    if net > 0:
+        out["a_impact_pp"] = net / (Qe + net) * 100.0
+    p0 = Qe / (Be * 1000.0 * (1 - fee / 1e6))  # sim_price as the stake goes to 0
+    ref, m0 = land.get("spot"), land.get("mark0")
+    if is_num(ref) and ref > 0:
+        out["a_drift_pp"] = (p0 / ref - 1.0) * 100.0
+        if is_num(m0) and m0 > 0:
+            out["a_ref_vs_mark0_pp"] = (ref / m0 - 1.0) * 100.0
+        if lp:
+            out["live_vs_ref_pp"] = (lp / ref - 1.0) * 100.0
+    if slip_pp is not None and None not in (out["a_drift_pp"], out["a_impact_pp"], out["live_vs_ref_pp"]):
+        comp = ((1 + out["live_vs_ref_pp"] / 100.0) * (1 - out["a_impact_pp"] / 100.0) / (1 + out["a_drift_pp"] / 100.0) - 1.0) * 100.0
+        out["slip_identity_ok"] = abs(comp - slip_pp) <= SLIP_IDENTITY_REL * max(abs(comp), abs(slip_pp), 1.0)
+    return out
+
+
 def live_price(o):
     sp, tk = o.get("fill_spend_lamports"), o.get("fill_tokens_received")
     if o.get("fill_estimated") or o.get("fill_tokens_source") not in FILLED_TOKEN_SOURCES or not all(is_num(x) and x > 0 for x in (sp, tk)):
@@ -552,6 +597,7 @@ def pair_metrics(o, e, sim, spans, win_to, nr_spans=()):
     lp, sp = live_price(o), sim_price(pos, stake)
     if lp and sp and no_word is None:
         m["entry_slip_pp"] = (lp / sp - 1.0) * 100.0
+    m.update(slip_fields(pos, stake, lp, m["entry_slip_pp"]) if no_word is None else dict.fromkeys(SLIP_FIELDS))  # R1: new keys only, matched rows only
     if is_num(o.get("landed_ms")) and is_num(o.get("decision_ms")):
         m["landing_ms"] = o["landed_ms"] - o["decision_ms"]
     if is_num(o.get("landed_slot")) and is_num(o.get("decision_slot")):
@@ -922,6 +968,7 @@ def reconcile(ex_rows, ex_meta, sim, now_ms, win_clip=None, s4_twin=False, s_sta
             **bands, "twin_book_id": (sim.get("twin") or {}).get("book_id"), "dropped_bridge_only": dropped_bridge_only(ex_meta),
             "no_sim_price_counts": nsp, "gap_in_hold_n": sum(1 for m in metrics if m.get("gap_in_hold")),
             "counts": {"matched": len(metrics), "live_only": sum(1 for r in rows if r["class"] == "live_only"), "sim_only": sum(1 for r in rows if r["class"] == "sim_only")},
+            "slip_identity": {"n_checked": sum(1 for m in metrics if m.get("slip_identity_ok") is not None), "n_fail": sum(1 for m in metrics if m.get("slip_identity_ok") is False)},
             "counts_by_reason": dict(sorted(reasons.items())), "executor_unlisted": extras["executor_unlisted"], "discordance": leg,
             "live_failure": {"n_sent": buy["n"], "n_not_filled": buy["n_failed"], "rate": buy["rate"], "wilson95_lo": buy["wilson95_lo"], "wilson95_hi": buy["wilson95_hi"], "flat_fail_assumed": FLAT_FAIL_ASSUMED,
                              "sells": {"n_sent": sell["n"], "n_failed": sell["n_failed"], "rate": sell["rate"], "wilson95_lo": sell["wilson95_lo"], "wilson95_hi": sell["wilson95_hi"]},
@@ -1008,6 +1055,7 @@ def recon_md(res):
           "- Live non-rule exits (coded live_nonrule_exit, set after the first run: post hoc; excluded from S2, kept in S1, S3, S4; cap %s): %d%s." % (
               res["h3"]["nonrule_cap"], res["h3"]["n_live_nonrule_exit"],
               "".join("; order %s live net %s SOL" % (r["order_id"], f2(r.get("net_live_sol"))) for r in res["rows"] if r.get("reason") == CODED_NONRULE)),
+          "- Slip identity (R1 terms, matched rows): checked %d, failing %d." % (res["slip_identity"]["n_checked"], res["slip_identity"]["n_fail"]),
           "- Bands: " + "; ".join("%s %s" % (k.upper(), res[k]["status"]) for k in ("h1", "h2", "h3", "s1", "s2", "s3", "s4")) + ". Constants are fixed by QP before the first run.",
           "- Live failure (buy not filled / sent): %d / %d, Wilson 95%% %s to %s; sells failed / sent %d / %d; beside the flat %d%% assumption; live only, not combined with sim figures." % (
               res["live_failure"]["n_not_filled"], res["live_failure"]["n_sent"], f2(None if res["live_failure"]["wilson95_lo"] is None else 100 * res["live_failure"]["wilson95_lo"]),
