@@ -330,6 +330,26 @@ def test_b2_executor_allow_list(tmp_path):
     assert got == sorted(words.values()) and res["executor_unlisted"] == 2 and res["h2"]["status"] == "FAIL"
 
 
+def test_b2b_committed_loss_stop_and_entry_drift_are_listed_words(tmp_path):
+    words = {"committed_loss_stop": "executor:committed_loss_stop", "entry_drift": "executor:entry_drift"}
+    specs = [("c%d" % i, i, 1, 0.1) for i in range(len(words))]
+    live = [live_order("c%d" % i, i, sent=False, refused_why=w, led_ok_buy=False) for i, w in enumerate(words)]
+    _, out = recon(tmp_path, specs, live)
+    res = load(out)
+    assert sorted(r["reason"] for r in res["rows"]) == sorted(words.values())
+    assert res["counts_by_reason"] == {"sim_only:executor:committed_loss_stop": 1, "sim_only:executor:entry_drift": 1}
+    assert res["executor_unlisted"] == 0 and res["h2"]["status"] != "FAIL"
+
+
+def test_b2c_near_miss_words_stay_unexplained(tmp_path):
+    words = ["committed_loss", "entry_drift_x", "drift"]
+    specs = [("m%d" % i, i, 1, 0.1) for i in range(len(words))]
+    live = [live_order("m%d" % i, i, sent=False, refused_why=w, led_ok_buy=False) for i, w in enumerate(words)]
+    _, out = recon(tmp_path, specs, live)
+    res = load(out)
+    assert res["counts_by_reason"] == {"sim_only:unexplained": 3} and res["executor_unlisted"] == 3 and res["h2"]["status"] == "FAIL"
+
+
 def test_b3_buy_not_landed_needs_positive_evidence(tmp_path):
     specs = [("n%d" % i, i, 1, 0.1) for i in range(4)]
     base = dict(led_ok_buy=False, led_close_ev=None, landed_ms=None)

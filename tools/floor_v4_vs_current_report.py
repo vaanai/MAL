@@ -40,7 +40,7 @@ EXIT_WORDS = ("tp_1.5x", "tp_1.3x", "time_24h", "time_stop", "time_stop_backstop
 # refuses with `lane_stop_file` (floor_lane_executor._lane_pre_buy). osb_recon's executor allow-list carries both words since this PR; a recon written by an older osb_recon shows a lane-STOP
 # drain refusal as `unexplained` (disclosed in section 4).
 EXEC_CATS = {"stop_file": "drain_stop", "lane_stop_file": "drain_stop", "halt_file": "drain_stop", "lane_full": "max_open", "lane_daily_stop": "daily_stop", "wallet_floor": "wallet_floor", "gap_hold": "gap_hold",
-             "stale_decision": "stale_decision", "canary_expired": "canary_expired", "a3_pause": "a3_pause", "lane_budget": "lane_budget", "latched": "latched"}
+             "stale_decision": "stale_decision", "canary_expired": "canary_expired", "a3_pause": "a3_pause", "lane_budget": "lane_budget", "committed_loss_stop": "lane_budget", "entry_drift": "entry_drift", "latched": "latched"}
 OTHER_REASONS = ("restart_lockout", "host_down_no_row", "unexplained", "feed_gap_mismatch", "timing_edge", "buy_not_landed", "superset_violation", "duplicate_key")
 BANNER = ("paper sim; SIM OFF (recon FAIL) where the recon status says so; below decision-grade; not a gate read; "
           "no book has cleared the promotion gate")
