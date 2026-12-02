@@ -32,13 +32,13 @@ As of 2026-10-20T08:26:00Z. One row per idea in [`ideas.jsonl`](ideas.jsonl). Th
 | `explored-survivor-unconfirmed` | 10 | 0 | 0 |
 | `parked` | 13 | 3 | 0 |
 | `shelved` | 2 | 2 | 0 |
-| `untested` | 46 | 28 | 0 |
+| `untested` | 51 | 28 | 0 |
 | `desk-read` | 4 | 52 | 0 |
 | `explored-no-survivor` | 56 | 18 | 2 |
 | `dead-as-frozen` | 80 | 9 | 0 |
-| **all** | 216 | 112 | 2 |
+| **all** | 221 | 112 | 2 |
 
-The file holds 580 rows: the 330 above and 55 rows kept only as duplicates of another row (listed at the end).
+The file holds 585 rows: the 335 above and 55 rows kept only as duplicates of another row (listed at the end).
 
 ## Live and in forward test
 
@@ -141,6 +141,11 @@ Each of these was positive on data the lab had already seen and has no clean for
 | `latency-brief-1026` | Latency brief: why 'entry time' keeps growing, and whether cutting it helps (desk compile) | latency (desk compile, 2026-10-26) | None as a lane. Do not re-open a speed question without naming what is new against hunt23-speed-1 and eh1030-paid-speed-track. |
 | `floor-gap-guard-cheap-restart` | FLOOR gap guard v2 and cheap restart (ops lever on the live FLOOR host; stage 1: flags … | FLOOR execution (ops lever) | #1332 verdicts, then DEC-035 Amendment 7, the md5 replay proof job, a HELM-ASK, and one host restart. |
 | `stack-sweep-1112-floor-clones` | Library sweep 2026-11-12: FLOOR clones on other venues and pool classes | library sweep (desk read) | None; the r4-b follow-up is the r4bt-tip row. |
+| `n1202-floor-legacy` | FLOOR-LEGACY: float-floor option on pump's pre-PumpSwap Raydium AMM v4 graduates (variant … | FLOOR sibling (new venue, same floor mechanism) | Step 0 RPC count job (pool list from the migration authority, getMultipleAccounts on pool, vaults, LP mint, token mint): bar a stock of >= 15 alive drained eligible pools; then a 14-day Helius backfill in-sample [2026-11-18T00, 2026-12-02T00) and a forward holdout with its own HOLDOUT_LEDGER row. |
+| `n1202-floor-redrain` | RE-DRAIN: FLOOR entry on pools that revived (>= 1.5x floor) and drained again inside 6 h … | FLOOR sibling (disjoint entries, same universe) | COUNTS on the hunt23 exploration OUTCOMES blocks with the kit FLOOR port plus one rule flag; price per RULES.md; then an OSB variant book from a future start instant after the manager checks the JUP-ORGANIC holdout overlap. |
+| `n1202-revival-contagion` | REVIVAL-CONTAGION: buy drained alive floor-universe pools when revivals cluster across … | floor universe, cross-pool clock | Step 0 on exploration blocks: dispersion index of hourly revival counts and the conditional 6 h hazard ratio (wave hour vs other hour); bar ratio >= 2 on explore-0814 and on September pooled; else kill as the dead floor-hold. |
+| `n1202-floor-stake-pace` | STAKE-PACE: take busy-day FLOOR triggers at a smaller stake instead of missing them | FLOOR capital lever (sizing under the limit layer) | Pinned board-level allocator (QP line) that replays the post-Am.18 limit layer over osb-a entry/exit instants, fixed 0.75 vs paced, per-day totals only. Rungs above 0.25 are extrapolated: a screen, never a basis for a stake step. |
+| `n1202-floor-backrun-exit` | BACKRUN-EXIT: FLOOR time exit fires on the first external buy print from hour 20, else at … | FLOOR exit lever (capital and fill) | DECLARE, then a run_grid.py backrun20 policy on the four exploration OUTCOMES blocks at 0.25 and 0.75 vs base; kill if mean per trade is not above base under both fail models on explore-0814 and September pooled. |
 
 ## Owner ideas
 
