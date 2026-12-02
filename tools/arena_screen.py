@@ -1911,6 +1911,8 @@ def counts_md(res: dict, meta: dict) -> str:
 
 
 def run(args: argparse.Namespace) -> dict:
+    if getattr(args, "report_extra", False) and args.count_only:
+        raise Refused("report_extra_needs_pricing: --report-extra adds priced outputs and does nothing with --count-only")
     if not getattr(args, "no_screen_p", False):  # the DECLARE stake and B are checked before anything is listed, read or written
         screen_p_check(getattr(args, "declared_stake_sol", STAKE_SOL), getattr(args, "screen_p_draws", SCREEN_P_B))
     out = check_out_dir(args.out)

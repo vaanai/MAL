@@ -57,10 +57,20 @@ def test_a_sell_print_does_not_trigger():
 
 
 def test_our_own_print_does_not_trigger():
-    """The pool's rows are the tape (other wallets); our entry is never a row. The decision print itself (a buy AT the entry slot) and earlier buys are before hour 20."""
-    a = br_pool(buys=[BR_SD, BR_SD - 500, BR_SD + 5])
+    """ASSUMPTION, stated: the pool's rows are the tape (other wallets); our simulated entry is never a row. What is tested: buys at and around the entry slot (the decision print, as if it
+    were ours) never fire, even though the pool has rows after hour 20 (sells only); and the same pool with ONE external buy after hour 20 does fire, so the predicate does read those rows."""
+    a = br_pool(buys=[BR_SD, BR_SD - 500, BR_SD + 5], sells=[br_at(20.5), br_at(21.0)])
     assert br_resolve(a) == (BR_CAP, 0, False)
     assert br_resolve(a, policy="base") == (BR_CAP, 0, False)
+    b = br_pool(buys=[BR_SD, BR_SD - 500, BR_SD + 5, br_at(22.0)], sells=[br_at(20.5), br_at(21.0)])
+    assert br_resolve(b)[:2] == (br_at(22.0), S.EVENT_CODE)
+
+
+def test_the_hour_20_boundary_is_inclusive_at_the_threshold_slot():
+    thr = BR_SD + int(np.rint(S.BACKRUN_FROM_S * RATE))
+    assert thr == BR_SD + 20 * BR_H
+    assert br_resolve(br_pool(buys=[thr - 1])) == (BR_CAP, 0, False)  # one slot before: no fire
+    assert br_resolve(br_pool(buys=[thr]))[:2] == (thr, S.EVENT_CODE)  # exactly at it: fires
 
 
 def test_no_buy_is_the_24h_time_exit_and_equals_base():
@@ -133,6 +143,11 @@ def test_cli_default_is_base_and_report_extra_is_off(monkeypatch):
     assert seen["exit_policy"] == "base" and seen["report_extra"] is False
     assert S.main(["--rule", "x:Y", "--block", "b", "--out", "o", "--exit-policy", "backrun20", "--report-extra"]) == 0
     assert seen["exit_policy"] == "backrun20" and seen["report_extra"] is True
+
+
+def test_report_extra_with_count_only_is_refused(monkeypatch, capsys):
+    assert S.main(["--rule", "x:Y", "--block", "b", "--out", "o", "--count-only", "--report-extra"]) == 2
+    assert "report_extra_needs_pricing" in capsys.readouterr().err
 
 
 def test_through_the_kit_short_holds_equal_base_and_extra_is_opt_in(tape):  # noqa: F811
