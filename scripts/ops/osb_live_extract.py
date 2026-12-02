@@ -42,12 +42,21 @@ FILLS_LOG = STATE_DIR + "/probe/fills.jsonl"
 LEDGER_ROOT = "/var/lib/mal-live/h5-lane"
 LEDGER_NAME = "lane-ledger.jsonl"
 BOT_ID = "l1-floor-v2"  # host decision-log arm (tools/floor_lane_host.py BOT_ID)
+# DEC-035 Am.16 v4 switch: the host writes a new root and arm, the executor a new state dir (same file names inside). Real (non-test) runs accept only these two triples.
+V4_SUFFIX = "v4-b58c512e"
+V4_ROOT = "/var/lib/mal-live/floor-lane/decisions-root-" + V4_SUFFIX
+V4_STATE_DIR = "/var/lib/mal-live/floor-lane/state-" + V4_SUFFIX
+V4_BOT_ID = "l1-floor-v4"
+V4_CONFIG = "/etc/mal-floor-lane/host-b58c512e-ssnl-v4-e1798848000000.json"  # the stage-v4.sh host config; host.json (the v2 rollback config) is never read for v4
+REAL_TRIPLES = ((LIVE_ROOT, STATE_DIR, BOT_ID), (V4_ROOT, V4_STATE_DIR, V4_BOT_ID))
 LANE_BOT = "floor-lane-1"  # ledger bot id (EXP-029 s1)
 DEFAULT_SINCE_HOUR = "2026-11-11T12"  # book A's start
 SCHEMA = "osb-live-extract-v1"
 EXTRACT_NAME, META_NAME = "osb-live-extract.jsonl", "osb-live-extract.meta.json"
 NEAR_SUBDIR = ("mal-data", "osb-live-extract")
 FAR_DIR = "/data2/mal/scratch/floor-open-sim/live-extract"
+V4_NEAR_SUBDIR = ("mal-data", "osb-live-extract-v4")  # v4 never writes the v2 near or far directory
+V4_FAR_DIR = "/data2/mal/scratch/floor-open-sim/live-extract-v4"
 SSH_HOST = "mal-research-0"
 SSH_OPTS = ("-o", "BatchMode=yes", "-o", "ServerAliveInterval=5", "-o", "ServerAliveCountMax=3")
 TEST_ENV = "OSB_EXTRACT_TEST"
@@ -126,8 +135,16 @@ def invoking_home():
     return pwd.getpwnam(u).pw_dir if u else os.path.expanduser("~")
 
 
-def near_dir():
-    return os.path.join(invoking_home(), *NEAR_SUBDIR)
+def near_dir(bot_id=BOT_ID):
+    return os.path.join(invoking_home(), *(V4_NEAR_SUBDIR if bot_id == V4_BOT_ID else NEAR_SUBDIR))
+
+
+def far_dir(bot_id=BOT_ID):
+    return V4_FAR_DIR if bot_id == V4_BOT_ID else FAR_DIR
+
+
+def config_path(bot_id=BOT_ID):
+    return V4_CONFIG if bot_id == V4_BOT_ID else CONFIG
 
 
 MAX_SOURCE_BYTES = 4 << 30  # a hard size refusal: the live files only grow; beyond this the job refuses instead of eating memory
@@ -208,17 +225,17 @@ def days_between(from_ms, to_ms):
     return out
 
 
-def gather(decision_root, bridge_log, ledger_root, fills_log, since_ms, as_of_ms):
+def gather(decision_root, bridge_log, ledger_root, fills_log, since_ms, as_of_ms, bot_id=BOT_ID):
     """-> (rows, stats, sizes). Pure reading, streamed line by line. A missing bridge log, fills log or ledger, or no decision day file at all, is a refusal: no extract with a silent hole."""
     stats = {"torn_tail": 0, "bad_lines": 0, "day_files_missing": 0, "day_files_read": 0}
     sizes = {}
     host, any_ms = [], []
     kind_needles = [('"%s"' % k).encode() for k in HOST_KINDS]
-    for sub in (os.path.join(decision_root, "decisions"), os.path.join(decision_root, "decisions", BOT_ID)):
+    for sub in (os.path.join(decision_root, "decisions"), os.path.join(decision_root, "decisions", bot_id)):
         if os.path.islink(sub):
             refuse("a symlink under the decision root is refused")
     for day in days_between(since_ms, as_of_ms):
-        p = os.path.join(decision_root, "decisions", BOT_ID, day + ".jsonl")
+        p = os.path.join(decision_root, "decisions", bot_id, day + ".jsonl")
         if not os.path.lexists(p):
             stats["day_files_missing"] += 1
             continue
@@ -355,17 +372,17 @@ def chown_to_sudo_user(*paths):
 def do_extract(a, test_mode):
     since_ms = ms_of_hour(a.since_hour)
     as_of = a.as_of_ms if (test_mode and a.as_of_ms) else int(datetime.now(timezone.utc).timestamp() * 1000)
-    rows, stats, sizes = gather(a.decision_root, a.bridge_log, a.ledger_root, a.fills_log, since_ms, as_of)
+    rows, stats, sizes = gather(a.decision_root, a.bridge_log, a.ledger_root, a.fills_log, since_ms, as_of, a.bot_id)
     counts = {}
     for r in rows:
         counts[r["kind"]] = counts.get(r["kind"], 0) + 1
-    header = {"kind": "header", "schema": SCHEMA, "bot_id": LANE_BOT, "arm": BOT_ID, "since_ms": since_ms, "as_of_ms": as_of}
+    header = {"kind": "header", "schema": SCHEMA, "bot_id": LANE_BOT, "arm": a.bot_id, "since_ms": since_ms, "as_of_ms": as_of}
     body = "".join(canon(x) + "\n" for x in [header] + rows).encode()
     sha = hashlib.sha256(body).hexdigest()
     meta = {"schema": SCHEMA, "as_of_ms": as_of, "since_ms": since_ms, "counts_by_kind": dict(sorted(counts.items())), "extract_sha256": sha, "extract_bytes": len(body),
             "source_sizes": dict(sorted(sizes.items())), "stats": stats,
             "n_orders_sent": sum(1 for r in rows if r["kind"] == "order" and r["sent"]), "tool_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
-    base = plain(a.out_dir or near_dir())  # no symlink anywhere in the path
+    base = plain(a.out_dir or near_dir(a.bot_id))  # no symlink anywhere in the path
     if os.path.lexists(base) and (os.path.islink(base) or not os.path.isdir(base)):
         refuse("the near directory is a symlink or not a directory")
     os.makedirs(base, mode=0o700, exist_ok=True)
@@ -387,7 +404,7 @@ def structure_check(a):
     print("osb_live_extract structure check (field-name presence counts only; nothing written)")
     host = []
     for day in days_between(since_ms, as_of):
-        host += list(iter_rows(os.path.join(a.decision_root, "decisions", BOT_ID, day + ".jsonl"), stats, "x", None, HOST_KINDS))
+        host += list(iter_rows(os.path.join(a.decision_root, "decisions", a.bot_id, day + ".jsonl"), stats, "x", None, HOST_KINDS))
     bridge = list(iter_rows(a.bridge_log, stats, "x", None, BRIDGE_KINDS))
     want = {
         ("host", "entry"): ("order_id", "pool", "ms", "stake_sol", "decision_slot", "meta", "meta.signal_slot", "meta.signal_t_recv_ms", "meta.mark0"),
@@ -443,9 +460,10 @@ def structure_check(a):
 
 
 # ------------------------------------------------------------------------------------------------------------- push (non-root)
-def remote_script(name, n, sha):
+def remote_script(name, n, sha, far=None):
     """The fixed remote command. setfacl -b -k on the dir BEFORE the first file; dir 700; temp file created 0600 before any byte; length and sha256 checked before the rename; file 600 after."""
-    d, final = FAR_DIR, FAR_DIR + "/" + name
+    d = far or FAR_DIR
+    final = d + "/" + name
     t = "%s/.%s.tmp.$$" % (d, name)
     qd, qf = shlex.quote(d), shlex.quote(final)
     qt = shlex.quote("%s/.%s.tmp." % (d, name)) + "$$"
@@ -454,8 +472,8 @@ def remote_script(name, n, sha):
             "[ \"$(stat -c %%a %s)\" = 600 ] && [ \"$(stat -c %%a %s)\" = 700 ] || exit 3" % (qd, qd, qd, qd, qt, qt, qt, qt, n, qt, sha, qt, qt, qf, qt, qf, qd))
 
 
-def ssh_send(name, data, sha, run=subprocess.run):
-    script = remote_script(name, len(data), sha)
+def ssh_send(name, data, sha, run=subprocess.run, far=None):
+    script = remote_script(name, len(data), sha, far)
     argv = ["ssh", *SSH_OPTS, SSH_HOST, "sh -c " + shlex.quote(script)]
     try:
         r = run(argv, input=data, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
@@ -466,7 +484,7 @@ def ssh_send(name, data, sha, run=subprocess.run):
 
 
 def do_push(a, send_fn=ssh_send):
-    base = a.out_dir or near_dir()
+    base = a.out_dir or near_dir(a.bot_id)
     ex, mt = os.path.join(base, EXTRACT_NAME), os.path.join(base, META_NAME)
     for p in (ex, mt):
         st = os.lstat(p) if os.path.lexists(p) else None
@@ -481,7 +499,10 @@ def do_push(a, send_fn=ssh_send):
         refuse("the meta file does not parse")
     for name, blob in ((EXTRACT_NAME, data), (META_NAME, mdata)):  # the extract first; the meta last, so a meta on research-0 always has its extract
         try:
-            send_fn(name, blob, hashlib.sha256(blob).hexdigest())
+            if far_dir(a.bot_id) == FAR_DIR:
+                send_fn(name, blob, hashlib.sha256(blob).hexdigest())
+            else:
+                send_fn(name, blob, hashlib.sha256(blob).hexdigest(), far=far_dir(a.bot_id))
         except RuntimeError as e:
             print("PUSH FAILED %s (%s)" % (name, e))
             return 1
@@ -501,29 +522,34 @@ def main(argv=None, send_fn=ssh_send):
     ap.add_argument("mode", choices=("extract", "push", "structure-check"))
     ap.add_argument("--since-hour", default=DEFAULT_SINCE_HOUR)
     ap.add_argument("--test-mode", action="store_true")
-    ap.add_argument("--decision-root", default=LIVE_ROOT)
-    ap.add_argument("--bridge-log", default=BRIDGE_LOG)
+    ap.add_argument("--decision-root", "--root", dest="decision_root", default=LIVE_ROOT, help="host decisions root (real runs: the v2 or the v4 root only)")
+    ap.add_argument("--state-dir", default=None, help="executor state dir; --bridge-log and --fills-log default to its bridge-log-live.jsonl and probe/fills.jsonl")
+    ap.add_argument("--bot-id", default=BOT_ID, help="host decision-log arm under <root>/decisions/")
+    ap.add_argument("--bridge-log", default=None)
     ap.add_argument("--ledger-root", default=LEDGER_ROOT)
-    ap.add_argument("--fills-log", default=FILLS_LOG)
+    ap.add_argument("--fills-log", default=None)
     ap.add_argument("--out-dir", default=None)
     ap.add_argument("--as-of-ms", type=int, default=None)
     a = ap.parse_args(argv)
+    state_dir = a.state_dir if a.state_dir is not None else STATE_DIR
+    a.bridge_log = a.bridge_log if a.bridge_log is not None else state_dir + "/bridge-log-live.jsonl"
+    a.fills_log = a.fills_log if a.fills_log is not None else state_dir + "/probe/fills.jsonl"
     test_mode = bool(a.test_mode)
     if test_mode and os.environ.get(TEST_ENV) != "1":
         refuse("--test-mode needs %s=1" % TEST_ENV)
     if not test_mode:
-        if (a.decision_root, a.bridge_log, a.ledger_root, a.fills_log) != (LIVE_ROOT, BRIDGE_LOG, LEDGER_ROOT, FILLS_LOG) or a.out_dir or a.as_of_ms:
-            refuse("paths, --out-dir and --as-of-ms are test-mode options")
+        if (a.decision_root, state_dir, a.bot_id) not in REAL_TRIPLES or (a.bridge_log, a.fills_log) != (state_dir + "/bridge-log-live.jsonl", state_dir + "/probe/fills.jsonl") or a.ledger_root != LEDGER_ROOT or a.out_dir or a.as_of_ms:
+            refuse("paths, --out-dir and --as-of-ms are test-mode options; real runs take only the v2 or v4 root, state dir and bot id together")
     else:
         refuse_real_under_pytest([a.out_dir] if a.mode == "push" else [a.decision_root, a.bridge_log, a.ledger_root, a.fills_log, a.out_dir])
     if a.mode == "extract":
         if not test_mode:
             try:
-                cfg_root = json.loads(Path(CONFIG).read_bytes()).get("root")
+                cfg_root = json.loads(Path(config_path(a.bot_id)).read_bytes()).get("root")
             except (OSError, ValueError):
                 refuse("cannot read the lane host config")
-            if not isinstance(cfg_root, str) or os.path.abspath(cfg_root) != LIVE_ROOT:
-                refuse("the decision root is not the `root` of the lane host config")
+            if not isinstance(cfg_root, str) or os.path.abspath(cfg_root) != a.decision_root:
+                refuse("the decision root is not the `root` of the lane host config for this triple")
         for p in (a.decision_root, a.ledger_root):
             plain(p)
         return do_extract(a, test_mode)

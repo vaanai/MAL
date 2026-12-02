@@ -1054,3 +1054,244 @@ def test_missed_pricing_changes_no_existing_field(tmp_path, monkeypatch):
         return json.dumps(res, sort_keys=True).encode()
 
     assert strip(new) == strip(old)
+
+
+# ------------------------------------------------------------------------------------------ v4 switch (DEC-035 Am.16): --arm, --live-arm
+def _book(tmp):
+    return sim_book(tmp, ten()[0])
+
+
+def test_arm_default_is_the_old_constant_and_output_is_identical(tmp_path):
+    assert R.ARM == "l1-floor-v2"
+    mp = _book(tmp_path)
+    res = []
+    for name, extra in (("r0", []), ("r1", ["--arm", "l1-floor-v2"])):
+        ex = write_extract(tmp_path / "extract", ten()[1])
+        out = tmp_path / name
+        assert R.main(["--extract-dir", str(ex), "--manifest", str(mp), "--out-dir", str(out), "--now-ms", str(TB.END + 60_000), *extra], roots=(str(tmp_path),), out_roots=(str(out),)) == 0
+        res.append((hashlib.md5((out / "recon.json").read_bytes()).hexdigest(), hashlib.md5((out / "recon.md").read_bytes()).hexdigest()))
+    assert res[0] == res[1]
+    assert load(tmp_path / "r0")["counts"]["matched"] == 10
+
+
+def test_arm_reads_the_given_decision_dir(tmp_path):
+    mp = _book(tmp_path)
+    dirs = list(tmp_path.glob("**/decisions/l1-floor-v2"))
+    assert len(dirs) == 1
+    dirs[0].rename(dirs[0].parent / "l1-floor-v4")
+    ex = write_extract(tmp_path / "extract", ten()[1])
+    outs = {}
+    for name, extra in (("d", []), ("v4", ["--arm", "l1-floor-v4"])):
+        out = tmp_path / name
+        R.main(["--extract-dir", str(ex), "--manifest", str(mp), "--out-dir", str(out), "--now-ms", str(TB.END + 60_000), *extra], roots=(str(tmp_path),), out_roots=(str(out),))
+        outs[name] = load(out) if (out / "recon.json").exists() else None
+    assert outs["v4"] is not None and outs["v4"]["counts"]["matched"] == 10
+    assert outs["d"] is None or outs["d"]["counts"]["matched"] != 10  # the v2 default no longer finds the sim's decision rows
+
+
+def test_live_arm_is_checked_against_the_extract_header(tmp_path):
+    mp = _book(tmp_path)
+    for header_arm, extra, want in (("l1-floor-v4", ["--live-arm", "l1-floor-v4"], 0), ("l1-floor-v2", ["--live-arm", "l1-floor-v4"], 2), ("l1-floor-v4", ["--live-arm", "l1-floor-v2"], 2), ("l1-floor-v2", [], 0), ("l1-floor-v4", [], 0)):
+        ex = write_extract(tmp_path / "extract", ten()[1])
+        body = (ex / R.EXTRACT_NAME).read_bytes().split(b"\n", 1)
+        hdr = json.loads(body[0])
+        hdr["arm"] = header_arm
+        new = (json.dumps(hdr) + "\n").encode() + body[1]
+        (ex / R.EXTRACT_NAME).write_bytes(new)
+        (ex / R.META_NAME).write_text(json.dumps({"extract_sha256": hashlib.sha256(new).hexdigest()}))
+        out = tmp_path / ("o_%s_%d" % (header_arm, len(extra)) + (extra[1] if extra else ""))
+        assert R.main(["--extract-dir", str(ex), "--manifest", str(mp), "--out-dir", str(out), "--now-ms", str(TB.END + 60_000), *extra], roots=(str(tmp_path),), out_roots=(str(out),)) == want
+
+
+def test_post_switch_extract_window_ignores_pre_switch_rows(tmp_path):
+    """the recon window starts at max(extract since, book start): a v4 extract with since = the switch hour drops v2-era sim entries from the compared window"""
+    mp = _book(tmp_path)
+    ex = write_extract(tmp_path / "extract", [live_order("m%d" % k, k) for k in range(5, 10)])  # v4-era live rows only (entries 5..9)
+    body = (ex / R.EXTRACT_NAME).read_bytes().split(b"\n", 1)
+    hdr = json.loads(body[0])
+    hdr["arm"], hdr["since_ms"] = "l1-floor-v4", entry_ms(5) - 1000  # T = just before entry 5
+    new = (json.dumps(hdr) + "\n").encode() + body[1]
+    (ex / R.EXTRACT_NAME).write_bytes(new)
+    (ex / R.META_NAME).write_text(json.dumps({"extract_sha256": hashlib.sha256(new).hexdigest()}))
+    out = tmp_path / "post"
+    assert R.main(["--extract-dir", str(ex), "--manifest", str(mp), "--out-dir", str(out), "--now-ms", str(TB.END + 60_000), "--live-arm", "l1-floor-v4"], roots=(str(tmp_path),), out_roots=(str(out),)) == 0
+    res = load(out)
+    assert res["counts"]["matched"] == 5 and res["counts"]["sim_only"] == 0  # the five pre-T sim entries (0..4) are outside the window, not counted as sim-only
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ peer join (--peer-book), host_open_ghosts
+GOLDEN_NO_PEER = {"recon.json": "71019b5e3454b817f241df59b0454d6eb1330db3e4627aa6c4ff4e876d51d513", "recon.md": "fbc29aa3eb4d0e9e76dc99f435f1152538cf2947e78e3ef4ef58d3120a69ab87"}  # sha256 of the outputs of the pre-change script on peer_fixture() with no --peer-book (taken at b9f7e78f)
+
+
+def peer_book(tmp, specs, bid="P", dec_extra=()):
+    """specs: [(pid, i, net, dt_ms)]: the peer book's ledger (tp trades at 0.10/0.25) and its decision rows; dt_ms moves the peer's decision instant (the trigger key stays equal to the main book's)"""
+    rows, dec = [], []
+    for pid, i, net, dt in specs:
+        t0 = entry_ms(i) + dt
+        rows += TB.tp(pid, t0, net)
+        dec.append({"kind": "entry", "ms": t0, "order_id": pid, "pool": "P_" + pid.split("#")[0], "meta": {"mint": "M_" + pid, "signal_slot": 1000 + i, "signal_t_recv_ms": entry_ms(i) - 800}})
+        dec.append({"kind": "exit", "ms": t0 + 2 * H, "order_id": pid, "pool": "P_" + pid.split("#")[0], "reason": "tp_1.5x"})
+    dec += list(dec_extra)
+    mp, out = TB.make_book(tmp, bid, rows)
+    d = out / "runs" / "0001" / "decisions" / "l1-floor-v2"
+    d.mkdir(parents=True)
+    (d / "2026-11-14.jsonl").write_text("".join(json.dumps(r) + "\n" for r in dec))
+    return mp
+
+
+def run_peer(tmp, specs, live, peer_specs=None, extra=(), peer_id="P", **kw):
+    mp = sim_book(tmp, specs)
+    pm = peer_book(tmp, peer_specs or [], **kw)
+    ex = write_extract(tmp / "extract", live)
+    out = tmp / "recon"
+    argv = ["--extract-dir", str(ex), "--manifest", str(mp), "--out-dir", str(out), "--now-ms", str(TB.END + 60_000)]
+    if peer_id is not None:
+        argv += ["--peer-book", peer_id, "--peer-manifest", str(pm)]
+    rc = R.main(argv + list(extra), roots=(str(tmp),), out_roots=(str(out),))
+    return rc, out
+
+
+def peer_fixture():
+    specs = [("m1", 0, 5_000_000, 0.10), ("s1", 1, 1, 0.1), ("s_exec", 2, 1, 0.1)]
+    live = [live_order("m1", 0), live_order("L1", 20), live_order("s_exec", 2, sent=False, refused_why="lane_full", led_ok_buy=False, led_close_ev=None)]
+    return specs, live
+
+
+def rows_of(res):
+    return {(r.get("order_id") or r.get("tid")): r for r in res["rows"]}
+
+
+def test_default_output_is_byte_identical_without_peer_book(tmp_path):
+    specs, live = peer_fixture()
+    rc, out = run_peer(tmp_path, specs, live, peer_id=None)
+    assert rc == 0
+    res = load(out)
+    assert not any(k.startswith("peer") or k.startswith("host_") for k in res) and not any(k.startswith("peer") for r in res["rows"] for k in r)
+    got = {n: hashlib.sha256((out / n).read_bytes()).hexdigest() for n in ("recon.json", "recon.md")}
+    assert got == GOLDEN_NO_PEER
+
+
+def test_peer_join_all_three_classes_and_fields(tmp_path):
+    specs, live = peer_fixture()
+    peers = [("m1", 0, 7_000_000, 5000), ("s1", 1, -2_000_000, -2000), ("L1", 20, 3_000_000, 0)]  # a peer trade on the matched, the sim-only and the live-only row
+    rc, out = run_peer(tmp_path, specs, live, peers)
+    assert rc == 0
+    res = load(out)
+    rw = rows_of(res)
+    m, s, lo = rw["Lm1"], rw[next(r["tid"] for r in res["rows"] if r["class"] == "sim_only" and r["entry_utc"] == R.utc(entry_ms(1) - 800))], rw["LL1"]
+    assert (m["class"], lo["class"]) == ("matched", "live_only")
+    assert m["peer_tid"] == "P-00000" or m["peer_tid"].startswith("P-")
+    assert m["peer_entry_utc"] == R.utc(entry_ms(0) + 5000) and m["peer_exit_utc"] == R.utc(entry_ms(0) + 5000 + 2 * H) and m["peer_dt_s"] == 5.0
+    assert m["peer_state"] == "closed" and abs(m["peer_net_flat"] - 7_000_000 / 1e9) < 1e-12 and m["peer_net_press"] is not None and m["peer_flag"] == "ok"
+    assert s["peer_dt_s"] == -2.0 and abs(s["peer_net_flat"] + 2_000_000 / 1e9) < 1e-12
+    assert lo["peer_flag"] == "ok" and abs(lo["peer_net_flat"] - 3_000_000 / 1e9) < 1e-12 and lo["peer_dt_s"] == 0.0  # LL1 has no sim entry but the peer has the same key
+    assert res["peer"]["book_id"] == "P" and res["peer"]["n_rows_joined"] == 3 and res["peer_only"] == []
+    for r in res["rows"]:  # every row carries the fields
+        assert {"peer_tid", "peer_entry_utc", "peer_exit_utc", "peer_net_flat", "peer_net_press", "peer_dt_s", "peer_flag", "peer_state"} <= set(r)
+
+
+def test_row_without_a_peer_trade_has_none_and_a_flag(tmp_path):
+    specs, live = peer_fixture()
+    rc, out = run_peer(tmp_path, specs, live, [("m1", 0, 1, 0)])
+    res = load(out)
+    x = rows_of(res)["LL1"]
+    assert x["peer_flag"] == "no_peer" and x["peer_tid"] is None and x["peer_net_flat"] is None and x["peer_dt_s"] is None
+    assert res["peer"]["flag_counts"]["no_peer"] == 3
+
+
+def test_peer_open_trade_has_no_net(tmp_path):
+    specs, live = peer_fixture()
+    # an open peer trade: the ledger has only the open row at the 0.25 rung
+    mp = sim_book(tmp_path, specs)
+    rows = [TB.op("m1", entry_ms(0))]
+    pm, out = TB.make_book(tmp_path, "P", rows)
+    d = out / "runs" / "0001" / "decisions" / "l1-floor-v2"
+    d.mkdir(parents=True)
+    (d / "2026-11-14.jsonl").write_text(json.dumps({"kind": "entry", "ms": entry_ms(0), "order_id": "m1", "pool": "P_m1", "meta": {"mint": "M", "signal_slot": 1000, "signal_t_recv_ms": entry_ms(0) - 800}}) + "\n")
+    ex = write_extract(tmp_path / "extract", live)
+    outd = tmp_path / "recon"
+    assert R.main(["--extract-dir", str(ex), "--manifest", str(mp), "--out-dir", str(outd), "--now-ms", str(TB.END + 60_000), "--peer-book", "P", "--peer-manifest", str(pm)],
+                  roots=(str(tmp_path),), out_roots=(str(outd),)) == 0
+    m = rows_of(load(outd))["Lm1"]
+    assert m["peer_state"] == "open" and m["peer_net_flat"] is None and m["peer_net_press"] is None and m["peer_exit_utc"] is None and m["peer_flag"] == "ok"
+
+
+def test_peer_join_is_one_to_one_nearest_and_flags_ambiguity(tmp_path):
+    # two live-style rows on the SAME key cannot exist for one order id, so use two peer entries on one key: the nearer is taken, the other goes to peer_only
+    specs, live = peer_fixture()
+    extra = [{"kind": "entry", "ms": entry_ms(0) + 40_000, "order_id": "m1#b", "pool": "P_m1", "meta": {"mint": "M", "signal_slot": 1000, "signal_t_recv_ms": entry_ms(0) - 800}}]
+    peers = [("m1", 0, 7_000_000, 30_000)]  # decision +30 s; the extra entry is +40 s
+    mp = sim_book(tmp_path, specs)
+    pm = peer_book(tmp_path, peers, dec_extra=extra)
+    ex = write_extract(tmp_path / "extract", live)
+    outd = tmp_path / "recon"
+    assert R.main(["--extract-dir", str(ex), "--manifest", str(mp), "--out-dir", str(outd), "--now-ms", str(TB.END + 60_000), "--peer-book", "P", "--peer-manifest", str(pm)],
+                  roots=(str(tmp_path),), out_roots=(str(outd),)) == 0
+    res = load(outd)
+    m = rows_of(res)["Lm1"]
+    assert m["peer_dt_s"] == 30.0 and m["peer_flag"] == "ambiguous_multi_peer"
+    assert len(res["peer_only"]) == 1 and res["peer_only"][0]["entry_utc"] == R.utc(entry_ms(0) + 40_000) and res["peer_only"][0]["exit_utc"] is None  # the second entry has no exit row/trade: used once only
+    assert res["peer"]["n_peer_entries_in_window"] == 2 and res["peer"]["n_rows_joined"] == 1
+
+
+def test_two_rows_on_one_key_share_one_peer_trade_once(tmp_path):
+    # the duplicate-key row: a second live order on the same sim entry (QP: duplicate_key) shares the key; the peer trade goes to the nearer row only
+    specs = [("m1", 0, 5_000_000, 0.10)]
+    live = [live_order("m1", 0), live_order("m1", 0, order_id="Lm1b", decision_ms=entry_ms(0) + 9_000)]
+    rc, out = run_peer(tmp_path, specs, live, [("m1", 0, 7_000_000, 8_000)])
+    res = load(out)
+    a, b = rows_of(res)["Lm1"], rows_of(res)["Lm1b"]
+    assert {a["class"], b["class"]} == {"matched", "live_only"}
+    assert b["peer_tid"] is not None and b["peer_dt_s"] == -1.0 and b["peer_flag"] == "ambiguous_shared_key"  # the later row is 1 s from the peer, the earlier 8 s: the nearer wins
+    assert a["peer_tid"] is None and a["peer_flag"] == "peer_taken"
+    assert res["peer_only"] == []
+
+
+def test_peer_only_entry_with_no_row(tmp_path):
+    specs, live = peer_fixture()
+    rc, out = run_peer(tmp_path, specs, live, [("m1", 0, 1, 0), ("zz", 40, 4_000_000, 0)])
+    res = load(out)
+    assert [p["tid"].startswith("P-") for p in res["peer_only"]] == [True] and res["peer_only"][0]["entry_utc"] == R.utc(entry_ms(40))
+    assert res["peer_only"][0]["exit_utc"] == R.utc(entry_ms(40) + 2 * H) and abs(res["peer_only"][0]["net_flat"] - 4_000_000 / 1e9) < 1e-12 and res["peer_only"][0]["state"] == "closed"
+
+
+def test_host_open_ghosts_and_hourly_slots(tmp_path):
+    t_end = TB.END
+    g_open = live_order("g1", 1, sent=False, refused_why="lane_full", led_ok_buy=False, led_close_ev=None, has_host_exit=False, exit_ms=None, exit_reason=None, decision_ms=t_end - 3 * H)
+    g_old = live_order("g2", 2, sent=False, refused_why="wallet_floor", led_ok_buy=False, led_close_ev=None, has_host_exit=False, exit_ms=None, exit_reason=None, decision_ms=t_end - 30 * H)  # hold over
+    g_exited = live_order("g3", 3, sent=False, refused_why="lane_full", led_ok_buy=False, led_close_ev=None, decision_ms=t_end - 5 * H, exit_ms=t_end - 4 * H)  # the host closed it
+    g_nofill = live_order("g4", 4, led_ok_buy=False, led_close_ev=None, refused_why=None, has_host_exit=False, exit_ms=None, exit_reason=None, decision_ms=t_end - 2 * H)  # sent, never filled
+    filled = live_order("f1", 5, has_host_exit=False, exit_ms=None, led_close_ev=None, led_close_ms=None, sell_landed_ms=None, decision_ms=t_end - 2 * H)  # filled and still open
+    live = [g_open, g_old, g_exited, g_nofill, filled]
+    rc, out = run_peer(tmp_path, [("m1", 0, 5_000_000, 0.10)], live, [])
+    assert rc == 0
+    res = load(out)
+    gh = res["host_open_ghosts"]
+    assert {g["order_id"] for g in gh} == {"Lg1", "Lg4"}  # g2: hold over; g3: host exit row; f1: executor filled
+    g1 = next(g for g in gh if g["order_id"] == "Lg1")
+    assert g1["refused_why"] == "executor:lane_full" and g1["host_open_until_utc"] == R.utc(t_end - 3 * H + 86_400_000 + 1_900) and g1["sent"] is False
+    assert next(g for g in gh if g["order_id"] == "Lg4")["refused_why"] is None
+    hr = {h["hour_utc"]: h for h in res["host_slot_hourly"]}
+    last = hr[R.utc(t_end - H)]
+    assert last["ghost_open"] == 2 and last["filled_open"] == 1  # g1 and g4 vs f1 in the last hour
+    first_h = hr[R.utc(t_end - 18 * H)]  # g2 was open from t_end-30h to t_end-6h
+    assert first_h["ghost_open"] >= 1  # g2 (30 h before the end) is counted in the hours it was open, though not listed as open now
+
+
+def test_peer_arguments_are_checked(tmp_path, capsys):
+    specs, live = peer_fixture()
+    mp = sim_book(tmp_path, specs)
+    pm = peer_book(tmp_path, [("m1", 0, 1, 0)])
+    ex = write_extract(tmp_path / "extract", live)
+    outd = tmp_path / "recon"
+    base = ["--extract-dir", str(ex), "--manifest", str(mp), "--out-dir", str(outd), "--now-ms", str(TB.END + 60_000)]
+    kw = dict(roots=(str(tmp_path),), out_roots=(str(outd),))
+    assert R.main(base + ["--peer-book", "P"], **kw) == 2
+    assert R.main(base + ["--peer-manifest", str(pm)], **kw) == 2
+    assert R.main(base + ["--peer-arm", "l1-floor-v2"], **kw) == 2
+    assert R.main(base + ["--peer-book", "WRONG", "--peer-manifest", str(pm)], **kw) == 2
+    assert R.main(base + ["--peer-book", "A", "--peer-manifest", str(mp)], **kw) == 2  # the main book as its own peer
+    assert not (outd / "recon.json").exists()
+    assert R.main(base + ["--peer-book", "P", "--peer-manifest", str(pm), "--lt-twin-manifest", str(pm)], **kw) == 2
+    err = capsys.readouterr().err
+    assert "P_" not in err
