@@ -142,11 +142,20 @@ def test_cli_refuses_holdout_without_pick(tmp_path, monkeypatch):
     assert "REFUSED" in str(ex.value) or "refused" in str(ex.value)
 
 
+def fill_hours(root, start_ms, end_ms):
+    """link an (empty) closed hour file for every required hour that has no file yet, as the link job would"""
+    for h in P.required_hours(start_ms, end_ms):
+        name = "tape-%s.jsonl" % J.dt.datetime.fromtimestamp(h / 1000, J.dt.timezone.utc).strftime("%Y-%m-%dT%H")
+        if not (root / name).exists() and not (root / (name + ".zst")).exists():
+            (root / name).write_text("")
+
+
 def holdout_world(tmp_path):
     day = ms("2026-12-03T00:00:00Z")
     k = day + 12 * 3600_000 + 500
     root = tmp_path / "tapecopy"
     write_hours(root, flat_prints(k // 1000 - 7200, k // 1000 + 5 * 3600))
+    fill_hours(root, ms("2026-12-03T00:00:00Z"), ms("2026-12-13T00:00:00Z"))
     recs = {"M1": {"mint": "M1", "status": "graduated", "pool": POOL, "created_ms": k - 3 * 86400_000}}
     evs = [{"type": "E1d", "mint": "M1", "known_ms": k}, {"type": "E2d", "mint": "M1", "known_ms": k + 26 * 3600_000}]
     return root, recs, evs
@@ -527,7 +536,13 @@ def test_schedule_in_report_and_cli_flag(tmp_path):
     assert rep["cells"]["b|E1d|H1h"]["stake0.25_d0"]["flat"]["mean"] < rep0["cells"]["b|E1d|H1h"]["stake0.25_d0"]["flat"]["mean"]
     f = tmp_path / "sch.json"
     f.write_text(json.dumps(sch))
-    assert P.load_schedule(str(f)) == sch
+    import hashlib
+    sha = hashlib.sha256(f.read_bytes()).hexdigest()
+    assert P.load_schedule(str(f), sha) == sch
+    with pytest.raises(P.Refused):
+        P.load_schedule(str(f))                          # the pin is required
+    with pytest.raises(P.Refused):
+        P.load_schedule(str(f), "0" * 64)                # and must match the bytes
 
 
 # ================================================================ FLOOR overlap O1-O3 and K2
@@ -648,3 +663,175 @@ def test_pick_with_passing_k2_is_loadable_and_write_pick_records_k2(tmp_path):
     rec, sha = P.write_pick(str(rp), str(out), out_root=str(tmp_path))
     assert rec["k2"]["kill"] is False
     assert P.load_pick(str(out), sha, out_root=str(tmp_path))["cell"] == "b|E1d|H1h"
+
+
+# ================================================================ review round 2: B1, O1, holdout completeness, v4, counts mode, conventions
+def long_drained_world(hours_after=27):
+    k = KNOWN // 1000
+    return flat_prints(k - 3600, k + hours_after * 3600, q=100_000_000)
+
+
+def test_same_pool_open_position_refuses_the_new_trade(tmp_path):
+    root = tmp_path / "tapecopy"
+    write_hours(root, long_drained_world())
+    recs = {"M1": {"mint": "M1", "status": "graduated", "pool": POOL, "created_ms": KNOWN - 3 * 86400_000}}
+    ev = [{"type": "E1d", "mint": "M1", "known_ms": KNOWN}, {"type": "E1d", "mint": "M1", "known_ms": KNOWN + 24 * H}]
+    rep = P.price_run(ev, recs, str(root), ms("2026-11-23T00:00:00Z"), ms("2026-12-01T00:00:00Z"))
+    cid = "a|E1d|FLOORv2_TP1.5_24h"
+    assert rep["event_counts"]["same_pool_open"] == 1 and rep["event_counts"]["events_final"] == 2
+    assert rep["n_rows_priced"] == 6                                      # 3 delays x 2 stakes for the FIRST event only; the second is refused in every leg
+    for key in ("stake0.25_d0", "stake0.25_d60", "stake0.25_d300", "stake0.75_d0"):
+        assert rep["cells"][cid][key]["n"] == 1
+
+
+def test_same_pool_free_after_the_real_exit_instant(tmp_path):
+    root = tmp_path / "tapecopy"
+    write_hours(root, long_drained_world(60))
+    recs = {"M1": {"mint": "M1", "status": "graduated", "pool": POOL, "created_ms": KNOWN - 3 * 86400_000}}
+    ev = [{"type": "E1d", "mint": "M1", "known_ms": KNOWN}, {"type": "E1d", "mint": "M1", "known_ms": KNOWN + 25 * H}]
+    rep = P.price_run(ev, recs, str(root), ms("2026-11-23T00:00:00Z"), ms("2026-12-01T00:00:00Z"))
+    assert "same_pool_open" not in rep["event_counts"] and rep["n_rows_priced"] == 12
+
+
+def test_o1_counts_triggers_not_filled_positions(tmp_path, monkeypatch):
+    monkeypatch.setattr(P, "floor_positions", lambda *a, **k: [])           # no simulated position at all (busy / guarded / no_fill cases)
+    rep = run_floor(tmp_path, True)
+    ov = rep["cells"]["a|E1d|FLOORv2_TP1.5_24h"]["floor_overlap"]
+    assert ov["o1_share"] == 1.0 and ov["o2_share"] == 0.0
+
+
+def test_floor_rule_v4_and_schedule():
+    assert P.floor_rule_at(P.FLOOR_V4_LIVE_MS - 1) == "v2" and P.floor_rule_at(P.FLOOR_V4_LIVE_MS) == "v4"
+    assert P.floor_rule_at(0, "v4") == "v4" and P.floor_rule_at(10**13, "v2") == "v2"
+    with pytest.raises(P.Refused):
+        P.floor_rule_at(0, "v3")
+    assert P.FLOOR_RULES["v4"] == {"q_star": 1_000_000_000.0, "tp": 1.3} and P.FLOOR_RULES["v2"]["tp"] == 1.5
+    created = KNOWN - 3 * 86400_000
+    ps = series([dict(r, quote_reserve=800_000_000) for r in floor_world(True)])    # vault 0.8 SOL: above v2's 0.5 cap, inside v4's 1.0 cap
+    assert P.floor_triggers(ps, created, "v2") == [] and P.floor_triggers(ps, created, "v4") != []
+    assert P.floor_triggers(ps, created, "scheduled") == []                          # KNOWN is before 2026-12-03T15:00Z: v2 is live
+
+
+def test_floor_positions_use_the_tp_of_the_live_rule(monkeypatch):
+    seen = []
+    monkeypatch.setattr(P, "simulate", lambda ps, t, cell, *a, **k: (seen.append(cell["tp"]) or {"skip": "no_fill"}))
+    ps = series(floor_world(True))
+    trig = P.floor_triggers(ps, KNOWN - 3 * 86400_000)
+    P.floor_positions(ps, trig[:1], 0, 1 << 60, SEND, None, (), P.DEFAULT_SCHEDULE, "v2")
+    P.floor_positions(ps, trig[:1], 0, 1 << 60, SEND, None, (), P.DEFAULT_SCHEDULE, "v4")
+    assert seen == [1.5, 1.3]
+
+
+def test_holdout_refuses_incomplete_tapecopy_before_reading_anything(tmp_path):
+    path, sha = make_pick(tmp_path)
+    pk = P.load_pick(path, sha, out_root=str(tmp_path))
+    root = tmp_path / "tapecopy"
+    root.mkdir()
+    fill_hours(root, ms("2026-12-03T00:00:00Z"), ms("2026-12-13T00:00:00Z"))
+    victim = root / "tape-2026-12-13T20.jsonl"
+    victim.unlink()                                                                  # the hour holding end + 20 h is not linked
+    for f in root.iterdir():
+        f.chmod(0)                                                                   # any open() would raise PermissionError: nothing may be read
+    with pytest.raises(P.Refused) as ex:
+        P.price_run([], {}, str(root), ms("2026-12-03T00:00:00Z"), ms("2026-12-13T00:00:00Z"), holdout=True, pick=pk)
+    assert "1 missing" in str(ex.value) and "2026-12-13T20" in str(ex.value)
+    for f in root.iterdir():
+        f.chmod(0o644)
+    assert P.missing_hours(str(root), ms("2026-12-03T00:00:00Z"), ms("2026-12-13T00:00:00Z")) == [ms("2026-12-13T20:00:00Z")]
+    victim.write_text("")
+    assert P.missing_hours(str(root), ms("2026-12-03T00:00:00Z"), ms("2026-12-13T00:00:00Z")) == []
+    assert P.required_hours(ms("2026-12-03T00:00:00Z"), ms("2026-12-13T00:00:00Z"))[0] == ms("2026-12-03T00:00:00Z") - 49 * H
+
+
+def count_world(tmp_path, poison=True):
+    k = ms("2026-12-03T12:00:00.500Z")
+    root = tmp_path / "tapecopy"
+    write_hours(root, flat_prints(k // 1000 - 3600, k // 1000 + 3600, q=5_000_000_000))
+    if poison:
+        bad = root / "tape-2026-12-04T00.jsonl"
+        bad.write_text("never opened\n")
+        bad.chmod(0)
+    recs = {"M1": {"mint": "M1", "status": "graduated", "pool": POOL, "created_ms": k - 3 * 86400_000},
+            "M2": {"mint": "M2", "status": "graduated", "pool": POOL, "created_ms": k - 3 * 86400_000}}
+    ev = [{"type": "E1d", "mint": "M1", "known_ms": k}, {"type": "E2d", "mint": "M2", "known_ms": k + 1000}]
+    return root, recs, ev
+
+
+def test_count_mode_reads_no_price_and_never_prices(tmp_path, monkeypatch):
+    path, sha = make_pick(tmp_path, cell="b|E1d|H1h")
+    pk = P.load_pick(path, sha, out_root=str(tmp_path))
+    root, recs, ev = count_world(tmp_path)
+
+    def boom(*a, **k):
+        raise AssertionError("the counts mode must not price")
+    monkeypatch.setattr(P, "simulate", boom)
+    monkeypatch.setattr(P.A, "round_trip", boom)
+    monkeypatch.setattr(P.A, "fail_legs", boom)
+    res = P.count_holdout_events(ev, recs, str(root), ms("2026-12-03T00:00:00Z"), ms("2026-12-04T00:00:00Z"), pk)
+    assert res["events_per_day"] == {"2026-12-03": 1} and res["events_total"] == 1 and res["verdict"] == "EXTEND_BY_WHOLE_UTC_DAYS"
+    blob = json.dumps(res)
+    assert not any(w in blob for w in ("pnl", "mean", "flat", "press", "ci_lo", "stake"))
+    (root / "tape-2026-12-04T00.jsonl").chmod(0o644)
+
+
+def test_count_mode_needs_pick_and_verdicts(tmp_path):
+    with pytest.raises(P.Refused):
+        P.load_pick(None, None)
+    path, sha = make_pick(tmp_path, cell="b|E1d|H1h")
+    pk = P.load_pick(path, sha, out_root=str(tmp_path))
+    root, recs, ev = count_world(tmp_path, poison=False)
+    with pytest.raises(P.Refused):
+        P.count_holdout_events(ev, recs, str(root), ms("2026-11-23T00:00:00Z"), ms("2026-12-01T00:00:00Z"), pk)     # design window with a PICK
+    r = P.count_holdout_events(ev, recs, str(root), ms("2026-12-03T00:00:00Z"), ms("2026-12-20T00:00:00Z"), pk)
+    assert r["verdict"] == "NOT_DECIDABLE_AT_CAP"                                                                       # < 100 at the cap
+
+
+def test_cli_count_and_ledger_pin(tmp_path, monkeypatch):
+    path, sha = make_pick(tmp_path, cell="b|E1d|H1h")
+    led = tmp_path / "ledger.md"
+    led.write_text("| other | row |\n")
+    with pytest.raises(P.Refused):
+        P.check_pick_in_ledger(str(led), sha)
+    led.write_text("| JUP-ORGANIC holdout | pick sha256 %s |\n" % sha)
+    assert P.check_pick_in_ledger(str(led), sha)
+    monkeypatch.setattr(P, "OUT_ROOT", str(tmp_path))
+    with pytest.raises(SystemExit) as ex:                                                # wrong pin: refused before any tape work
+        P.main(["count", "--run-dir", str(tmp_path), "--d0", "2026-12-03T00:00:00Z", "--end", "2026-12-04T00:00:00Z", "--pick", path, "--pick-sha256", "0" * 64, "--ledger", str(led)])
+    assert "REFUSED" in str(ex.value)
+
+
+def test_last_known_by_excludes_the_second_known_at_falls_in():
+    ps = series(flat_prints(T0, END6))                      # prints on a 10 s grid; KNOWN = :00.500
+    j = ps.last_known_by(KNOWN)
+    assert ps.bt[j] == KNOWN // 1000 - 10                   # the print stamped KNOWN // 1000 may be up to 999 ms after known_at
+    assert ps.bt[ps.last_at_or_before(KNOWN)] == KNOWN // 1000
+    ps2 = series([trade(KNOWN // 1000 - 1), trade(KNOWN // 1000)])
+    assert ps2.bt[ps2.last_known_by(KNOWN + 500)] == KNOWN // 1000    # whole second over at known_at + 0.5 s
+
+
+def test_stop_exit_applies_the_print_before_the_sell():
+    ps = falling_world(KNOWN // 1000 + 600)
+    st = P.simulate(ps, KNOWN, CELL_SL, 0.25, 0, SEND)
+    k = ps.bt.index(st["exit_bt"])
+    e = ps.first_at_or_after(int(round((-(-KNOWN // 1000) + 6.9) * 1000)))
+    Qe, Be, _ = ps.after(e)
+    s = ps.after(ps.last_known_by(KNOWN))
+    Qx, Bx, _ = ps.after(k)
+    want, _ = A.round_trip(0.25e9, Qe, Be, s[0] / s[1], Qx, Bx, send=SEND)
+    assert st["pnl"] == pytest.approx(float(want)) and st["exit_ms"] >= st["entry_bt"] * 1000
+
+
+def test_report_only_505k_run_and_holdout_gate_075(tmp_path):
+    root = tmp_path / "tapecopy"
+    write_hours(root, flat_prints(T0, END6))
+    recs = {"M1": {"mint": "M1", "status": "graduated", "pool": POOL, "created_ms": KNOWN - 3 * 86400_000}}
+    rep = P.price_run([{"type": "E1d", "mint": "M1", "known_ms": KNOWN}], recs, str(root), ms("2026-11-23T00:00:00Z"), ms("2026-12-01T00:00:00Z"))
+    c = rep["cells"]["b|E1d|H1h"]
+    alt = c["report_only_send505000_stake0.25_d0"]
+    assert alt["n"] == 1 and alt["flat"]["mean"] < c["stake0.25_d0"]["flat"]["mean"]
+    assert rep["send_lamports"] == 160_000 and P.SEND_REPORT_ONLY == 505_000
+    r2, recs2, evs2 = holdout_world(tmp_path)
+    path, sha = make_pick(tmp_path)
+    pk = P.load_pick(path, sha, out_root=str(tmp_path))
+    h = P.price_run(evs2, recs2, str(r2), ms("2026-12-03T00:00:00Z"), ms("2026-12-13T00:00:00Z"), holdout=True, pick=pk)
+    assert "gate_at_0.75" in h and not any(k.startswith("report_only") for k in h["cells"]["b|E1d|H1h"])

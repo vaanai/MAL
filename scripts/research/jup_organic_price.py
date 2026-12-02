@@ -48,6 +48,7 @@ import jup_organic_resolve as J  # noqa: E402
 from tools import arena_stack as A  # noqa: E402
 from tools import arena_pool_table as PT  # noqa: E402
 from tools import arena_rule_l1 as L1  # noqa: E402
+from tools import arena_rule_l1_v4 as V4  # noqa: E402
 from tools import arena_zst  # noqa: E402
 import contextlib  # noqa: E402
 
@@ -68,6 +69,7 @@ ENTRY_WINDOW_S = 600
 SENS_DELAYS_S = (0, 60, 300)    # primary, +60 s, +300 s (the sensitivity legs are not cells)
 STAKES_SOL = (0.25, 0.75)       # 0.25 decides
 DECIDING_STAKE = 0.25
+SEND_REPORT_ONLY = A.SEND_FEE_DECIDING  # 505,000: report-only run (QP answer 1), never used for the PICK
 SEND_LAMPORTS_DEFAULT = 160_000  # floor_nov_pnl.py docstring (rent correction 2026-11-12); arena_stack.SEND_FEE_DECIDING (505,000) is the older value
 Q_STAR_LAMPORTS = L1.Q_STAR     # 0.5 SOL real-vault test (b: strictly above; a: at or below)
 ALIVE_MS = L1.ALIVE_S * 1000
@@ -124,9 +126,13 @@ def check_schedule(sch):
     return sch
 
 
-def load_schedule(path):
-    with open(path) as fh:
-        return check_schedule(json.load(fh))
+def load_schedule(path, file_sha256=None):
+    """The schedule file, pinned: the sha256 of its BYTES must equal file_sha256 (the PIN records it). The CLI requires the pin."""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    if file_sha256 is None or hashlib.sha256(raw).hexdigest() != file_sha256:
+        raise Refused("fee schedule file sha256 pin missing or not equal to the file")
+    return check_schedule(json.loads(raw))
 
 
 def schedule_sha256(sch):
@@ -615,12 +621,26 @@ def gate(rep):
 FLOOR_ENTRY_LEG_S = L1.FEED_D * SLOT_S + L1.LAT_DECIDING
 FLOOR_CELL = {"variant": "a", "type": None, "hold_s": L1.HOLD_S, "stop": None, "tp": L1.TP}
 FLOOR_HIST_MS = 49 * HOUR_MS
+# FLOOR rule live per time segment (ruling section 4: "the rule live at the read (v2; plus v4/CE1 if installed by then)"). v4 = tools/arena_rule_l1_v4.py: the v2 on_row with
+# Q_STAR 1.0 SOL (V4.Q_STAR_LAMPORTS) and a pinned TP (1.3 for CE1; V4.TP_ALLOWED). v4 goes live 2026-12-03T15:00Z. --floor-rule selects v2, v4 or `scheduled` (v2 before
+# that instant, v4 from it).
+FLOOR_RULES = {"v2": {"q_star": L1.Q_STAR, "tp": L1.TP}, "v4": {"q_star": float(V4.Q_STAR_LAMPORTS), "tp": 1.3}}
+assert 1.3 in V4.TP_ALLOWED
+FLOOR_V4_LIVE_MS = J.parse_iso_ms("2026-12-03T15:00:00Z")
+
+
+def floor_rule_at(ms, mode="scheduled"):
+    if mode in FLOOR_RULES:
+        return mode
+    if mode != "scheduled":
+        raise Refused("floor rule must be v2, v4 or scheduled")
+    return "v4" if ms >= FLOOR_V4_LIVE_MS else "v2"
 O_ADDITIVE_MAX = 0.30
 O_FILTER_MIN = 0.50
 
 
-def floor_triggers(ps, created_ms):
-    """-> [print index] of the prints on which the FLOOR rule (tools/arena_rule_l1.py) would trigger, in tape order."""
+def floor_triggers(ps, created_ms, mode="v2"):
+    """-> [print index] of the prints on which the FLOOR rule live at that print (v2 or v4, floor_rule_at) would trigger, in tape order."""
     pp = PT.PoolPrints()
     out = []
     for k, x in enumerate(ps.p):
@@ -634,7 +654,7 @@ def floor_triggers(ps, created_ms):
         age = x["bt"] - created_ms // 1000
         if not (L1.AGE_LO <= age <= L1.AGE_HI):
             continue
-        if not (x["q"] - x["sol"] / (1 - PT.FEE) <= L1.Q_STAR):
+        if not (x["q"] - x["sol"] / (1 - PT.FEE) <= FLOOR_RULES[floor_rule_at(x["bt"] * 1000, mode)]["q_star"]):
             continue
         if L1.L1Rule._floor_option(pp, x["bt"], hidx) is None:
             continue
@@ -642,15 +662,17 @@ def floor_triggers(ps, created_ms):
     return out
 
 
-def floor_positions(ps, created_ms, lo_ms, hi_ms, send, tape_end_ms, gaps, schedule):
-    """Simulated FLOOR positions on this pool whose trigger print lies in [lo_ms, hi_ms): [(decision_ms, exit_ms or None-if-open-at-ceiling)], one open at a time."""
+def floor_positions(ps, triggers, lo_ms, hi_ms, send, tape_end_ms, gaps, schedule, mode="v2"):
+    """Simulated FLOOR positions from the given trigger print indices that lie in [lo_ms, hi_ms): [(decision_ms, exit_ms or None-if-open-at-ceiling)], one open at a time.
+    The exit multiple is the TP of the rule live at the trigger."""
     pos = []
     busy_until = -1
-    for k in floor_triggers(ps, created_ms):
+    for k in triggers:
         t_ms = ps.bt[k] * 1000
         if t_ms < lo_ms or t_ms >= hi_ms or t_ms < busy_until:
             continue
-        t = simulate(ps, t_ms, FLOOR_CELL, L1.STAKE_SOL, 0, send, tape_end_ms, gaps, schedule, entry_leg_s=FLOOR_ENTRY_LEG_S)
+        cell = dict(FLOOR_CELL, tp=FLOOR_RULES[floor_rule_at(t_ms, mode)]["tp"])
+        t = simulate(ps, t_ms, cell, L1.STAKE_SOL, 0, send, tape_end_ms, gaps, schedule, entry_leg_s=FLOOR_ENTRY_LEG_S)
         if "skip" in t or not t.get("filled"):
             continue
         end = None if (t.get("label") or "").startswith("open_at_ceiling") else t["exit_ms"]
@@ -676,10 +698,53 @@ def overlap_report(rows, complete_days, send):
     return dict(out, o1_share=o1, o2_share=o2, o3=o3, additive=bool(o2 <= O_ADDITIVE_MAX and pos_both), floor_filter=bool(o2 > O_FILTER_MIN))
 
 
+# ---------------------------------------------------------------- holdout completeness (section 2.4: "read once ... when the last needed hour is linked")
+def required_hours(start_ms, end_ms):
+    """every hour from start - 49 h (FLOOR history) up to the hour holding end + 24 h (the last exit): hour starts in [start - 49 h, end + 24 h)"""
+    t = (start_ms - FLOOR_HIST_MS) // HOUR_MS * HOUR_MS
+    out = []
+    while t < end_ms + 24 * HOUR_MS:
+        out.append(t)
+        t += HOUR_MS
+    return out
+
+
+def missing_hours(root, start_ms, end_ms):
+    """names only (scandir); nothing is opened. -> hour starts that are not linked."""
+    have = set()
+    for de in os.scandir(root):
+        h = hour_ms_of(de.name)
+        if h is not None:
+            have.add(h)
+    return [h for h in required_hours(start_ms, end_ms) if h not in have]
+
+
+def check_holdout_complete(root, start_ms, end_ms):
+    why = J.refusal(root, (root,))
+    if why:
+        raise Refused(why)
+    miss = missing_hours(root, start_ms, end_ms)
+    if miss:
+        raise Refused("holdout needs every tapecopy hour in [start - 49 h, end + 24 h): %d missing (first %s); nothing was read" % (
+            len(miss), J.dt.datetime.fromtimestamp(miss[0] / 1000, J.dt.timezone.utc).strftime("%Y-%m-%dT%H")))
+
+
+def check_pick_in_ledger(ledger_path, sha256):
+    """the PICK sha256 must be named in the HOLDOUT_LEDGER row of this rule (an operator-supplied --pick-sha256 is not trusted by itself)"""
+    with open(ledger_path) as fh:
+        for line in fh:
+            if "JUP-ORGANIC" in line and sha256 in line:
+                return True
+    raise Refused("PICK sha256 is not named in a JUP-ORGANIC row of %s" % ledger_path)
+
+
 # ---------------------------------------------------------------- run
-def price_run(events, recs, tapecopy_root, start_ms, end_ms, gaps_decl=(), holdout=False, pick=None, send=SEND_LAMPORTS_DEFAULT, stakes=STAKES_SOL, out_dir=None, schedule=None):
+def price_run(events, recs, tapecopy_root, start_ms, end_ms, gaps_decl=(), holdout=False, pick=None, send=SEND_LAMPORTS_DEFAULT, stakes=STAKES_SOL, out_dir=None, schedule=None,
+              floor_rule="scheduled"):
     sch = check_schedule(schedule) if schedule else DEFAULT_SCHEDULE
     ceiling = check_window(start_ms, end_ms, holdout, pick)
+    if holdout:
+        check_holdout_complete(tapecopy_root, start_ms, end_ms)         # refuses before any tape hour is opened: the single read is not spent on an incomplete tapecopy
     counts = collections.Counter()
     sel = select_events(events, recs, start_ms, end_ms, counts)
     cells = {pick["cell"]: CELLS[pick["cell"]]} if holdout else CELLS
@@ -692,10 +757,10 @@ def price_run(events, recs, tapecopy_root, start_ms, end_ms, gaps_decl=(), holdo
     prints, tape_gaps, tape_end, tstats = load_prints(tapecopy_root, windows, ceiling, tstats)
     series = {p: PoolSeries(v) for p, v in prints.items()}
     tape_start = tstats.get("tape_start_ms", 0)
-    floor_pos = {}
     cdays = set(J.complete_days(start_ms, end_ms, J.parse_gaps(gaps_decl)))
     rows = collections.defaultdict(list)            # (cell, stake, delay) -> rows
-    open_until = collections.defaultdict(dict)      # cell -> pool -> exit ms
+    rows_alt = collections.defaultdict(list)        # cell -> report-only rows at SEND_REPORT_ONLY (0.25, primary entry)
+    open_until = collections.defaultdict(dict)      # cell -> pool -> real exit instant (ms) of the last filled position
     trades_out = []
     for e in sel:
         ps = series.get(e["pool"])
@@ -708,31 +773,43 @@ def price_run(events, recs, tapecopy_root, start_ms, end_ms, gaps_decl=(), holdo
             continue
         counts["variant_" + var] += 1
         hist_ok = e["known_ms"] - FLOOR_HIST_MS >= tape_start
+        fp, o1 = [], None
         if hist_ok:
-            fp = floor_positions(ps, e["created_ms"], e["known_ms"] - 24 * HOUR_MS, e["known_ms"] + 24 * HOUR_MS + 1, send, tape_end, tape_gaps, sch)
-            o1 = bool(fp)
+            lo, hi = e["known_ms"] - 24 * HOUR_MS, e["known_ms"] + 24 * HOUR_MS + 1
+            trig = floor_triggers(ps, e["created_ms"], floor_rule)
+            tin = [k for k in trig if lo <= ps.bt[k] * 1000 < hi]
+            o1 = bool(tin)                                               # O1 is TRIGGERS in the window, not filled positions
+            fp = floor_positions(ps, trig, lo, hi, send, tape_end, tape_gaps, sch, floor_rule)
         else:
             counts["floor_history_short"] += 1
+        decision_ms = (-(-e["known_ms"] // 1000)) * 1000 + 5000
         for cid, cell in cells.items():
             if cell["variant"] != var or cell["type"] != e["type"]:
                 continue
             prev_exit = open_until[cid].get(e["pool"])
+            if prev_exit is not None and decision_ms < prev_exit:
+                counts["same_pool_open"] += 1                            # section 1.2: refused for every stake and delay leg of this cell, never priced
+                continue
             for delay in SENS_DELAYS_S:
                 for stake in stakes:
                     t = simulate(ps, e["known_ms"], cell, stake, delay, send, tape_end, tape_gaps, sch)
                     if "skip" in t:
                         counts["%s_%s" % (t["skip"], "d%d" % delay) if delay else t["skip"]] += 1
                         continue
-                    if delay == 0 and stake == stakes[0] and prev_exit is not None and t["entry_bt"] * 1000 < prev_exit:
-                        counts["same_pool_open"] += 1
                     t.update(day=J.day_of(e["known_ms"]), mint=e["mint"], type=e["type"], cell=cid, stake=stake, delay=delay,
-                             o1=(o1 if hist_ok else None), o2=(overlaps(fp, t["entry_bt"] * 1000, t["exit_bt"] * 1000) if hist_ok else None))
+                             o1=o1, o2=(overlaps(fp, t["entry_bt"] * 1000, t["exit_ms"]) if hist_ok else None))
                     rows[(cid, stake, delay)].append(t)
                     if delay == 0 and stake == stakes[0]:
-                        open_until[cid][e["pool"]] = t["exit_bt"] * 1000
+                        if t["exit"] != "guarded":
+                            open_until[cid][e["pool"]] = t["exit_ms"]
+                        if not holdout:
+                            alt = simulate(ps, e["known_ms"], cell, stake, 0, SEND_REPORT_ONLY, tape_end, tape_gaps, sch)
+                            if "skip" not in alt:
+                                rows_alt[cid].append(dict(alt, day=t["day"]))
                     trades_out.append(t)
     report = {"mode": "holdout" if holdout else "design", "label": "single holdout read of the picked cell" if holdout else "IN-SAMPLE design, not gate evidence",
-              "window": [J.day_of(start_ms), J.day_of(end_ms)], "complete_days": sorted(cdays), "send_lamports": send, "fee_schedule_sha256": schedule_sha256(sch), "fee_schedule_segments": [g["name"] for g in sch],
+              "window": [J.day_of(start_ms), J.day_of(end_ms)], "complete_days": sorted(cdays), "send_lamports": send, "fee_schedule_sha256": schedule_sha256(sch),
+              "fee_schedule_segments": [g["name"] for g in sch], "floor_rule": floor_rule, "n_rows_priced": len(trades_out),
               "event_counts": dict(counts), "tape_stats": dict(tstats), "cells": {}}
     if holdout:
         report["pick_sha256"] = pick["_sha256"]
@@ -744,6 +821,8 @@ def price_run(events, recs, tapecopy_root, start_ms, end_ms, gaps_decl=(), holdo
                 rep["stake%.2f_d%d" % (stake, delay)] = cell_report(rr, cdays, send)
                 if stake == DECIDING_STAKE and delay == 0:
                     rep["floor_overlap"] = overlap_report(rr, cdays, send)
+        if rows_alt.get(cid) is not None:
+            rep["report_only_send%d_stake0.25_d0" % SEND_REPORT_ONLY] = cell_report(rows_alt[cid], cdays, SEND_REPORT_ONLY)   # never used for the PICK
         segs = collections.Counter(r["fee_seg_in"] for r in rows.get((cid, DECIDING_STAKE, 0), []))
         rep["fee_segment_of_entry"] = dict(segs)
         report["cells"][cid] = rep
@@ -753,7 +832,9 @@ def price_run(events, recs, tapecopy_root, start_ms, end_ms, gaps_decl=(), holdo
             ms = [m for m in ms if m is not None]
             report["median_cell_mean_%s" % leg] = statistics.median(ms) if ms else None
     else:
-        report["gate_at_0.25"] = gate(report["cells"][pick["cell"]]["stake%.2f_d0" % DECIDING_STAKE])
+        c = report["cells"][pick["cell"]]
+        report["gate_at_0.25"] = gate(c["stake%.2f_d0" % DECIDING_STAKE])
+        report["gate_at_0.75"] = gate(c["stake0.75_d0"]) if "stake0.75_d0" in c else None      # not deciding; section 3.1 needs it for any 0.75 registration
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
         with open(os.path.join(out_dir, "trades.jsonl"), "w") as fh:
@@ -762,6 +843,38 @@ def price_run(events, recs, tapecopy_root, start_ms, end_ms, gaps_decl=(), holdo
         with open(os.path.join(out_dir, "report.json"), "w") as fh:
             json.dump(report, fh, indent=1, sort_keys=True)
     return report
+
+
+def count_holdout_events(events, recs, tapecopy_root, start_ms, end_ms, pick):
+    """Section 2.4 outcome-blind extension count: the PICKED cell's events per UTC day, nothing else. Needs the PICK lock. Never calls simulate or round_trip; the only tape
+    reads are prints up to each event's known_at (the variant test is a reserve state before known_at, not an outcome) and no hour at or after `end`. Counts EVENTS, not
+    trades: whether an entry would fill is a price question and is not asked."""
+    check_window(start_ms, end_ms, True, pick)
+    cell = CELLS[pick["cell"]]
+    counts = collections.Counter()
+    sel = select_events(events, recs, start_ms, end_ms, counts)
+    windows = {}
+    for e in sel:
+        lo, hi = e["known_ms"] - FLOOR_HIST_MS, e["known_ms"]
+        w = windows.get(e["pool"])
+        windows[e["pool"]] = (min(lo, w[0]), max(hi, w[1])) if w else (lo, hi)
+    prints, _, _, tstats = load_prints(tapecopy_root, windows, end_ms)
+    series = {p: PoolSeries(v) for p, v in prints.items()}
+    per_day = collections.Counter()
+    for e in sel:
+        ps = series.get(e["pool"])
+        if ps is None or ps.n == 0:
+            counts["no_prior_print"] += 1
+            continue
+        var, why = classify_variant(ps, e["known_ms"])
+        if var is None:
+            counts[why] += 1
+        elif var == cell["variant"] and e["type"] == cell["type"]:
+            per_day[J.day_of(e["known_ms"])] += 1
+    total = sum(per_day.values())
+    verdict = "ENOUGH" if total >= 100 else ("NOT_DECIDABLE_AT_CAP" if end_ms >= HOLDOUT_CAP_MS else "EXTEND_BY_WHOLE_UTC_DAYS")
+    return {"cell": pick["cell"], "pick_sha256": pick["_sha256"], "window": [J.day_of(start_ms), J.day_of(end_ms)], "events_per_day": dict(sorted(per_day.items())),
+            "events_total": total, "verdict": verdict, "counts_note": "events, not trades; no price read", "event_counts": dict(counts)}
 
 
 # ---------------------------------------------------------------- pick rule (section 3.4)
@@ -848,9 +961,20 @@ def main(argv=None):
     p.add_argument("--gap", action="append", default=[], help="declared recorder gap START/END")
     p.add_argument("--send-lamports", type=int, default=SEND_LAMPORTS_DEFAULT)
     p.add_argument("--fee-schedule", help="JSON fee schedule (segments with from_ms, extra_bps, tiers); default = the lab tier table in every segment")
+    p.add_argument("--fee-schedule-sha256", help="required with --fee-schedule: sha256 of the file bytes (pinned in the PIN)")
+    p.add_argument("--floor-rule", default="scheduled", choices=("v2", "v4", "scheduled"), help="FLOOR rule for O1-O3; scheduled = v2 before 2026-12-03T15:00Z, v4 (CE1) from it")
+    p.add_argument("--ledger", default=str(ROOT / "docs" / "HOLDOUT_LEDGER.md"), help="HOLDOUT_LEDGER file whose JUP-ORGANIC row must name the PICK sha256 (holdout)")
     p.add_argument("--holdout", action="store_true")
     p.add_argument("--pick")
     p.add_argument("--pick-sha256")
+    c = sub.add_parser("count", help="outcome-blind holdout extension count (section 2.4): the picked cell's events per day, no pricing")
+    c.add_argument("--run-dir", required=True)
+    c.add_argument("--tapecopy", default=TAPECOPY_ROOT)
+    c.add_argument("--d0", required=True)
+    c.add_argument("--end", required=True)
+    c.add_argument("--pick", required=True)
+    c.add_argument("--pick-sha256", required=True)
+    c.add_argument("--ledger", default=str(ROOT / "docs" / "HOLDOUT_LEDGER.md"))
     k = sub.add_parser("pick")
     k.add_argument("--report", required=True)
     k.add_argument("--out", required=True)
@@ -868,14 +992,24 @@ def main(argv=None):
             why = J.refusal(path, roots)
             if why:
                 raise Refused(why)
+        if a.cmd == "count":
+            pick = load_pick(a.pick, a.pick_sha256)
+            check_pick_in_ledger(a.ledger, a.pick_sha256)
+            res = count_holdout_events(_read_events(a.run_dir), J.read_resolutions(a.run_dir), a.tapecopy, J.parse_iso_ms(a.d0), J.parse_iso_ms(a.end), pick)
+            print(json.dumps(res, sort_keys=True))
+            return 0
         why = J.out_ok(a.out_dir)
         if why:
             raise Refused(why)
         pick = load_pick(a.pick, a.pick_sha256) if a.holdout else None
+        if a.holdout:
+            check_pick_in_ledger(a.ledger, a.pick_sha256)
+        if a.fee_schedule_sha256 and not a.fee_schedule:
+            raise Refused("--fee-schedule-sha256 without --fee-schedule")
         if not a.holdout and (a.pick or a.pick_sha256):
             raise Refused("--pick is only for --holdout")
         rep = price_run(_read_events(a.run_dir), J.read_resolutions(a.run_dir), a.tapecopy, J.parse_iso_ms(a.d0), J.parse_iso_ms(a.end), a.gap,
-                        a.holdout, pick, a.send_lamports, out_dir=a.out_dir, schedule=(load_schedule(a.fee_schedule) if a.fee_schedule else None))
+                        a.holdout, pick, a.send_lamports, out_dir=a.out_dir, schedule=(load_schedule(a.fee_schedule, a.fee_schedule_sha256) if a.fee_schedule else None), floor_rule=a.floor_rule)
     except Refused as ex:
         raise SystemExit("REFUSED: %s" % ex)
     print("mode=%s label=%s events=%s" % (rep["mode"], rep["label"], json.dumps(rep["event_counts"], sort_keys=True)))
