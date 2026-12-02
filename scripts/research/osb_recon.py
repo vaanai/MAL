@@ -5,7 +5,7 @@ written by scripts/ops/osb_live_extract.py. PAPER ONLY; an open simulation, not 
 Usage: osb_recon.py --extract-dir DIR --manifest PATH --out-dir DIR [--now-ms N] [--twin-manifest PATH]
 Join: every live host entry in the window (sent or not) to A's entry decisions on (pool, trigger slot, trigger ms). One A entry is matched by at most ONE live order; a second order on the same key is
 live_only (duplicate_key). Classes: matched (both entered, the live buy filled); live_only (a host entry, sent or not, with no A entry: band H1); sim_only with a reason code: restart_lockout,
-host_down_no_row, executor:<word> (ONLY the design's allow-list: lane_full, lane_daily_stop, wallet_floor, gap_hold, stale_decision, canary_expired, stop_file and the prefixes a3_pause:, lane_budget_,
+host_down_no_row, executor:<word> (ONLY the design's allow-list: lane_full, lane_daily_stop, wallet_floor, gap_hold, stale_decision, canary_expired, stop_file, lane_stop_file, halt_file, committed_loss_stop, entry_drift and the prefixes a3_pause:, lane_budget_,
 latched:; any other word is `unexplained` and counted in executor_unlisted), buy_not_landed (positive evidence only: a bridge buy_failed row or a ledger writeoff buy_expired / not_sent, and no buy_landed
 row), timing_edge (a cooldown or block row within +-10 s; a nearby feed_gap refusal that is not host_down is feed_gap_mismatch instead), feed_gap_mismatch, unexplained.
 Per matched filled trade: entry slip in pp (live spend / tokens against A's landing state at the live stake, constant product with the pool fee tier); live decision-to-landed ms and in landing steps
@@ -81,7 +81,7 @@ FLAT_FAIL_ASSUMED = 0.15
 STAKE_TOL = 1e-6
 FILLED_TOKEN_SOURCES = ("meta", "ata_balance")
 STALE_MS = B.STALE_MS
-EXEC_EXACT = ("lane_full", "lane_daily_stop", "wallet_floor", "gap_hold", "stale_decision", "canary_expired", "stop_file", "lane_stop_file", "halt_file")  # halt_file: wallet-wide HALT refusal (tools/arena_live_bridge.py 736 and 1086; tools/floor_lane_executor.py 738). lane_stop_file: the DEC-035 lane STOP refusal word (tools/floor_lane_executor.py _lane_pre_buy returns it when lane.stop_present())
+EXEC_EXACT = ("lane_full", "lane_daily_stop", "wallet_floor", "gap_hold", "stale_decision", "canary_expired", "stop_file", "lane_stop_file", "halt_file", "committed_loss_stop", "entry_drift")  # committed_loss_stop: budget refusal (tools/h5_arena_executor.py committed_loss_refusal, tools/floor_arena_executor.py); entry_drift: DEC-035 Am.17 C max_entry_drift_bps guard (tools/floor_lane_executor.py writes entry_refused why="entry_drift"). halt_file: wallet-wide HALT refusal (tools/arena_live_bridge.py 736 and 1086; tools/floor_lane_executor.py 738). lane_stop_file: the DEC-035 lane STOP refusal word (tools/floor_lane_executor.py _lane_pre_buy returns it when lane.stop_present())
 EXEC_PREFIX = ("a3_pause:", "lane_budget_", "latched:")
 NO_SIM_WORDS = ("gap_entry", "gap_exit", "missing_v", "other")  # the fixed no_sim_price list
 CODED_TP_GAP = "tp_in_sim_gap"
