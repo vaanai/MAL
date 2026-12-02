@@ -32,6 +32,41 @@ Q4, Q2 = 1.0e9, 0.5e9
 AUX_BLOCKS = {"explore-0814": "explore", "fast-pool-2026-09-18T23_2026-09-22T00": "fastpool"}
 
 
+class DisjointnessError(RuntimeError):
+    """The independent FLOOR check disagrees with this module: the run stops (ruling R4, 'a non-zero count means the flag is wrong, and the run stops')."""
+
+
+def independent_floor_option(bt, q, b, sol, tok, v, ib, j):
+    """FLOOR's own option test, recomputed from the raw per-print reserves in scalar Python, NOT from the arrays or the r6 this module branches on.
+    Source: /data/mal/hunt-1008/push-1016/hunt24/l4-audit/l1_rule.py lines 133-143 (the kit port of FLOOR): a previous print within 6 h, volume over the last 24 h incl. this print
+    >= 1 SOL, and post-trade spot / post-trade spot of the last print at or before 6 h back < 0.80. Post-trade state per print: buy q + sol(1-FEE), b - tok; sell q - sol/(1-FEE), b + tok.
+    Returns True when FLOOR's option fires on print j. Prints are ordered; j is the current (last) print."""
+    if j <= 0 or bt[j - 1] < bt[j] - ALIVE_S:
+        return False
+    vol = 0.0
+    for i in range(j + 1):
+        if bt[i] >= bt[j] - 86400:
+            vol += float(sol[i])
+    if vol / 1e9 < 1.0:
+        return False
+
+    def post_spot(i):
+        qq = q[i] + sol[i] * (1 - FEE) if ib[i] else q[i] - sol[i] / (1 - FEE)
+        bb = b[i] - tok[i] if ib[i] else b[i] + tok[i]
+        return (qq + v[i]) / bb
+
+    j6 = -1
+    for i in range(j + 1):
+        if bt[i] <= bt[j] - ALIVE_S:
+            j6 = i
+    if j6 < 0:
+        return False
+    s6 = post_spot(j6)
+    if s6 == 0:
+        return False
+    return bool(post_spot(j) / s6 < 0.80)
+
+
 class RedrainCounts:
     name = "redrain_counts"
 
@@ -43,6 +78,7 @@ class RedrainCounts:
                       "floor_v4": ExitSpec(86400.0, tp=1.3, cell="floor_v4"), "floor_v2": ExitSpec(86400.0, tp=1.5, cell="floor_v2")}
         self.ct = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.Counter()))  # block -> key -> day -> n (key = counter name)
         self.misc = collections.defaultdict(collections.Counter)
+        self.floor_t, self.lock = {}, {}
 
     def cells(self):
         return [Cell(n, cooldown_s=60.0, event_triggered=True) for n in self.specs]
@@ -62,6 +98,43 @@ class RedrainCounts:
         out = {"counters": {b: {k: dict(v) for k, v in kk.items()} for b, kk in self.ct.items()}, "misc": {b: dict(c) for b, c in self.misc.items()}}
         with open(self.counts_path, "w") as f:
             json.dump(out, f, sort_keys=True)
+
+    def _features(self, blk, cell, cap_tag, qs, pool, bt, qp, qv, slots, spot, j, j24):
+        """Outcome-blind structure of one RE-DRAIN trigger print (reserve levels and instants only; no price after the decision, no exit, no P&L). Counted at print level (`prints`)
+        and on the time-only position-lock approximation (`att`: bt-based, lock = 86400 s hold + 60 s cooldown, so not exactly the kit's slot-based attempts)."""
+        M = self.misc[blk]
+        keys = ["prints"]
+        lk = (blk, cell, pool)
+        if bt[j] >= self.lock.get(lk, -1):
+            self.lock[lk] = int(bt[j]) + 86400 + 60
+            keys.append("att")
+        w = slice(j24, j + 1)
+        qvw, btw = qv[w], bt[w]
+        # O1: a FLOOR trigger print of the same cap on this pool in [t - 24 h, t)
+        ft = self.floor_t.get((blk, cap_tag, pool), [])
+        o1 = any(bt[j] - 86400 <= t < bt[j] for t in ft)
+        # first r6 < 0.80 print in the window (any print; r6 vs the last print at or before 6 h back; both inside the window history)
+        k_drain = None
+        for k in range(j24, j + 1):
+            k6 = int(np.searchsorted(bt[: k + 1], bt[k] - ALIVE_S, "right")) - 1
+            if k6 >= 0 and spot[k6] != 0 and spot[k] / spot[k6] < R6_MAX:
+                k_drain = k
+                break
+        kmax = j24 + int(np.argmax(qvw))  # first index of the window maximum
+        c_ii = k_drain is not None and kmax < k_drain  # (ii) window maximum occurs before the first r6 < 0.80 print
+        # (iii) a >= 1.2247 print AFTER an earlier window print at <= Q_STAR (floor, then revival)
+        low = np.flatnonzero(qp[w] <= qs)
+        c_iii = bool(len(low)) and bool(np.any(qvw[int(low[0]) + 1:] >= QV_MIN))
+        # information only (reviewer): a spike print whose spike is still >= 1.2247 on the next print of the pool in a LATER slot (held past its own slot)
+        hi = qvw >= QV_MIN
+        persist = bool(np.any(hi[:-1] & hi[1:] & (slots[w][1:] > slots[w][:-1])))
+        for kk in keys:
+            M[f"{cell}.{kk}"] += 1
+            if o1: M[f"{cell}.{kk}.O1_floor_trigger_prev24h"] += 1
+            if c_ii: M[f"{cell}.{kk}.ii_peak_before_first_drain_print"] += 1
+            if k_drain is None: M[f"{cell}.{kk}.no_r6_lt_080_print_in_window"] += 1
+            if c_iii: M[f"{cell}.{kk}.iii_spike_after_print_at_or_below_qstar"] += 1
+            if persist: M[f"{cell}.{kk}.persistent_spike_held_past_own_slot"] += 1
 
     def triggers(self, hour, state):
         self._select(state.block)
@@ -130,6 +203,7 @@ class RedrainCounts:
             b = np.concatenate([h.b[s] for h, s in parts]).astype(np.float64)
             v = np.concatenate([h.v[s] for h, s in parts]).astype(np.float64)
             ib = np.concatenate([h.isbuy[s] for h, s in parts]).astype(bool)
+            slots = np.concatenate([h.sl[s] for h, s in parts]).astype(np.int64)
             qp = np.where(ib, q + sol * (1 - FEE), q - sol / (1 - FEE))
             bp = np.where(ib, b - tok, b + tok)
             spot = (qp + v) / bp
@@ -152,20 +226,32 @@ class RedrainCounts:
                     self.misc[blk]["lost_24h_history"] += 1
                     continue
                 r6 = spot[j] / spot[j6] if spot[j6] != 0 else float("nan")
-                fl = bool(r6 < R6_MAX)  # FLOOR's R6 test
+                fl = bool(r6 < R6_MAX)  # FLOOR's R6 test (this module's own r6)
                 spike = bool(np.max(qv[j24: j + 1]) >= QV_MIN)
                 rd = bool(r6 >= R6_MAX) and spike  # RE-DRAIN's R6 branch
                 self.misc[blk]["common_pass"] += 1
-                if fl and rd:
+                # INDEPENDENT FLOOR check (scalar recomputation from raw reserves, hunt24 l1_rule.py:133-143): any disagreement or overlap stops the run
+                fl_ind = independent_floor_option(bt, q, b, sol, tok, v, ib, j)
+                if fl_ind != fl:
+                    raise DisjointnessError(f"independent FLOOR check disagrees with the module r6 branch: pool {pool} bt {int(bt[j])} slot {int(slots[j])} module_floor={fl} independent_floor={fl_ind}")
+                if fl_ind and rd:
                     self.misc[blk]["PASS_BOTH_FLOOR_R6_AND_REDRAIN"] += 1
+                    raise DisjointnessError(f"overlap: pool {pool} bt {int(bt[j])} slot {int(slots[j])} passes FLOOR R6 (independent) and RE-DRAIN")
+                self.misc[blk]["independent_floor_checked"] += 1
                 if fl and spike:
                     self.misc[blk]["floor_trigger_with_24h_spike_info"] += 1
                 if not (fl or rd):
                     continue
                 for cell, ok_, qs in (("floor_v4", fl, Q4), ("floor_v2", fl, Q2), ("redrain_v4", rd, Q4), ("redrain_v2", rd, Q2)):
-                    if ok_ and qpost[r] <= qs:
-                        self.ct[blk][cell][day] += 1
-                        out.append((pool, int(hour.sl[r]), self.specs[cell]))
+                    if not (ok_ and qpost[r] <= qs):
+                        continue
+                    self.ct[blk][cell][day] += 1
+                    out.append((pool, int(hour.sl[r]), self.specs[cell]))
+                    cap_tag = "v4" if qs == Q4 else "v2"
+                    if cell.startswith("floor"):
+                        self.floor_t.setdefault((blk, cap_tag, pool), []).append(int(bt[j]))
+                        continue
+                    self._features(blk, cell, cap_tag, qs, pool, bt, qp, qv, slots, spot, j, j24)
         self._dump()
         return out
 
