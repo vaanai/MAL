@@ -114,7 +114,7 @@ def entries_by_day(opens, trades, excl, rule, lat, send_delta, to_ms=None):
         src = tr_any.get(0.25) or tr_any.get(0.10)
         if src is not None:
             c, m = (src.get("calc") or {}).get(lat) or {}, src.get("meta") or {}
-            rec["landing"] = {"Qe": c.get("Qe"), "Be": c.get("Be"), "v": m.get("v"), "mark0": m.get("mark0")}
+            rec["landing"] = {"Qe": c.get("Qe"), "Be": c.get("Be"), "v": m.get("v"), "mark0": m.get("mark0"), "spot": c.get("spot")}
         rec["leg_state"] = {str(s): t["legs"][rule][f"flat_{lat}"]["state"] for s, t in tr_any.items()}
         rec["exit_reason"] = {str(s): t.get("exit_reason") for s, t in tr_any.items()}
         positions.append(rec)

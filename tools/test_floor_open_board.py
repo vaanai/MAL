@@ -55,6 +55,7 @@ def test_two_stake_pnl_golden():
     res = run_pnl(golden_rows())
     for p in res["positions"]:
         p.pop("t1", None)
+        p.get("landing", {}).pop("spot", None)  # QP-RULING-1202 R1 (b): the added landing.spot key (None here, the golden rows carry no spot) is removed too
     assert hashlib.sha256(json.dumps(res, sort_keys=True, default=str).encode()).hexdigest() == GOLDEN_PNL
 
 
