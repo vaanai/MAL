@@ -207,7 +207,8 @@ def live_trades(recon_rows, main_paper):
                     "closed": closed, "net": net if closed else None, "ret_pct": (100.0 * net / stake) if (closed and stake) else None, "net_press": None,
                     "reason": exit_word(r.get("exit_reason_live")) or "open", "peer_tid": r.get("peer_tid"), "peer_dt_s": r.get("peer_dt_s"), "peer_flag": r.get("peer_flag"),
                     "peer_state": r.get("peer_state"), "peer_net": r.get("peer_net_flat"), "peer_net_press": r.get("peer_net_press"), "peer_exit_utc": r.get("peer_exit_utc"),
-                    "sim_net": r.get("net_sim_sol"), "exit_missing": status == "closed" and ex is None})
+                    "sim_net": r.get("net_sim_sol"),
+                    "main25_net": pt["net"] if (pt is not None and pt.get("closed") and pt.get("net") is not None) else None, "exit_missing": status == "closed" and ex is None})
     return sorted(out, key=lambda t: t["entry_ms"])
 
 
@@ -501,15 +502,30 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
 
     def matched_set(title, lo, hi, by_entry):
         """live trades closed with a recon peer (flag ok, peer closed) and a main-book sim net: the same signals, summed over the same set"""
-        ts = [t for t in window_rows(live, lo, hi, by_entry) if t["peer_flag"] == PEER_OK and t["peer_state"] == "closed" and t["peer_net"] is not None and t["sim_net"] is not None]
-        skipped_n = sum(1 for t in window_rows(live, lo, hi, by_entry)) - len(ts)
+        allr = window_rows(live, lo, hi, by_entry)
+        ts, n_nopeer, n_peeropen, n_nomain, n_scaled = [], 0, 0, 0, 0
+        for t in allr:
+            if t["peer_flag"] != PEER_OK or not t["peer_tid"]:
+                n_nopeer += 1
+            elif t["peer_state"] != "closed" or t["peer_net"] is None:
+                n_peeropen += 1
+            elif t["sim_net"] is None and t.get("main25_net") is None:
+                n_nomain += 1
+            else:
+                ts.append(t)
+        # main-book value at the live stake: recon's net_sim_sol is valued at the sim rung equal to the live stake and exists only when the live stake IS a sim rung (0.1, 0.25).
+        # Other live stakes (0.4, 0.6, 0.75) have no rung: the main book's closed 0.25 net of the same tid, scaled by (live stake / 0.25) per trade, impact not modelled.
+        def main_at_live(t):
+            return t["sim_net"] if t["sim_net"] is not None else t["main25_net"] * t["stake"] / PAPER_STAKE
+        n_scaled = sum(1 for t in ts if t["sim_net"] is None)
+        skipped_n = len(allr) - len(ts)
         sl = sum(t["net"] for t in ts)
-        sm = sum(t["sim_net"] for t in ts)
+        sm = sum(main_at_live(t) for t in ts)
         pk = sum(t["peer_net"] for t in ts)
-        ps = sum(t["peer_net"] * t["stake"] / PAPER_STAKE for t in ts)
-        w("- %s, matched set (live trade vs its peer by recon peer_tid; flag %s, peer closed, main sim net present): n %d (closed live trades left out: %d). %s %s SOL (live stake mix); "
-          "%s sim at the live stake rung %s SOL; %s peer at 0.25 %s SOL, peer scaled linearly to the live stake (impact not modelled) %s SOL; live minus main sim %s; live minus peer scaled %s." % (
-              title, PEER_OK, len(ts), skipped_n, live_rule, f6(sl), main_id, f6(sm), peer_id, f6(pk), f6(ps), f6(sl - sm), f6(sl - ps)))
+        ps = sum(t["peer_net"] * t["stake"] / PAPER_STAKE for t in ts)  # per trade: each peer 0.25 net x (that live trade's stake / 0.25)
+        w("- %s, matched set (live trade vs its peer by recon peer_tid; flag %s, peer closed, main-book partner closed): n %d (closed live trades left out: %d; no peer %d, peer open %d, main sim net missing %d). %s %s SOL (live stake mix); "
+          "%s sim at the live stake (recon rung value where the stake is a sim rung, else the closed 0.25 net scaled per trade by stake/0.25, impact not modelled; %d of %d scaled) %s SOL; %s peer at 0.25 %s SOL, peer scaled per trade to the live stake (each 0.25 net x live stake/0.25, impact not modelled) %s SOL; live minus main sim %s; live minus peer scaled %s." % (
+              title, PEER_OK, len(ts), skipped_n, n_nopeer, n_peeropen, n_nomain, live_rule, f6(sl), main_id, n_scaled, len(ts), f6(sm), peer_id, f6(pk), f6(ps), f6(sl - sm), f6(sl - ps)))
         return len(ts), sl, sm, ps
 
     table("Day %s (rows closed that UTC day)" % day, d0, d1, False)

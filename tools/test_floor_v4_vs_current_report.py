@@ -117,9 +117,37 @@ def test_relabelled_matched_set_and_stake_rows(fx):
     rc, t = run(tmp, write(tmp, b, recon(rr)))
     # day matched set: only a1 has an ok flag (a2 is ambiguous), a1 live +0.10 vs sim +0.05, peer 0.04 at 0.25 -> 0.12 scaled
     m = [l for l in t.splitlines() if l.startswith("- day 2026-12-01, matched set")][0]
-    assert "n 1 (closed live trades left out: 1)" in m and "live minus main sim +0.050000" in m and "peer scaled linearly to the live stake (impact not modelled) +0.120000" in m
+    assert "n 1 (closed live trades left out: 1; no peer 1, peer open 0, main sim net missing 0)" in m and "live minus main sim +0.050000" in m and "peer scaled per trade to the live stake" in m and "+0.120000" in m
     assert "board row 0.5" in t and "board row 1" in t and "x3, linear scaling, impact not modelled" in t
     assert 'stake mix {"0.75": 2}' in t
+
+
+def test_matched_set_off_rung_stakes_and_per_trade_peer_scaling(fx):
+    """real recon: stakes 0.4/0.6/0.75 are not sim rungs so net_sim_sol is None; the old rule dropped every such trade (n 0) and the peer scaling was never mixed-stake"""
+    tmp, b, rr = fx
+    for r in rr:
+        if r.get("order_id") == "a1":
+            r.update(stake_sol=0.6, net_sim_sol=None)
+        if r.get("order_id") == "a2":
+            r.update(stake_sol=0.4, net_sim_sol=None, peer_flag="ok", peer_dt_s=0.0)
+    rc, t = run(tmp, write(tmp, b, recon(rr)))
+    m = [l for l in t.splitlines() if l.startswith("- day 2026-12-01, matched set")][0]
+    assert "n 2 (closed live trades left out: 0; no peer 0, peer open 0, main sim net missing 0)" in m
+    assert "2 of 2 scaled) +0.088000 SOL" in m   # 0.05*0.6/0.25 + (-0.02)*0.4/0.25
+    assert "osb-ce1 peer at 0.25 +0.110000 SOL" in m and "scaled per trade to the live stake (each 0.25 net x live stake/0.25, impact not modelled) +0.208000 SOL" in m  # 0.04*2.4 + 0.07*1.6
+    assert "live minus main sim -0.018000" in m and "live minus peer scaled -0.138000" in m
+
+
+def test_matched_set_exclusion_reasons(fx):
+    tmp, b, rr = fx
+    for r in rr:
+        if r.get("order_id") == "a1":
+            r.update(peer_state="open", peer_net_flat=None, peer_net_press=None)
+        if r.get("order_id") == "a2":
+            r.update(peer_flag="no_peer", peer_tid=None, peer_state=None, peer_net_flat=None)
+    rc, t = run(tmp, write(tmp, b, recon(rr)))
+    m = [l for l in t.splitlines() if l.startswith("- day 2026-12-01, matched set")][0]
+    assert "n 0 (closed live trades left out: 2; no peer 1, peer open 1, main sim net missing 0)" in m
 
 
 def test_pairing_comes_from_recon_and_is_printed(fx):
