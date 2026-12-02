@@ -544,12 +544,12 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
                 ts.append(t)
         # value at the live stake. Main: recon's net_sim_sol where the stake is a sim rung; else interpolated between the board's rows that bracket the stake (same tid, closed in both),
         # else the closed 0.25 net x stake/0.25 (linear fallback). Peer: the same, from the peer book's board rows (the recon peer net is the 0.25 value used for the fallback).
-        cm = {"rung": 0, "interp": 0, "fallback": 0}
+        cm = {"recon": 0, "rung": 0, "interp": 0, "fallback": 0}
         cp = {"rung": 0, "interp": 0, "fallback": 0}
         kept, vm, vp = [], [], []
         for t in ts:
             if t["sim_net"] is not None:
-                mv, mk = t["sim_net"], "rung"
+                mv, mk = t["sim_net"], "recon"
             else:
                 mv, mk = board_value(main_id, t["tid"], t["stake"], t.get("main25_net"))
             if mv is None:
@@ -569,17 +569,17 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
         ps = sum(vp)
         lab = "interpolated between the board's impact-priced rows (fees and impact per board)"
         w("- %s, matched set (live trade vs its peer by recon peer_tid; flag %s, peer closed, main-book partner closed): n %d (closed live trades left out: %d; no peer %d, peer open %d, stake missing %d, main sim net missing %d). %s %s SOL (live stake mix); "
-          "%s sim at the live stake (recon rung value where the stake is a sim rung, else %s; main: rung %d, interpolated %d, linear fallback %d; fallback = closed 0.25 net x stake/0.25, fixed costs counted stake/0.25 times and size impact not counted) %s SOL; "
-          "%s peer at 0.25 %s SOL, peer at the live stake (%s; interpolated %d, linear fallback %d) %s SOL; live minus main sim %s; live minus peer at live stake %s." % (
-              title, PEER_OK, len(ts), skipped_n, n_nopeer, n_peeropen, n_nostake, n_nomain, live_rule, f6(sl), main_id, lab, cm["rung"], cm["interp"], cm["fallback"], f6(sm),
-              peer_id, f6(pk), lab, cp["interp"] + cp["rung"], cp["fallback"], f6(ps), f6(sl - sm), f6(sl - ps)))
-        return len(ts), sl, sm, ps, cm["interp"] + cp["interp"], cm["fallback"] + cp["fallback"]
+          "%s sim at the live stake (recon rung value where the stake is a sim rung, else %s; main: recon rung %d, board rung (exact stake) %d, interpolated %d, linear fallback %d; fallback = closed 0.25 net x stake/0.25, fixed costs counted stake/0.25 times and size impact not counted) %s SOL; "
+          "%s peer at 0.25 %s SOL, peer at the live stake (%s; board rung (exact stake) %d, interpolated %d, linear fallback %d) %s SOL; live minus main sim %s; live minus peer at live stake %s." % (
+              title, PEER_OK, len(ts), skipped_n, n_nopeer, n_peeropen, n_nostake, n_nomain, live_rule, f6(sl), main_id, lab, cm["recon"], cm["rung"], cm["interp"], cm["fallback"], f6(sm),
+              peer_id, f6(pk), lab, cp["rung"], cp["interp"], cp["fallback"], f6(ps), f6(sl - sm), f6(sl - ps)))
+        return len(ts), sl, sm, ps, cm, cp
 
     table("Day %s (rows closed that UTC day)" % day, d0, d1, False)
     matched_set("day %s" % day, d0, d1, False)
     w("")
     sl, sm, sp = table("Cumulative %s; entries at or after the start, closed by the end of %s" % (label, day), since, d1, True)
-    nm, ml, mm, mp, n_int, n_fb = matched_set("cumulative", since, d1, True)
+    nm, ml, mm, mp, cmm, cpp = matched_set("cumulative", since, d1, True)
     w("")
     # ---- 6 checkpoint
     w("## 6. Checkpoint line (values only, no decision)")
@@ -603,8 +603,8 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
     else:
         w("- test 1: n/a pre-switch (baseline given: %s)" % (f6(args.baseline_sol_per_day) if args.baseline_sol_per_day is not None else "not given"))
     la, a3 = sl.get("total"), sm.get("total")
-    w("- test 2 (live %s vs %s, same window, NOT signal-matched): live %s SOL (n %d); %s 0.25 %s SOL (n %d), x3 %s SOL (linear). Signal-matched version: the matched-set line above (n %d; main and peer values at the live stake: interpolated %d, linear fallback %d, the rest recon rung values; live minus main sim %s)." % (
-        "v4" if post else "v2", main_id, f6(la), sl["n"], main_id, f6(a3), sm["n"], f6(a3 * 3 if a3 is not None else None), nm, n_int, n_fb, f6(ml - mm)))
+    w("- test 2 (live %s vs %s, same window, NOT signal-matched): live %s SOL (n %d); %s 0.25 %s SOL (n %d), x3 %s SOL (linear). Signal-matched version: the matched-set line above (n %d; main side: recon rung %d, board rung (exact stake) %d, interpolated %d, linear fallback %d; peer side: board rung (exact stake) %d, interpolated %d, linear fallback %d; live minus main sim %s)." % (
+        "v4" if post else "v2", main_id, f6(la), sl["n"], main_id, f6(a3), sm["n"], f6(a3 * 3 if a3 is not None else None), nm, cmm["recon"], cmm["rung"], cmm["interp"], cmm["fallback"], cpp["rung"], cpp["interp"], cpp["fallback"], f6(ml - mm)))
     ct, at = sp.get("total"), sm.get("total")
     w("- test 3 (%s vs %s, same window, not signal-matched, 0.25 row): %s %s SOL (n %d); %s %s SOL (n %d); difference %s" % (
         peer_id, main_id, peer_id, f6(ct), sp["n"], main_id, f6(at), sm["n"], f6(ct - at if ct is not None and at is not None else None)))

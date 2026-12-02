@@ -133,8 +133,8 @@ def test_matched_set_off_rung_stakes_and_per_trade_peer_scaling(fx):
     rc, t = run(tmp, write(tmp, b, recon(rr)))
     m = [l for l in t.splitlines() if l.startswith("- day 2026-12-01, matched set")][0]
     assert "n 2 (closed live trades left out: 0; no peer 0, peer open 0, stake missing 0, main sim net missing 0)" in m
-    assert "main: rung 0, interpolated 2, linear fallback 0" in m and "+0.088000 SOL" in m   # 0.05*0.6/0.25 + (-0.02)*0.4/0.25 (fixture rows are linear)
-    assert "osb-ce1 peer at 0.25 +0.110000 SOL" in m and "interpolated 2, linear fallback 0) +0.208000 SOL" in m and "interpolated between the board's impact-priced rows (fees and impact per board)" in m
+    assert "main: recon rung 0, board rung (exact stake) 0, interpolated 2, linear fallback 0" in m and "+0.088000 SOL" in m   # 0.05*0.6/0.25 + (-0.02)*0.4/0.25 (fixture rows are linear)
+    assert "osb-ce1 peer at 0.25 +0.110000 SOL" in m and "board rung (exact stake) 0, interpolated 2, linear fallback 0) +0.208000 SOL" in m and "interpolated between the board's impact-priced rows (fees and impact per board)" in m
     assert "live minus main sim -0.018000" in m and "live minus peer at live stake -0.138000" in m
 
 
@@ -517,11 +517,11 @@ def test_matched_set_interpolates_non_linear_board_rows_and_falls_back(fx):
     main_a2 = -0.02 + (-0.04 - -0.02) * 0.15 / 0.25  # 0.4 between 0.25 and 0.5 (fixture 0.5 row = -0.04)
     peer_a1 = 0.06 + (0.40 - 0.06) * 0.1 / 0.5       # 0.128
     peer_a2 = 0.07 * 0.4 / 0.25                      # fallback
-    assert "main: rung 0, interpolated 2, linear fallback 0" in m and "%+.6f SOL; osb-ce1 peer at 0.25" % (main_a1 + main_a2) in m
-    assert "interpolated 1, linear fallback 1) %+.6f SOL" % (peer_a1 + peer_a2) in m
+    assert "main: recon rung 0, board rung (exact stake) 0, interpolated 2, linear fallback 0" in m and "%+.6f SOL; osb-ce1 peer at 0.25" % (main_a1 + main_a2) in m
+    assert "board rung (exact stake) 0, interpolated 1, linear fallback 1) %+.6f SOL" % (peer_a1 + peer_a2) in m
     assert abs((main_a1 + main_a2) - 0.088) > 0.01   # differs from the linear value, so a linear fallback would be caught
     t2 = [l for l in t.splitlines() if l.startswith("- test 2")][0]
-    assert "interpolated 3, linear fallback 1, the rest recon rung values" in t2   # C2: test-2 line carries main + peer counts
+    assert "main side: recon rung 0, board rung (exact stake) 0, interpolated 2, linear fallback 0; peer side: board rung (exact stake) 0, interpolated 1, linear fallback 1;" in t2   # C2: test-2 line carries main + peer counts
 
 
 def test_matched_row_without_stake_is_excluded_not_crash(fx):
@@ -533,3 +533,16 @@ def test_matched_row_without_stake_is_excluded_not_crash(fx):
     assert rc == 0
     m = [l for l in t.splitlines() if l.startswith("- day 2026-12-01, matched set")][0]
     assert "stake missing 1" in m
+
+
+def test_board_row_values_at_the_live_stake_count_as_board_rung(fx):
+    tmp, b, rr = _off_rung(fx, stakes=(0.25, 0.5))
+    rc, t = run(tmp, write(tmp, b, recon(rr)))
+    m = [l for l in t.splitlines() if l.startswith("- day 2026-12-01, matched set")][0]
+    assert "n 2 (" in m
+    assert "main: recon rung 0, board rung (exact stake) 2, interpolated 0, linear fallback 0" in m
+    assert "board rung (exact stake) 2, interpolated 0, linear fallback 0) " in m.split("peer at the live stake")[1]
+    t2 = [l for l in t.splitlines() if l.startswith("- test 2")][0]
+    assert "main side: recon rung 0, board rung (exact stake) 2, interpolated 0, linear fallback 0; peer side: board rung (exact stake) 2, interpolated 0, linear fallback 0;" in t2
+    # a1 at 0.25: main +0.05, peer +0.04; a2 at 0.5: main -0.04, peer +0.14 (fixture 0.5 rows are 2 x the 0.25 value)
+    assert "+0.010000 SOL; osb-ce1 peer at 0.25" in m and "+0.180000 SOL; live minus main sim" in m
