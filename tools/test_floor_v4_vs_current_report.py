@@ -117,9 +117,37 @@ def test_relabelled_matched_set_and_stake_rows(fx):
     rc, t = run(tmp, write(tmp, b, recon(rr)))
     # day matched set: only a1 has an ok flag (a2 is ambiguous), a1 live +0.10 vs sim +0.05, peer 0.04 at 0.25 -> 0.12 scaled
     m = [l for l in t.splitlines() if l.startswith("- day 2026-12-01, matched set")][0]
-    assert "n 1 (closed live trades left out: 1)" in m and "live minus main sim +0.050000" in m and "peer scaled linearly to the live stake (impact not modelled) +0.120000" in m
+    assert "n 1 (closed live trades left out: 1; no peer 1, peer open 0, stake missing 0, main sim net missing 0)" in m and "live minus main sim +0.050000" in m and "peer at the live stake" in m and "+0.120000" in m
     assert "board row 0.5" in t and "board row 1" in t and "x3, linear scaling, impact not modelled" in t
     assert 'stake mix {"0.75": 2}' in t
+
+
+def test_matched_set_off_rung_stakes_and_per_trade_peer_scaling(fx):
+    """real recon: stakes 0.4/0.6/0.75 are not sim rungs so net_sim_sol is None; the old rule dropped every such trade (n 0) and the peer scaling was never mixed-stake"""
+    tmp, b, rr = fx
+    for r in rr:
+        if r.get("order_id") == "a1":
+            r.update(stake_sol=0.6, net_sim_sol=None)
+        if r.get("order_id") == "a2":
+            r.update(stake_sol=0.4, net_sim_sol=None, peer_flag="ok", peer_dt_s=0.0)
+    rc, t = run(tmp, write(tmp, b, recon(rr)))
+    m = [l for l in t.splitlines() if l.startswith("- day 2026-12-01, matched set")][0]
+    assert "n 2 (closed live trades left out: 0; no peer 0, peer open 0, stake missing 0, main sim net missing 0)" in m
+    assert "main: recon rung 0, board rung (exact stake) 0, interpolated 2, linear fallback 0" in m and "+0.088000 SOL" in m   # 0.05*0.6/0.25 + (-0.02)*0.4/0.25 (fixture rows are linear)
+    assert "osb-ce1 peer at 0.25 +0.110000 SOL" in m and "board rung (exact stake) 0, interpolated 2, linear fallback 0) +0.208000 SOL" in m and "interpolated between the board's impact-priced rows (fees and impact per board)" in m
+    assert "live minus main sim -0.018000" in m and "live minus peer at live stake -0.138000" in m
+
+
+def test_matched_set_exclusion_reasons(fx):
+    tmp, b, rr = fx
+    for r in rr:
+        if r.get("order_id") == "a1":
+            r.update(peer_state="open", peer_net_flat=None, peer_net_press=None)
+        if r.get("order_id") == "a2":
+            r.update(peer_flag="no_peer", peer_tid=None, peer_state=None, peer_net_flat=None)
+    rc, t = run(tmp, write(tmp, b, recon(rr)))
+    m = [l for l in t.splitlines() if l.startswith("- day 2026-12-01, matched set")][0]
+    assert "n 0 (closed live trades left out: 2; no peer 1, peer open 1, stake missing 0, main sim net missing 0)" in m
 
 
 def test_pairing_comes_from_recon_and_is_printed(fx):
@@ -453,3 +481,68 @@ def test_v4_take_profit_word_is_a_fixed_word():
     from scripts.research import osb_recon as REC
     assert R.exit_word("tp_1.3x") == "tp_1.3x" and R.exit_word("tp_1.5x") == "tp_1.5x" and R.exit_word("tp_9x") == "other"
     assert REC.xr("tp_1.3x") == "tp_1.3x" and REC.xr("tp_9x") == "other"
+
+
+def _off_rung(fx, stakes=(0.6, 0.4)):
+    tmp, b, rr = fx
+    for r in rr:
+        if r.get("order_id") == "a1":
+            r.update(stake_sol=stakes[0], net_sim_sol=None)
+        if r.get("order_id") == "a2":
+            r.update(stake_sol=stakes[1], net_sim_sol=None, peer_flag="ok", peer_dt_s=0.0)
+    return tmp, b, rr
+
+
+def test_matched_set_interpolates_non_linear_board_rows_and_falls_back(fx):
+    tmp, b, rr = _off_rung(fx)
+    # a1 (stake 0.6): main osb-a-00001 0.25 +0.05, 0.5 -> 0.07 (not 0.10), 1.0 -> 0.30 (not 0.20); peer osb-ce1-00001 0.25 +0.04, 0.5 -> 0.06, 1.0 -> 0.20
+    for bk, tid, v5, v1 in (("osb-a", "osb-a-00001", 0.07, 0.50), ("osb-ce1", "osb-ce1-00001", 0.06, 0.40)):
+        for bb in b["books"]:
+            if bb["id"] == bk:
+                for row in bb["rows"]:
+                    for t in row["trades"]:
+                        if t["tid"] == tid and row["stake_sol"] == 0.5:
+                            t["net_sol_flat"] = v5
+                        if t["tid"] == tid and row["stake_sol"] == 1.0:
+                            t["net_sol_flat"] = v1
+    # a2 (stake 0.4): its peer trade is missing from the 0.5 row -> peer linear fallback 0.07*1.6
+    for bb in b["books"]:
+        if bb["id"] == "osb-ce1":
+            for row in bb["rows"]:
+                if row["stake_sol"] == 0.5:
+                    row["trades"] = [t for t in row["trades"] if t["tid"] != "osb-ce1-00002"]
+    rc, t = run(tmp, write(tmp, b, recon(rr)))
+    m = [l for l in t.splitlines() if l.startswith("- day 2026-12-01, matched set")][0]
+    main_a1 = 0.07 + (0.50 - 0.07) * 0.1 / 0.5      # 0.156
+    main_a2 = -0.02 + (-0.04 - -0.02) * 0.15 / 0.25  # 0.4 between 0.25 and 0.5 (fixture 0.5 row = -0.04)
+    peer_a1 = 0.06 + (0.40 - 0.06) * 0.1 / 0.5       # 0.128
+    peer_a2 = 0.07 * 0.4 / 0.25                      # fallback
+    assert "main: recon rung 0, board rung (exact stake) 0, interpolated 2, linear fallback 0" in m and "%+.6f SOL; osb-ce1 peer at 0.25" % (main_a1 + main_a2) in m
+    assert "board rung (exact stake) 0, interpolated 1, linear fallback 1) %+.6f SOL" % (peer_a1 + peer_a2) in m
+    assert abs((main_a1 + main_a2) - 0.088) > 0.01   # differs from the linear value, so a linear fallback would be caught
+    t2 = [l for l in t.splitlines() if l.startswith("- test 2")][0]
+    assert "main side: recon rung 0, board rung (exact stake) 0, interpolated 2, linear fallback 0; peer side: board rung (exact stake) 0, interpolated 1, linear fallback 1;" in t2   # C2: test-2 line carries main + peer counts
+
+
+def test_matched_row_without_stake_is_excluded_not_crash(fx):
+    tmp, b, rr = fx
+    for r in rr:
+        if r.get("order_id") == "a1":
+            r.update(stake_sol=None, net_sim_sol=None)
+    rc, t = run(tmp, write(tmp, b, recon(rr)))
+    assert rc == 0
+    m = [l for l in t.splitlines() if l.startswith("- day 2026-12-01, matched set")][0]
+    assert "stake missing 1" in m
+
+
+def test_board_row_values_at_the_live_stake_count_as_board_rung(fx):
+    tmp, b, rr = _off_rung(fx, stakes=(0.25, 0.5))
+    rc, t = run(tmp, write(tmp, b, recon(rr)))
+    m = [l for l in t.splitlines() if l.startswith("- day 2026-12-01, matched set")][0]
+    assert "n 2 (" in m
+    assert "main: recon rung 0, board rung (exact stake) 2, interpolated 0, linear fallback 0" in m
+    assert "board rung (exact stake) 2, interpolated 0, linear fallback 0) " in m.split("peer at the live stake")[1]
+    t2 = [l for l in t.splitlines() if l.startswith("- test 2")][0]
+    assert "main side: recon rung 0, board rung (exact stake) 2, interpolated 0, linear fallback 0; peer side: board rung (exact stake) 2, interpolated 0, linear fallback 0;" in t2
+    # a1 at 0.25: main +0.05, peer +0.04; a2 at 0.5: main -0.04, peer +0.14 (fixture 0.5 rows are 2 x the 0.25 value)
+    assert "+0.010000 SOL; osb-ce1 peer at 0.25" in m and "+0.180000 SOL; live minus main sim" in m

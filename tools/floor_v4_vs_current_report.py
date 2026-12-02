@@ -207,7 +207,8 @@ def live_trades(recon_rows, main_paper):
                     "closed": closed, "net": net if closed else None, "ret_pct": (100.0 * net / stake) if (closed and stake) else None, "net_press": None,
                     "reason": exit_word(r.get("exit_reason_live")) or "open", "peer_tid": r.get("peer_tid"), "peer_dt_s": r.get("peer_dt_s"), "peer_flag": r.get("peer_flag"),
                     "peer_state": r.get("peer_state"), "peer_net": r.get("peer_net_flat"), "peer_net_press": r.get("peer_net_press"), "peer_exit_utc": r.get("peer_exit_utc"),
-                    "sim_net": r.get("net_sim_sol"), "exit_missing": status == "closed" and ex is None})
+                    "sim_net": r.get("net_sim_sol"),
+                    "main25_net": pt["net"] if (pt is not None and pt.get("closed") and pt.get("net") is not None) else None, "exit_missing": status == "closed" and ex is None})
     return sorted(out, key=lambda t: t["entry_ms"])
 
 
@@ -485,7 +486,8 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
         sl, sm, sp = stats(lw), stats(window_rows(pm, lo, hi, by_entry)), stats(window_rows(pp, lo, hi, by_entry))
         mix = {}
         for t in lw:
-            mix["%.4g" % t["stake"]] = mix.get("%.4g" % t["stake"], 0) + 1
+            k = "%.4g" % t["stake"] if t["stake"] is not None else "missing"
+            mix[k] = mix.get(k, 0) + 1
         w("| %s (stake mix %s) | %s |" % (live_rule, json.dumps(mix, sort_keys=True), stat_cells(sl, press=False)))
         w("| %s paper (0.25) | %s |" % (main_id, stat_cells(sm)))
         w("| %s paper (0.25) | %s |" % (peer_id, stat_cells(sp)))
@@ -499,24 +501,85 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
         w("")
         return sl, sm, sp
 
+    tid_nets = {}
+
+    def book_nets(bid, stake):
+        k = (bid, stake)
+        if k not in tid_nets:
+            r = board_row(board, bid, stake)
+            tid_nets[k] = None if r is None else {x["tid"]: x["net_sol_flat"] for x in r.get("trades", [])}
+        return tid_nets[k]
+
+    def board_value(bid, tid, stake, net25):
+        """(value, kind) of book `bid`'s trade `tid` at `stake`. kind: rung (a board row at the stake), interp (linear in stake between the two board rows bracketing it, the tid closed in both),
+        fallback (closed 0.25 net x stake/0.25 when a bracketing row or trade is missing). (None, 'fallback') when nothing is available."""
+        stakes = sorted({r["stake_sol"] for b in board.get("books", []) if b.get("id") == bid for r in b.get("rows", [])})
+        ex = next((x for x in stakes if abs(x - stake) < 1e-9), None)
+        if ex is not None:
+            n = (book_nets(bid, ex) or {}).get(tid)
+            if n is not None:
+                return n, "rung"
+        lo = max([x for x in stakes if x < stake - 1e-9], default=None)
+        hi = min([x for x in stakes if x > stake + 1e-9], default=None)
+        if lo is not None and hi is not None:
+            nl, nh = (book_nets(bid, lo) or {}).get(tid), (book_nets(bid, hi) or {}).get(tid)
+            if nl is not None and nh is not None:
+                return nl + (nh - nl) * (stake - lo) / (hi - lo), "interp"
+        if net25 is None:
+            return None, "fallback"
+        return net25 * stake / PAPER_STAKE, "fallback"
+
     def matched_set(title, lo, hi, by_entry):
         """live trades closed with a recon peer (flag ok, peer closed) and a main-book sim net: the same signals, summed over the same set"""
-        ts = [t for t in window_rows(live, lo, hi, by_entry) if t["peer_flag"] == PEER_OK and t["peer_state"] == "closed" and t["peer_net"] is not None and t["sim_net"] is not None]
-        skipped_n = sum(1 for t in window_rows(live, lo, hi, by_entry)) - len(ts)
+        allr = window_rows(live, lo, hi, by_entry)
+        ts, n_nopeer, n_peeropen, n_nostake, n_nomain = [], 0, 0, 0, 0
+        for t in allr:
+            if t["peer_flag"] != PEER_OK or not t["peer_tid"]:
+                n_nopeer += 1
+            elif t["peer_state"] != "closed" or t["peer_net"] is None:
+                n_peeropen += 1
+            elif not t["stake"]:
+                n_nostake += 1
+            else:
+                ts.append(t)
+        # value at the live stake. Main: recon's net_sim_sol where the stake is a sim rung; else interpolated between the board's rows that bracket the stake (same tid, closed in both),
+        # else the closed 0.25 net x stake/0.25 (linear fallback). Peer: the same, from the peer book's board rows (the recon peer net is the 0.25 value used for the fallback).
+        cm = {"recon": 0, "rung": 0, "interp": 0, "fallback": 0}
+        cp = {"rung": 0, "interp": 0, "fallback": 0}
+        kept, vm, vp = [], [], []
+        for t in ts:
+            if t["sim_net"] is not None:
+                mv, mk = t["sim_net"], "recon"
+            else:
+                mv, mk = board_value(main_id, t["tid"], t["stake"], t.get("main25_net"))
+            if mv is None:
+                n_nomain += 1
+                continue
+            pv, pkind = board_value(peer_id, t["peer_tid"], t["stake"], t["peer_net"])
+            cm[mk] += 1
+            cp[pkind] += 1
+            kept.append(t)
+            vm.append(mv)
+            vp.append(pv)
+        ts = kept
+        skipped_n = len(allr) - len(ts)
         sl = sum(t["net"] for t in ts)
-        sm = sum(t["sim_net"] for t in ts)
+        sm = sum(vm)
         pk = sum(t["peer_net"] for t in ts)
-        ps = sum(t["peer_net"] * t["stake"] / PAPER_STAKE for t in ts)
-        w("- %s, matched set (live trade vs its peer by recon peer_tid; flag %s, peer closed, main sim net present): n %d (closed live trades left out: %d). %s %s SOL (live stake mix); "
-          "%s sim at the live stake rung %s SOL; %s peer at 0.25 %s SOL, peer scaled linearly to the live stake (impact not modelled) %s SOL; live minus main sim %s; live minus peer scaled %s." % (
-              title, PEER_OK, len(ts), skipped_n, live_rule, f6(sl), main_id, f6(sm), peer_id, f6(pk), f6(ps), f6(sl - sm), f6(sl - ps)))
-        return len(ts), sl, sm, ps
+        ps = sum(vp)
+        lab = "interpolated between the board's impact-priced rows (fees and impact per board)"
+        w("- %s, matched set (live trade vs its peer by recon peer_tid; flag %s, peer closed, main-book partner closed): n %d (closed live trades left out: %d; no peer %d, peer open %d, stake missing %d, main sim net missing %d). %s %s SOL (live stake mix); "
+          "%s sim at the live stake (recon rung value where the stake is a sim rung, else %s; main: recon rung %d, board rung (exact stake) %d, interpolated %d, linear fallback %d; fallback = closed 0.25 net x stake/0.25, fixed costs counted stake/0.25 times and size impact not counted) %s SOL; "
+          "%s peer at 0.25 %s SOL, peer at the live stake (%s; board rung (exact stake) %d, interpolated %d, linear fallback %d) %s SOL; live minus main sim %s; live minus peer at live stake %s." % (
+              title, PEER_OK, len(ts), skipped_n, n_nopeer, n_peeropen, n_nostake, n_nomain, live_rule, f6(sl), main_id, lab, cm["recon"], cm["rung"], cm["interp"], cm["fallback"], f6(sm),
+              peer_id, f6(pk), lab, cp["rung"], cp["interp"], cp["fallback"], f6(ps), f6(sl - sm), f6(sl - ps)))
+        return len(ts), sl, sm, ps, cm, cp
 
     table("Day %s (rows closed that UTC day)" % day, d0, d1, False)
     matched_set("day %s" % day, d0, d1, False)
     w("")
     sl, sm, sp = table("Cumulative %s; entries at or after the start, closed by the end of %s" % (label, day), since, d1, True)
-    nm, ml, mm, mp = matched_set("cumulative", since, d1, True)
+    nm, ml, mm, mp, cmm, cpp = matched_set("cumulative", since, d1, True)
     w("")
     # ---- 6 checkpoint
     w("## 6. Checkpoint line (values only, no decision)")
@@ -540,8 +603,8 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
     else:
         w("- test 1: n/a pre-switch (baseline given: %s)" % (f6(args.baseline_sol_per_day) if args.baseline_sol_per_day is not None else "not given"))
     la, a3 = sl.get("total"), sm.get("total")
-    w("- test 2 (live %s vs %s, same window, NOT signal-matched): live %s SOL (n %d); %s 0.25 %s SOL (n %d), x3 %s SOL (linear). Signal-matched version: the matched-set line above (n %d, live minus main sim %s)." % (
-        "v4" if post else "v2", main_id, f6(la), sl["n"], main_id, f6(a3), sm["n"], f6(a3 * 3 if a3 is not None else None), nm, f6(ml - mm)))
+    w("- test 2 (live %s vs %s, same window, NOT signal-matched): live %s SOL (n %d); %s 0.25 %s SOL (n %d), x3 %s SOL (linear). Signal-matched version: the matched-set line above (n %d; main side: recon rung %d, board rung (exact stake) %d, interpolated %d, linear fallback %d; peer side: board rung (exact stake) %d, interpolated %d, linear fallback %d; live minus main sim %s)." % (
+        "v4" if post else "v2", main_id, f6(la), sl["n"], main_id, f6(a3), sm["n"], f6(a3 * 3 if a3 is not None else None), nm, cmm["recon"], cmm["rung"], cmm["interp"], cmm["fallback"], cpp["rung"], cpp["interp"], cpp["fallback"], f6(ml - mm)))
     ct, at = sp.get("total"), sm.get("total")
     w("- test 3 (%s vs %s, same window, not signal-matched, 0.25 row): %s %s SOL (n %d); %s %s SOL (n %d); difference %s" % (
         peer_id, main_id, peer_id, f6(ct), sp["n"], main_id, f6(at), sm["n"], f6(ct - at if ct is not None and at is not None else None)))
