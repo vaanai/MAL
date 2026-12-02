@@ -235,9 +235,9 @@ def test_switch_utc_arm_cross_check(tmp_path):
     b4, rec4 = post_fixture()
     rc, t = run(tmp_path, write(tmp_path, b4, rec4))
     assert rc == 2 and "disagrees with --switch-utc" in t
-    # switch inside the day
+    # switch inside the day with one --recon: refused (a switch day needs --recon-v2 and --recon-v4)
     rc, t = run(tmp_path, write(tmp_path, b4, rec4), ["--switch-utc", "2026-12-01T18:00:00Z"])
-    assert rc == 2 and "inside 2026-12-01" in t
+    assert rc == 2
 
 
 def test_stale_recon_fails_closed(tmp_path):
@@ -277,3 +277,75 @@ def test_wrapper_runs_three_days_and_cleans_stale_incomplete(tmp_path):
     (tmp_path / "recon.json").write_text(json.dumps(dict(recon(rr), live_arm="x")))
     p = subprocess.run(["sh", os.path.join(REPO, "scripts/ops/floor-v4-report-daily.sh"), D1, "--board", base[1], "--recon", base[3]], env=env, capture_output=True, text=True)
     assert p.returncode == 2 and (outdir / "FLOOR-v4-vs-current-2026-12-01-INCOMPLETE.md").is_file() and "NOT CURRENT (INCOMPLETE; an older" in p.stdout
+
+
+# ---- switch day: split at the switch, v2 recon before it, v4 recon after it; drain skips
+SW_MID = "2026-12-01T18:00:00Z"
+
+
+def switch_day_inputs(tmp):
+    a = [ptrade("osb-a", 1, "2026-12-01T11:00:00Z", "2026-12-01T12:00:00Z", -0.02, "time_24h"), ptrade("osb-a", 2, "2026-12-01T16:00:00Z", "2026-12-01T17:00:00Z", 0.08),
+         ptrade("osb-a", 3, "2026-12-01T20:00:00Z", "2026-12-01T21:00:00Z", 0.01)]
+    c = [ptrade("osb-ce1", 1, "2026-12-01T11:00:00Z", "2026-12-01T11:30:00Z", 0.07), ptrade("osb-ce1", 2, "2026-12-01T16:00:00Z", "2026-12-01T16:40:00Z", 0.05),
+         ptrade("osb-ce1", 3, "2026-12-01T20:00:00Z", "2026-12-01T22:00:00Z", 0.09)]
+    b = board(a, c)
+    v2 = recon([mrow("a1", "osb-a-00001", "2026-12-01T11:00:03Z", -0.03, "osb-ce1-00001", 3.0, "ok", 0.07, reason="time_24h"),
+                srow("osb-a-00002", "2026-12-01T16:00:00Z", "executor:lane_stop_file", "osb-ce1-00002", 0.08, 0.05),
+                srow("osb-a-00009", "2026-12-01T17:00:00Z", "executor:stop_file")], book="osb-a", arm="l1-floor-v2", peer="osb-ce1")
+    v4 = recon([mrow("v1", "osb-ce1-00003", "2026-12-01T20:00:03Z", 0.15, "osb-a-00003", 0.0, "ok", 0.01, exit_dt_ms=1000),
+                srow("osb-ce1-00004", "2026-12-01T19:00:00Z", "executor:lane_full", "osb-a-00004")], book="osb-ce1", arm="l1-floor-v4", peer="osb-a")
+    (tmp / "board.json").write_text(json.dumps(b))
+    (tmp / "recon-v2.json").write_text(json.dumps(v2))
+    (tmp / "recon-v4.json").write_text(json.dumps(v4))
+    return ["--board", str(tmp / "board.json"), "--recon-v2", str(tmp / "recon-v2.json"), "--recon-v4", str(tmp / "recon-v4.json")]
+
+
+def test_switch_day_is_split_into_two_parts_with_their_own_recon(tmp_path):
+    base = switch_day_inputs(tmp_path)
+    rc, t = run(tmp_path, base, ["--switch-utc", SW_MID, "--baseline-sol-per-day", "0.25"])
+    assert rc == 0, t[:400]
+    assert "SWITCH DAY, split at %s" % SW_MID in t
+    pa, pb = t.index("## Part A: before the switch (v2)"), t.index("## Part B: from the switch (v4)")
+    assert pa < pb
+    A, B = t[pa:pb], t[pb:]
+    assert "l1-floor-v2, PRE-SWITCH" in A and "Main paper book osb-a, peer paper book osb-ce1" in A and "recon-v2.json" in A and "recon-v4.json" not in A
+    assert "l1-floor-v4, post-switch" in B and "Main paper book osb-ce1, peer paper book osb-a" in B and "recon-v4.json" in B and "recon-v2.json" not in B
+    assert "### 1. Header" in A and "### 3. Skipped signals" in B
+    # the live v2 trade is in part A only; the v4 live trade in part B only
+    assert "| a1 |" in A and "| a1 |" not in B and "| v1 |" in B and "| v1 |" not in A
+    # drain skips before the switch: both words, would-have outcomes from both paper books
+    assert "Drain skips (STOP-file refusals) in this part: 2" in A
+    assert "osb-a-00002 +0.080000 SOL" in A and "osb-ce1-00002" in A and "+0.050000" in A
+    assert "Drain skips (STOP-file refusals) in this part: 0" in B
+    assert "| 2026-12-01T19:00:00Z | executor:lane_full" in B and "| 2026-12-01T19:00:00Z" not in A
+
+
+def test_switch_day_refuses_a_wrong_recon_for_either_part(tmp_path):
+    base = switch_day_inputs(tmp_path)
+    # swap: the v4 recon given as the v2 one
+    swapped = ["--board", base[1], "--recon-v2", base[5], "--recon-v4", base[3]]
+    rc, t = run(tmp_path, swapped, ["--switch-utc", SW_MID])
+    assert rc == 2 and "INCOMPLETE" in t and "disagrees" in t
+    # stale v2 recon: its as-of is before the switch + lag
+    v2 = json.loads((tmp_path / "recon-v2.json").read_text())
+    v2["extract_as_of_utc"] = "2026-12-01T17:00:00Z"
+    (tmp_path / "recon-v2.json").write_text(json.dumps(v2))
+    rc, t = run(tmp_path, base, ["--switch-utc", SW_MID])
+    assert rc == 2 and "recon is stale" in t
+
+
+def test_normal_days_around_the_switch_pick_their_side_with_the_two_flags(tmp_path):
+    base = switch_day_inputs(tmp_path)
+    rc, t = run(tmp_path, base, ["--switch-utc", "2026-12-02T00:00:00Z"])  # the day is wholly before the switch
+    assert rc == 0 and "SWITCH DAY" not in t and "PRE-SWITCH" in t
+    rc, t = run(tmp_path, base, ["--switch-utc", "2026-12-01T00:00:00Z", "--baseline-sol-per-day", "0.1"])  # wholly after
+    assert rc == 0 and "SWITCH DAY" not in t and "l1-floor-v4, post-switch" in t
+
+
+def test_drain_day_lane_stop_file_shows_as_drain_skip_with_both_would_haves(tmp_path):
+    b, rr = fixture_pre()
+    rr = rr + [srow("osb-a-00010", "2026-12-01T20:00:00Z", "executor:lane_stop_file", "osb-ce1-00010", 0.02, 0.04)]
+    rc, t = run(tmp_path, write(tmp_path, b, recon(rr)))
+    assert rc == 0 and "drain_stop 2" in t and "Drain skips (STOP-file refusals) in this part: 2" in t
+    row = [l for l in t.splitlines() if l.startswith("| 2026-12-01T20:00:00Z | executor:lane_stop_file")][0]
+    assert "drain_stop" in row and "+0.020000" in row and "+0.040000" in row

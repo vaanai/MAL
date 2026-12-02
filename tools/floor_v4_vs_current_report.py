@@ -11,7 +11,9 @@ Inputs (defaults are the research-0 paths):
   --recon  pre-switch  /data2/mal/scratch/floor-open-sim/recon/hourly/recon.json     (main book osb-a, live arm l1-floor-v2, peer osb-ce1)
            post-switch /data2/mal/scratch/floor-open-sim/recon/hourly-v4/recon.json  (main book osb-ce1, live arm l1-floor-v4, peer osb-a)
 Fail closed (INCOMPLETE, exit 2, no number invented): a missing or malformed input; a recon whose live_arm / book_id / peer does not fit the day (pre/post is derived from the recon's live arm and
-cross-checked against --switch-utc; a disagreement refuses); a recon whose extract as-of or window end is before the day's end + --lag-s; a switch instant inside the day.
+cross-checked against --switch-utc; a disagreement refuses); a recon whose extract as-of or window end is before the part's end + --lag-s.
+Switch day: when --switch-utc falls inside the day the report is split at the switch in ONE file. Part A (before the switch) reads the v2 recon (--recon-v2: main osb-a, peer osb-ce1, live arm
+l1-floor-v2); part B (from the switch) reads the v4 recon (--recon-v4: main osb-ce1, peer osb-a, live arm l1-floor-v4). Each part has its own sections 1-6 under a sub-heading.
 Pairing: NO time-window matching. Every pairing is recon's own: the live trade (or skipped signal) and its peer-book trade share the exact pool/trigger key inside osb_recon; this tool prints the
 recon's peer_tid, peer_dt_s and peer_flag unchanged. A row with a flag other than ok is excluded from the matched-set sums and counted.
 Booking: net SOL is booked on the exit (close) UTC day, like the board. Live net = recon net_live_sol (the lane ledger net after fees and rent). The recon row carries no live exit instant, so it is
@@ -35,14 +37,15 @@ CHECKPOINT_UTC = "2026-12-12T00:00:00Z"
 GHOST_REASONS = ("unexplained", "feed_gap_mismatch")  # recon sim_only reasons no executor word explains: NOT the host-open ghosts of section 4
 EXIT_WORDS = ("tp_1.5x", "time_24h", "time_stop", "time_stop_backstop", "sl_backstop")  # recon EXIT_VOCAB
 # recon sim_only reason words (fixed list); executor:<word> -> category. The drain mechanism: the wallet-wide STOP / halt file refuses with `stop_file`, the lane STOP
-# (/var/lib/mal-live/h5-lane/STOP) refuses with `lane_stop_file` (floor_lane_executor._lane_pre_buy). recon's executor allow-list lists only `stop_file`, so a lane-STOP drain refusal reaches
-# recon as `unexplained` and cannot be told apart here (disclosed in section 4).
+# refuses with `lane_stop_file` (floor_lane_executor._lane_pre_buy). osb_recon's executor allow-list carries both words since this PR; a recon written by an older osb_recon shows a lane-STOP
+# drain refusal as `unexplained` (disclosed in section 4).
 EXEC_CATS = {"stop_file": "drain_stop", "lane_stop_file": "drain_stop", "lane_full": "max_open", "lane_daily_stop": "daily_stop", "wallet_floor": "wallet_floor", "gap_hold": "gap_hold",
              "stale_decision": "stale_decision", "canary_expired": "canary_expired", "a3_pause": "a3_pause", "lane_budget": "lane_budget", "latched": "latched"}
 OTHER_REASONS = ("restart_lockout", "host_down_no_row", "unexplained", "feed_gap_mismatch", "timing_edge", "buy_not_landed", "superset_violation", "duplicate_key")
 BANNER = ("paper sim; SIM OFF (recon FAIL) where the recon status says so; below decision-grade; not a gate read; "
           "no book has cleared the promotion gate")
 DAY_MS = 86_400_000
+HOUR_MS = 3_600_000
 PEER_OK = "ok"
 
 
@@ -253,11 +256,34 @@ def _build(args, now_utc):
     day = args.day
     d0, d1 = day_bounds(day)
     board = load_json(args.board, "board", BOARD_SCHEMA)
-    recon = load_json(args.recon, "recon", RECON_SCHEMA)
     switch_ms = parse_iso(args.switch_utc) if args.switch_utc else None
     if switch_ms is not None and d0 < switch_ms < d1:
-        raise Missing("--switch-utc %s is inside %s: that day mixes both rules and both recons; run it as two halves is not supported, use the next day" % (args.switch_utc, day))
+        # switch day: two parts in one file, each against its own recon
+        a_lines, a_rc = _part(args, board, day, d0, switch_ms, False, switch_ms, pick_recon(args, False), now_utc, True)
+        b_lines, b_rc = _part(args, board, day, switch_ms, d1, True, switch_ms, pick_recon(args, True), now_utc, True)
+        gen = now_utc or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        head = ["# FLOOR v4 vs current rule, UTC day %s: SWITCH DAY, split at %s" % (day, args.switch_utc), "", "**%s.**" % BANNER, "",
+                "- generated_utc: %s. The switch %s falls inside this day, so the day is two parts in this one file: **Part A** [%s, %s) is the live v2 rule read from the v2 recon (main %s, peer %s, live arm %s); "
+                "**Part B** [%s, %s) is the live v4 rule read from the v4 recon (main %s, peer %s, live arm %s). Each part has its own sections 1 to 6. The parts are not added together." % (
+                    gen, args.switch_utc, iso(d0), iso(switch_ms), BOOK_V2, BOOK_V4, ARM_V2, iso(switch_ms), iso(d1), BOOK_V4, BOOK_V2, ARM_V4), ""]
+        return "\n".join(head + ["## Part A: before the switch (v2), %s to %s" % (iso(d0), iso(switch_ms)), ""] + a_lines + ["", "## Part B: from the switch (v4), %s to %s" % (iso(switch_ms), iso(d1)), ""] + b_lines) + "\n", max(a_rc, b_rc)
     post = switch_ms is not None and switch_ms <= d0
+    lines, rc = _part(args, board, day, d0, d1, post, switch_ms, pick_recon(args, post), now_utc, False)
+    return "\n".join(lines) + "\n", rc
+
+
+def pick_recon(args, post):
+    """the recon path for a part: --recon (single-recon override) wins; else --recon-v4 / --recon-v2; else the default for that side"""
+    if args.recon:
+        return args.recon
+    return (args.recon_v4 or DEFAULT_RECON_POST) if post else (args.recon_v2 or DEFAULT_RECON_PRE)
+
+
+def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested):
+    """one report part over [d0, d1) (the whole day, or one side of the switch) -> (lines, rc). d0 / d1 are the part bounds."""
+    full_day = (d0, d1) == day_bounds(day)
+    args = argparse.Namespace(**dict(vars(args), recon=recon_path))
+    recon = load_json(args.recon, "recon", RECON_SCHEMA)
     arm = recon.get("live_arm")
     if arm not in (ARM_V2, ARM_V4):
         raise Missing("recon carries no usable live_arm (got %r): cannot derive pre/post" % (arm,))
@@ -273,7 +299,7 @@ def _build(args, now_utc):
     rwin_to = parse_iso(recon["window"]["to_utc"])
     need = d1 + args.lag_s * 1000
     if as_of < need or rwin_to < need:
-        raise Missing("recon is stale for %s: extract as-of %s, window end %s, needs both at or after %s (day end + %d s)" % (day, recon["extract_as_of_utc"], recon["window"]["to_utc"], iso(need), args.lag_s))
+        raise Missing("recon is stale for %s%s: extract as-of %s, window end %s, needs both at or after %s (part end + %d s)" % (day, "" if full_day else " [%s, %s)" % (iso(d0), iso(d1)), recon["extract_as_of_utc"], recon["window"]["to_utc"], iso(need), args.lag_s))
     gen = now_utc or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     rm = board_row(board, main_id, PAPER_STAKE)
     rp = board_row(board, peer_id, PAPER_STAKE)
@@ -286,13 +312,14 @@ def _build(args, now_utc):
     live = live_trades(recon_rows, pm)
     L = []
     w = L.append
-    w("# FLOOR v4 vs current rule, UTC day %s" % day)
-    w("")
-    w("**%s.**" % BANNER)
-    w("")
+    if not nested:
+        w("# FLOOR v4 vs current rule, UTC day %s" % day)
+        w("")
+        w("**%s.**" % BANNER)
+        w("")
     w("## 1. Header")
     w("")
-    w("- day: %s; generated_utc: %s; this file is the CURRENT report for the day as of generated_utc; a later rerun (the wrapper reruns the last 3 days) replaces it and resolves pending outcomes." % (day, gen))
+    w("- %s: %s; generated_utc: %s; this file is the CURRENT report for the day as of generated_utc; a later rerun (the wrapper reruns the last 3 days) replaces it and resolves pending outcomes." % ("day" if full_day else "part [%s, %s) of day" % (iso(d0), iso(d1)), day, gen))
     w("- live rule on this day: %s (derived from the recon's live arm %s; --switch-utc %s agrees). Main paper book %s, peer paper book %s." % (
         "l1-floor-v4, post-switch" if post else "l1-floor-v2, PRE-SWITCH", arm, args.switch_utc or "absent", main_id, peer_id))
     w("- board: %s sha256 %s; generated_utc %s; tape_through_utc %s; board_version %s" % (args.board, sha256_file(args.board), board.get("generated_utc"), board.get("tape_through_utc"), board.get("board_version")))
@@ -310,6 +337,9 @@ def _build(args, now_utc):
     w("- pairing: recon's own pool-key join (peer_tid, peer_dt_s, peer_flag printed per row); no time-window matching here. Rows whose flag is not %s are left out of the matched-set sums." % PEER_OK)
     w("- board unpriced_entries: %s %s, %s %s (counted, not valued)" % (main_id, rm.get("unpriced_entries"), peer_id, rp.get("unpriced_entries")))
     for bid, r, pt in ((main_id, rm, pm), (peer_id, rp, pp)):
+        if not full_day:
+            w("- cross-check %s per_day[%s]: skipped, this is part of a switch day and the board's per-day figure covers the whole day" % (bid, day))
+            continue
         pd = [x for x in r.get("per_day", []) if x.get("day") == day]
         mine = sum(t["net"] for t in pt if t["closed"] and day_of_ms(t["exit_ms"]) == day)
         n_mine = sum(1 for t in pt if t["closed"] and day_of_ms(t["exit_ms"]) == day)
@@ -348,7 +378,12 @@ def _build(args, now_utc):
         c = reason_word(r.get("reason"))[1]
         cats[c] = cats.get(c, 0) + 1
     w("Source: recon %s sim_only rows (the main book entered, the live lane did not fill). By reason: %s" % (main_id, ", ".join("%s %d" % (k, v) for k, v in sorted(cats.items())) or "none"))
-    w("Would-have outcome = the main book's own trade (recon net_sim_sol, 0.25 rung) and the peer book's trade joined by recon (flat leg, 0.25 stake). `open or not valued` resolves on a later rerun. A drain day appears as reason executor:stop_file (category drain_stop).")
+    w("Would-have outcome = the main book's own trade (recon net_sim_sol, 0.25 rung) and the peer book's trade joined by recon (flat leg, 0.25 stake). `open or not valued` resolves on a later rerun. A drain day (STOP written, no new entries) appears as reason executor:stop_file or executor:lane_stop_file (category drain_stop): those rows are the drain skips.")
+    drain = [r for r in skipped if reason_word(r.get("reason"))[1] == "drain_stop"]
+    w("")
+    w("Drain skips (STOP-file refusals) in this part: %d. Would-have, %s: %s SOL over %d valued; %s (peer): %s SOL over %d valued; the rest are open or not valued." % (
+        len(drain), main_id, f6(sum(r["net_sim_sol"] for r in drain if r.get("net_sim_sol") is not None)), sum(1 for r in drain if r.get("net_sim_sol") is not None),
+        peer_id, f6(sum(r["peer_net_flat"] for r in drain if r.get("peer_net_flat") is not None)), sum(1 for r in drain if r.get("peer_net_flat") is not None)))
     w("")
     if skipped:
         w("| signal instant | reason | category | %s would-have | %s (peer) would-have |\n|---|---|---|---|---|" % (main_id, peer_id))
@@ -374,10 +409,14 @@ def _build(args, now_utc):
     hr = recon.get("host_slot_hourly")
     if gh is None or hr is None:
         raise Missing("recon has no host_open_ghosts / host_slot_hourly: rerun osb_recon with --peer-book")
-    day_hours = [h for h in hr if d0 <= parse_iso(h["hour_utc"]) < d1]
+    day_hours = [h for h in hr if parse_iso(h["hour_utc"]) + HOUR_MS > d0 and parse_iso(h["hour_utc"]) < d1]
     w("## 4. Host-open ghosts (%d open at the recon's extract as-of %s)" % (len(gh), recon["extract_as_of_utc"]))
     w("")
-    w("A host-open ghost is a host entry the executor never filled (a refusal row or no fill) that the host still counts as open for its 24 h hold, so it takes a max_open slot. Source: recon host_open_ghosts (a snapshot at the as-of instant, not a per-day list) and host_slot_hourly.")
+    w("A host-open ghost is a host entry the executor never filled (a refusal row or no fill) that the host still counts as open for its 24 h hold, so it takes a max_open slot. Source: recon host_open_ghosts (a snapshot at the as-of instant, not a per-day list) and host_slot_hourly. A ghost with no host exit row is counted closed once its 24 h hold has run out: that is an assumption (assumed_closed_24h), not a host exit.")
+    w("")
+    w("Ghosts counted closed only by the 24 h assumption (recon host_assumed_closed_ghosts, whole recon window): %s. Hours of this day with such a ghost in the slot count: %s." % (
+        "not in this recon (older osb_recon)" if recon.get("host_assumed_closed_ghosts") is None else str(len(recon["host_assumed_closed_ghosts"])),
+        "n/a" if not day_hours or "ghost_open_assumed_24h" not in day_hours[0] else sum(1 for h in day_hours if h.get("ghost_open_assumed_24h"))))
     w("")
     if gh:
         w("| order_id | host entry | host open until | sent | executor refusal word | host exit row |\n|---|---|---|---|---|---|")
@@ -397,7 +436,7 @@ def _build(args, now_utc):
     w("")
     unx = [r for r in skipped if r.get("reason") in GHOST_REASONS]
     w("Separate class, not host-open ghosts: recon sim_only rows no executor word explains (reason %s) on the day: %d; recon executor_unlisted over its whole window: %s. "
-      "The lane STOP refusal word `lane_stop_file` is not in recon's executor allow-list, so a lane-STOP drain refusal lands here as `unexplained`." % ("/".join(GHOST_REASONS), len(unx), recon.get("executor_unlisted")))
+      "The lane STOP refusal word `lane_stop_file` is in osb_recon's allow-list since this PR; a recon written by an older osb_recon shows a lane-STOP drain refusal here as `unexplained`." % ("/".join(GHOST_REASONS), len(unx), recon.get("executor_unlisted")))
     w("")
     if unx:
         w("| signal instant | recon reason | %s would-have | peer would-have |\n|---|---|---|---|" % main_id)
@@ -503,7 +542,9 @@ def _build(args, now_utc):
         peer_id, main_id, peer_id, f6(ct), sp["n"], main_id, f6(at), sm["n"], f6(ct - at if ct is not None and at is not None else None)))
     w("")
     w("Not read: the osb live extract, exit-time order books, impact at live size (the x3 rows are linear), anything on a live dir or the wallet. %s" % BANNER)
-    return "\n".join(L) + "\n", rc_code
+    if nested:
+        L = ["#" + x if x.startswith("#") else x for x in L]
+    return L, rc_code
 
 
 def atomic_write(path, text):
@@ -521,7 +562,9 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--baseline-sol-per-day", type=float, default=None, help="live v2 SOL/day over the 7 complete days before the drain start")
     ap.add_argument("--board", default=DEFAULT_BOARD)
-    ap.add_argument("--recon", default=None, help="default: recon/hourly/recon.json before the switch, recon/hourly-v4/recon.json when --switch-utc is at or before the day start")
+    ap.add_argument("--recon", default=None, help="single-recon override for one side (default: recon/hourly/recon.json before the switch, recon/hourly-v4/recon.json when --switch-utc is at or before the day start). Not usable on a switch day unless both sides agree: use --recon-v2 / --recon-v4")
+    ap.add_argument("--recon-v2", default=None, help="the pre-switch recon (main osb-a, peer osb-ce1, live arm l1-floor-v2); default %s" % DEFAULT_RECON_PRE)
+    ap.add_argument("--recon-v4", default=None, help="the post-switch recon (main osb-ce1, peer osb-a, live arm l1-floor-v4); default %s" % DEFAULT_RECON_POST)
     ap.add_argument("--lag-s", type=int, default=LAG_S, help="the recon's extract as-of and window end must be at or after day end + this")
     ap.add_argument("--generated-utc", default=None, help="test hook")
     a = ap.parse_args(argv)
@@ -532,7 +575,10 @@ def main(argv=None):
     except ValueError:
         print("bad --day or --switch-utc", file=sys.stderr)
         return 2
-    if a.recon is None:
+    if a.recon is not None and a.switch_utc and day_bounds(a.day)[0] < parse_iso(a.switch_utc) < day_bounds(a.day)[1]:
+        print("--recon cannot serve a switch day: give --recon-v2 and --recon-v4", file=sys.stderr)
+        return 2
+    if a.recon is None and not (a.recon_v2 or a.recon_v4):
         a.recon = default_recon(a.day, a.switch_utc)
     text, code = build(a, a.generated_utc)
     try:

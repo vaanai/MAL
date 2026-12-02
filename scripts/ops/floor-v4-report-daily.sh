@@ -1,7 +1,7 @@
 #!/bin/sh
 # floor-v4-report-daily.sh: run tools/floor_v4_vs_current_report.py for one UTC day AND the two days before it (carry-forward: "open" paper outcomes of D-1 and D-2 resolve on the rerun),
 # writing /data/mal/hunt-1008/push-1016/hunt29/p1/FLOOR-v4-vs-current-<day>.md (tmp + mv). Reads only the board and the recon JSON; never the osb live extract.
-# Usage: floor-v4-report-daily.sh [DAY] [--switch-utc ISO] [--baseline-sol-per-day X] [--recon PATH]   (DAY default: yesterday UTC). The GO pins the arguments, --switch-utc included.
+# Usage: floor-v4-report-daily.sh [DAY] [--switch-utc ISO] [--baseline-sol-per-day X] [--recon-v2 PATH] [--recon-v4 PATH]   (DAY default: yesterday UTC; all flags go to the tool for each of the 3 days, each day picks its side by the switch; --recon PATH is a single-recon override and is refused on a switch day). The GO pins the arguments, --switch-utc included.
 # A good report is FLOOR-v4-vs-current-<day>.md and removes a stale FLOOR-v4-vs-current-<day>-INCOMPLETE.md. A failed run is written to ...-INCOMPLETE.md and never to the normal name; a good file
 # from an earlier run is then NOT current and the line says so. Stdout: one line per day "CURRENT <path>" / "NOT CURRENT (INCOMPLETE) <path>" plus sha256. Exit code = the exit code of DAY itself.
 set -u
