@@ -11,14 +11,22 @@ Cells (one pass, count-only): redrain_v4, redrain_v2 (the two declared cells) an
 Edge rule: history and M come only from rows of the same block (the kit hands one block's hours); no cross-block lookback. M: `complete` row of the block's own aux table for
 explore-0814 and the fast-pool block, first-print proxy (first print >= block start + 3 h, unseen before) for the other two (as l1_rule.py did for oracle-live).
 A trigger whose 24 h window starts before the block's first hour is dropped and counted (lost_24h_history).
+TAKE-PROFIT REFERENCE (QP-RULING-1202-redrain-price-pin item 1; DECLARE s1 "TP on the post-buy mark"): the kit's `_price_exit` takes tp x the price of the last print BEFORE the decision slot.
+This module patches `tools.arena_screen._price_exit` at import, for the four cells of this module ONLY (matched on `spec.cell`; every other spec goes to the unpatched kit function), with
+the hunt24 tpfix logic (l1_rule_tpfix.py, RECONCILE.md s4) plus CE2's landing guard (ce2/l1_rule_v4_tpfix.py f890ec20): TP fires when the post-trade spot with our position kept is >= TP x
+the POST-BUY MARK (the 0.25 SOL entry state at the landing print; the 0.75 and 1.0 SOL legs share this exit slot). When the landing print is not in the data yet (streaming) there is no
+price exit for now (time cap, code 0) and the kit asks again with more rows. Count-only runs never call `_price_exit`, so their output is unchanged.
 Structure counters are written to `counts_path` (JSON) after every hour: raw trigger prints per block and UTC day per cell, the disjointness count, the FLOOR-with-spike count.
 """
 import collections
 import json
 import math
+import sys
 
 import numpy as np
 
+import tools.arena_screen as S
+from tools import arena_stack as F
 from tools.arena_screen import Cell, ExitSpec
 
 FEE = 0.0125
@@ -254,6 +262,68 @@ class RedrainCounts:
                     self._features(blk, cell, cap_tag, qs, pool, bt, qp, qv, slots, spot, j, j24)
         self._dump()
         return out
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ post-buy-mark take-profit
+CELLS = ("redrain_v4", "redrain_v2", "floor_v4", "floor_v2")
+MARK_STAKE = 0.25e9  # lamports: the deciding stake's entry state defines the mark at every stake
+MARK_LAT = 1.9  # s: the deciding entry latency
+
+
+def _kit_price_exit():
+    """The unpatched kit resolver, also after a reload of this module."""
+    cur = S._price_exit
+    return getattr(cur, "_redrain_orig", cur)
+
+
+def _price_exit_mark(a, pp, sd, spec, rate, sps, orig=None):
+    if getattr(spec, "cell", None) not in CELLS or getattr(spec, "tp", None) is None:
+        return orig(a, pp, sd, spec, rate, sps)
+    sl = a["sl"]
+    floor_slot, xs, clamped = S._exit_clock(spec, sd, rate, sps)
+    j0, j1 = int(np.searchsorted(sl, floor_slot, "left")), int(np.searchsorted(sl, xs, "right"))
+    if j1 <= j0:
+        return xs, 0, clamped
+    ib, so, tk, q, b, v = a["ib"], a["so"], a["tk"], a["q"], a["b"], a["v"]
+    qL = q[-1] + so[-1] * (1 - F.FINAL_FEE) if ib[-1] else q[-1] - so[-1] / (1 - F.FINAL_FEE)
+    bL = b[-1] - tk[-1] if ib[-1] else b[-1] + tk[-1]
+    QX = np.append(q, qL) + np.append(v, v[-1])
+    BX = np.append(b, bL)
+    k = int(F.k_slots_vec(MARK_LAT, np.array([sps]), "ceil")[0])
+    je = int(np.searchsorted(sl, sd + S.D + k + 1, "left"))
+    if je >= len(sl):  # landing guard: the landing print has not arrived (streaming); no price exit yet
+        return xs, 0, clamped
+    Qe, Be = float(QX[je]), float(BX[je])
+    net = MARK_STAKE * (1 - float(F.fee_ppm(Qe, Be)) / 1e6)
+    tok = Be * net / (Qe + net)
+    if not (np.isfinite(tok) and tok > 0 and tok < Be):
+        return orig(a, pp, sd, spec, rate, sps)
+    mark = (Qe + net) / (Be - tok)
+    qp = np.where(ib, q + so * 0.99, q - so * 1.01) + v
+    bp = np.where(ib, b - tk, b + tk)
+    bp = np.where(bp > 0, bp, b)
+    seg = ((qp + net) / np.maximum(bp - tok, 1.0))[j0:j1]
+    m = np.flatnonzero(seg >= spec.tp * mark)
+    if m.size:
+        return int(sl[j0 + int(m[0])]), 1, clamped
+    return xs, 0, clamped
+
+
+def install():
+    """Patch the kit's `_price_exit` (idempotent). `python -m tools.arena_screen` runs the kit as __main__, a second module object: patch it too."""
+    orig = _kit_price_exit()  # resolved once, here: the unpatched kit function is bound into the patch, never looked up at call time
+
+    def patched(a, pp, sd, spec, rate, sps):
+        return _price_exit_mark(a, pp, sd, spec, rate, sps, orig)
+
+    patched._redrain_orig = orig
+    S._price_exit = patched
+    m = sys.modules.get("__main__")
+    if m is not None and hasattr(m, "_price_exit") and hasattr(m, "resolve_exit"):
+        m._price_exit = patched
+
+
+install()
 
 
 def make_rule(aux_dir, counts_path):
