@@ -165,6 +165,8 @@ def test_skipped_reasons_fixed_list_and_drain_word(fx):
     assert R.reason_word("executor:stop_file") == ("executor:stop_file", "drain_stop")
     assert R.reason_word("executor:lane_stop_file")[1] == "drain_stop"
     assert R.reason_word("executor:lane_budget")[1] == "lane_budget"
+    assert R.reason_word("executor:committed_loss_stop") == ("executor:committed_loss_stop", "lane_budget")
+    assert R.reason_word("executor:entry_drift") == ("executor:entry_drift", "entry_drift")
     assert R.reason_word("executor:weird") == ("executor:other", "other")
     assert R.reason_word("zzz") == ("other", "other")
     assert R.exit_word("tp_1.5x") == "tp_1.5x" and R.exit_word("raw words") == "other" and R.exit_word(None) is None
