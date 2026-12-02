@@ -105,3 +105,20 @@ def test_unfilled_leg_counts_as_open_at_tape_end_not_feed_gap():
         day = json.load(open(d + "/o.json"))["entries_by_day"]["0.1:flat"]["2026-11-05"]
         assert (day["n_entries"], day["n_closed"], day["n_engine_excluded"], day["n_open_at_tape_end"]) == (4, 3, 0, 1)
         assert day["complete"] is False and day["total_sol"] is None
+
+
+def test_landing_carries_the_ledger_decision_spot_and_nothing_else_moves():
+    """QP-RULING-1202 R1 (b): positions[].landing.spot = calc[lat].spot of the 0.25 row (else the 0.10 row); a ledger with no spot gives None; the other landing keys are unchanged."""
+    old = price(CFG)
+    with tempfile.TemporaryDirectory() as d:
+        led = mk_ledger(d, old)
+        f = Path(led) / "l1-floor-v2" / "trades-2026-11-05.jsonl"
+        rows = [json.loads(x) for x in f.read_text().splitlines()]
+        for r in rows:
+            if r["kind"] == "trade" and r["position_id"] != "p2":
+                r["calc"]["1p9"]["spot"] = 0.5 if r["stake_sol"] == 0.25 else 0.25  # distinct per rung: the 0.25 row must win
+        f.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+        P.main([led, d + "/o.json"])
+        res = json.load(open(d + "/o.json"))
+    assert {p["pid"]: p["landing"]["spot"] for p in res["positions"]} == {"p0": 0.5, "p1": 0.5, "p2": None}
+    assert all(set(p["landing"]) == {"Qe", "Be", "v", "mark0", "spot"} for p in res["positions"])
