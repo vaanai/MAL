@@ -661,6 +661,143 @@ def price_missed(rows, sim, skip_tids=()):
     return {"rung_sol": MISSED_RUNG, "model": "paper (board flat 15% fail leg; press = pressure-fail leg); every closed 0.25 trade valued, incl. guarded and stranded; not live fills", "by_reason": dict(sorted(summ.items()))}
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ peer book join (optional; --peer-book)
+HOST_HOLD_MS = 86_400_000 + 1_900  # the host rule's longest hold (tools.arena_rule_l1.HOLD_MS: 24 h + 1.9 s); a host entry with no exit row counts as open this long
+PEER_FLAGS = ("ok", "ambiguous_multi_peer", "ambiguous_shared_key", "ambiguous_both", "no_peer", "peer_taken", "no_key")
+HOUR_MS = 3_600_000
+
+
+def peer_value(peer, e):
+    """-> (state, net_flat_sol, net_press_sol, exit_ms) of the peer's entry `e` at the 0.25 rung, valued like price_missed: closed before the peer's tape end -> net; closed at or after it, or open -> state open."""
+    rung = rung_of(MISSED_RUNG, peer["stakes"])
+    if rung is None:
+        return "no_rung", None, None, None
+    sk = str(float(rung))
+    pos = peer["positions"].get(e["order_id"])
+    if pos is None:
+        return "other", None, None, None
+    st = (pos.get("status") or {}).get(sk)
+    if st == "closed" and pos.get("t1") is not None and pos["t1"] < peer["end_ms"] and (sk + ":flat") in (pos.get("net") or {}):
+        sx = peer["exits"].get(e["order_id"]) or []
+        flat = pos["net"][sk + ":flat"] / 1e9
+        press = pos["net"][sk + ":press"] / 1e9 if (sk + ":press") in pos["net"] else None
+        return "closed", flat, press, (sx[0][1] if sx else pos["t1"])
+    if st in ("closed", "open_at_tape_end"):
+        return "open", None, None, None
+    if st == "engine_excluded":
+        return "engine_excluded", None, None, None
+    return "other", None, None, None
+
+
+def host_slot_view(ex_rows, win_from, win_to, as_of):
+    """-> (ghosts, hourly). A ghost is a host entry the executor never filled (no led_ok_buy: a refusal row, or no fill) whose host-open span [decision, host exit or decision + HOST_HOLD_MS) the host still counts;
+    `host_open_ghosts` lists those open at the extract's as-of instant. hourly: per UTC hour of the window, how many ghost spans and how many executor-filled spans (decision to close, or still open) overlap that hour."""
+    spans = []
+    for o in ex_rows:
+        if o["kind"] != "order" or not o.get("has_host_entry"):
+            continue
+        t0 = o["decision_ms"] if is_num(o.get("decision_ms")) else tms(o)
+        if t0 is None:
+            continue
+        if o.get("led_ok_buy"):
+            end = next((x for x in (o.get("sell_landed_ms"), o.get("led_close_ms"), o.get("exit_ms")) if is_num(x)), None)
+            spans.append(("filled", o, t0, end if end is not None else as_of))
+        else:
+            end = o["exit_ms"] if (o.get("has_host_exit") and is_num(o.get("exit_ms"))) else t0 + HOST_HOLD_MS
+            spans.append(("ghost", o, t0, end))
+    ghosts = []
+    for kind, o, t0, end in spans:
+        if kind == "ghost" and t0 <= as_of < end:
+            why = o.get("refused_why")
+            ghosts.append({"order_id": o["order_id"], "entry_utc": utc(t0), "host_open_until_utc": utc(end), "sent": bool(o.get("sent")),
+                           "refused_why": None if not why else (executor_code(why) or "other"), "host_exit_row": bool(o.get("has_host_exit"))})
+    ghosts.sort(key=lambda g: (g["entry_utc"], g["order_id"]))
+    hourly = []
+    h = win_from - win_from % HOUR_MS
+    while h < win_to:
+        ov = lambda k: sum(1 for kk, _o, a, b in spans if kk == k and a < h + HOUR_MS and b > h)
+        hourly.append({"hour_utc": utc(h), "ghost_open": ov("ghost"), "filled_open": ov("filled")})
+        h += HOUR_MS
+    return ghosts, hourly
+
+
+def attach_peer(res, ex_rows, sim, peer, peer_arm):
+    """Adds peer_* fields to EVERY recon row (matched, sim_only, live_only) from the peer book's trade on the SAME exact key (pool, trigger slot, trigger ms) recon uses; one peer trade per row at most,
+    nearest in entry time (peer decision instant minus the row's, seconds), ties by row order then peer order. Ambiguity (several peer entries on the key, or several rows on it) is named in peer_flag.
+    Also writes: peer_only (peer entries in the window that no row took), host_open_ghosts and host_slot_hourly (see host_slot_view). Reads the extract rows and the two books already loaded; never the extract file again."""
+    head = ex_rows[0]
+    win_from, win_to = max(head["since_ms"], sim["start_ms"]), min(head["as_of_ms"], sim["end_ms"])
+    orders = {o["order_id"]: o for o in ex_rows if o["kind"] == "order"}
+    pid_of = {t: p for p, t in sim["tids"].items()}
+    sim_by_pid = {e["order_id"]: e for e in sim["entries"]}
+    cands = {}
+    peer_in = []
+    for e in sorted((e for e in peer["entries"] if win_from <= e["trig_ms"] < win_to if is_num(e["trig_ms"])), key=lambda e: (e["ms"], e["order_id"])):
+        peer_in.append(e)
+        k = key_of(e["pool"], e["trig_slot"], e["trig_ms"])
+        if k is not None:
+            cands.setdefault(k, []).append(e)
+    rowinfo = []  # per row: (key, ref_ms)
+    for r in res["rows"]:
+        o = orders.get(r.get("order_id")) if r.get("order_id") else None
+        e = sim_by_pid.get(pid_of.get(r.get("tid"))) if r.get("tid") else None
+        key = ref = None
+        if o is not None and o.get("has_host_entry"):
+            key = key_of(o.get("pool"), o.get("trig_slot"), o.get("trig_ms"))
+            ref = o["decision_ms"] if is_num(o.get("decision_ms")) else tms(o)
+        if key is None and e is not None:
+            key, ref = key_of(e["pool"], e["trig_slot"], e["trig_ms"]), e["ms"]
+        rowinfo.append((key, ref))
+    rows_on = {}
+    for i, (k, _r) in enumerate(rowinfo):
+        if k is not None:
+            rows_on.setdefault(k, []).append(i)
+    take = {}
+    for k, idx in rows_on.items():
+        pairs = sorted((abs(c["ms"] - rowinfo[i][1]), i, j) for i in idx for j, c in enumerate(cands.get(k, [])))
+        ui, uj = set(), set()
+        for _d, i, j in pairs:
+            if i not in ui and j not in uj:
+                ui.add(i)
+                uj.add(j)
+                take[i] = cands[k][j]
+    used = {id(c) for c in take.values()}
+    counts = collections.Counter()
+    for i, r in enumerate(res["rows"]):
+        k, ref = rowinfo[i]
+        c = take.get(i)
+        if k is None:
+            flag = "no_key"
+        elif not cands.get(k):
+            flag = "no_peer"
+        elif c is None:
+            flag = "peer_taken"
+        else:
+            multi, shared = len(cands[k]) > 1, len(rows_on[k]) > 1
+            flag = "ambiguous_both" if multi and shared else "ambiguous_multi_peer" if multi else "ambiguous_shared_key" if shared else "ok"
+        counts[flag] += 1
+        if c is None:
+            r.update({"peer_tid": None, "peer_entry_utc": None, "peer_exit_utc": None, "peer_state": None, "peer_net_flat": None, "peer_net_press": None, "peer_dt_s": None, "peer_flag": flag})
+            continue
+        st, flat, press, xms = peer_value(peer, c)
+        r.update({"peer_tid": peer["tids"].get(c["order_id"]), "peer_entry_utc": utc(c["ms"]), "peer_exit_utc": None if xms is None else utc(xms), "peer_state": st, "peer_net_flat": flat,
+                  "peer_net_press": press, "peer_dt_s": round((c["ms"] - ref) / 1000.0, 3), "peer_flag": flag})
+    only = []
+    for e in peer_in:
+        if id(e) in used:
+            continue
+        st, flat, press, xms = peer_value(peer, e)
+        only.append({"tid": peer["tids"].get(e["order_id"]), "entry_utc": utc(e["ms"]), "exit_utc": None if xms is None else utc(xms), "state": st, "net_flat": flat, "net_press": press})
+    ghosts, hourly = host_slot_view(ex_rows, win_from, win_to, head["as_of_ms"])
+    res["peer"] = {"book_id": peer["book_id"], "arm": peer_arm, "rung_sol": MISSED_RUNG, "peer_end_utc": utc(peer["end_ms"]), "n_peer_entries_in_window": len(peer_in),
+                   "n_rows_joined": sum(1 for c in take.values()), "n_peer_only": len(only), "flag_counts": {w: counts[w] for w in PEER_FLAGS if counts[w]},
+                   "model": "paper (board flat 15% fail leg; press = pressure-fail leg); peer_dt_s = peer decision instant minus the row's, seconds"}
+    res["peer_only"] = only
+    res["host_open_ghosts"] = ghosts
+    res["host_slot_hourly"] = hourly
+    return res
+
+
 def band(status, **kw):
     return dict(status=status, **kw)
 
@@ -940,7 +1077,10 @@ def guard(paths, out_dir, out_roots=None):
 
 
 def run(a, roots=None, out_roots=None, now_ms=None):
-    out_dir = guard([a.extract_dir, a.manifest, a.out_dir] + ([a.twin_manifest] if a.twin_manifest else []), a.out_dir, out_roots)
+    peer_id, peer_manifest = getattr(a, "peer_book", None), getattr(a, "peer_manifest", None)
+    if (peer_id is None) != (peer_manifest is None) or (peer_id is None and getattr(a, "peer_arm", None) is not None):
+        raise Refusal("--peer-book needs --peer-manifest (and --peer-arm only goes with both)")
+    out_dir = guard([a.extract_dir, a.manifest, a.out_dir] + ([a.twin_manifest] if a.twin_manifest else []) + ([peer_manifest] if peer_manifest else []), a.out_dir, out_roots)
     now = now_ms if now_ms is not None else (a.now_ms if a.now_ms is not None else int(time.time() * 1000))
     os.makedirs(out_dir, exist_ok=True)
     lock = open(os.path.join(out_dir, ".osb-recon.lock"), "a")
@@ -954,6 +1094,12 @@ def run(a, roots=None, out_roots=None, now_ms=None):
         raise Refusal("extract header arm is not the expected live arm")
     sim = read_sim(a.manifest, roots, a.twin_manifest, getattr(a, "arm", ARM))
     res = reconcile(ex_rows, ex_meta, sim, now)
+    if peer_id is not None:
+        peer_arm = getattr(a, "peer_arm", None) or ARM
+        peer = read_sim(peer_manifest, roots, None, peer_arm)
+        if peer["book_id"] != peer_id or peer["book_id"] == sim["book_id"]:
+            raise Refusal("peer manifest: book_id is not the --peer-book id, or is the main book")
+        attach_peer(res, ex_rows, sim, peer, peer_arm)
     md = recon_md(res)
     check_output(res, md)
     write_atomic(os.path.join(out_dir, "recon.json"), json.dumps(res, indent=1, sort_keys=False) + "\n")
@@ -1006,6 +1152,9 @@ def main(argv=None, **kw):
     ap.add_argument("--now-ms", type=int, default=None)
     ap.add_argument("--arm", default=ARM, help="decision-log arm directory under the paper book's run (<run>/decisions/<arm>); default %s" % ARM)
     ap.add_argument("--live-arm", default=None, help="if given, refuse unless the extract header's arm (the live host arm) equals it, e.g. l1-floor-v4 after the DEC-035 Am.16 switch")
+    ap.add_argument("--peer-book", default=None, help="optional peer book id: adds peer_* fields to every recon row, peer_only, host_open_ghosts and host_slot_hourly to recon.json (needs --peer-manifest); default output is unchanged")
+    ap.add_argument("--peer-manifest", default=None, help="the peer book's manifest (its book_id must equal --peer-book)")
+    ap.add_argument("--peer-arm", default=None, help="decision-log arm directory under the peer book's run; default %s" % ARM)
     ap.add_argument("--twin-manifest", default=None, help="book A's gap_exclusion hold twin (optional)")
     ap.add_argument("--lt-twin-manifest", default=None, help="latency-twin mode: book A's latency twin osb-a-lt-a (QP-RULING-1116-recon-latency-twin); writes recon-lt-a.json / .md only")
     ap.add_argument("--lt-s-end-utc", default=None, help="latency-twin mode: S window end YYYY-MM-DDTHH:MM:SSZ, the first differing executor start line (an input from the manager); default open")
@@ -1013,6 +1162,9 @@ def main(argv=None, **kw):
     a = ap.parse_args(argv)
     if a.lt_window2 and not a.lt_twin_manifest:
         print("osb_recon: refused: --lt-window2 needs --lt-twin-manifest", file=sys.stderr, flush=True)
+        return 2
+    if a.lt_twin_manifest and (a.peer_book or a.peer_manifest or a.peer_arm):
+        print("osb_recon: refused: the peer join is not available in latency-twin mode", file=sys.stderr, flush=True)
         return 2
     try:
         return run_lt(a, **kw) if a.lt_twin_manifest else run(a, **kw)
