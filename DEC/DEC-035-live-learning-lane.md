@@ -2605,7 +2605,7 @@ Written 2026-11-27 (`date -u` 2026-11-27T06:02:41Z) for manager24, at main `7ab4
 
 **At the H read the manager adds** the same disclosure from the H board build (generated_utc, board_version, sha256), by the same Am.9 §3 list. That build's figures replace none of the above; both stand.
 
-### 2. H: the fresh-day holdout (PENDING)
+### 2. H: the fresh-day holdout (PENDING; filled below, H read 2026-12-02)
 
 **H result: `PENDING`.** Fill rule (QP-RULING-1126 Q2, verbatim):
 
@@ -2781,7 +2781,7 @@ Source: `/data/mal/hunt-1008/ops/manager24/v4-stage/H-READ-1202.md`, copied here
 
 **Result: H PASSES for CE1 (osb-ce1 vs osb-a), all of (a)-(d), under both the flat and the pressure leg. For C (osb-c vs osb-a), H FAILS on (b) (3 of 6 days); C was only the fallback.**
 
-This is a paper read on a SIM OFF board (recon FAIL), below decision-grade (QP-RULING-1126 Q2). It is not a gate read. No book has cleared the promotion gate. Nothing here says CE1/v4 makes money live.
+This is a paper read on a SIM OFF board (recon FAIL), below decision-grade (QP-RULING-1126 Q2). It is not a gate read. No book has cleared the promotion gate. Nothing here says CE1/v4 makes money.
 
 Rules: QP-RULING-1126-floor-wider-rule-path Q2 "H" (criteria (a)-(d)), with the capture instant replaced by QP-RULING-1127-ce1-successor-H-capture R1-R9.
 
@@ -2825,10 +2825,10 @@ C vs A:
 
 **osb-ce1 book replacement disclosure (QP-RULING-1127 C5; QP-RULING-1202-H-read condition C1)**
 
-Book job #2921 was cancelled by the manager at 2026-11-27T07:55:42Z (time-limit replacement: its MiScusi limit of 1,200,000 s would have ended it at about 2026-11-30T23:31:38Z, inside holdout H, and the 14-day cap allowed no extension past about 2026-12-01T02:10Z); successor job #3491 (same manifest, same code pin 457795f4, MemoryMax 14336 MB) replayed from start_hour, md5-by-hour verified through 2026-11-27T06 (247 hours, decision and ledger md5), re-processed hour 2026-11-27T07, and processed later hours with a delay; runs/0001 kept on record. The replacement was decided from job records only; no H row was read.
+Book job #2921 was cancelled by the manager at 2026-11-27T07:55:42Z (time-limit replacement: its MiScusi limit of 1,200,000 s would have ended it at about 2026-11-30T23:31:38Z, inside holdout H, and the 14-day cap allowed no extension past about 2026-12-01T02:10Z); successor job #3491 (same manifest, same code pin 457795f4, MemoryMax 14336 MB) replayed from start_hour, md5-by-hour verified through 2026-11-27T06 (247 hours, decision and ledger md5), re-processed hour none (no hour was running at the cancel: status wall time 07:55:12Z, last stored hour 2026-11-27T06), and processed later hours with a delay; runs/0001 kept on record. The replacement was decided from job records only; no H row was read.
 - The QP-1125 Q3 disclosures (SEALS D7 feed gaps; the pool-creation burst) stay in force.
-- Filled values come from the LAB_STATE osb-ce1 row and the pre-record job #3490 (last stored hour 27T06, so the hour running at the cancel was 27T07).
 - QP did not re-verify the successor's md5 equality.
+- Filled values come from the LAB_STATE osb-ce1 row, the pre-record job #3490 and section 2 of this amendment ("no hour was running at the cancel"). Erratum per QP VERDICT 2a8754da item 1: an earlier fill "re-processed hour 2026-11-27T07" was wrong; #3491 processed 27T07 for the first time.
 - The capture's state log shows osb-ce1 "CATCHING UP" from 2026-11-27T08:34:00Z to 11:00:19Z (the replay) and running after that.
 
 **Caveats (disclosed, not criteria)**
@@ -2837,10 +2837,11 @@ Book job #2921 was cancelled by the manager at 2026-11-27T07:55:42Z (time-limit 
   - (c) rests on 12-01: Σ CE1 without 12-01 is flat −0.123105, press −0.086433.
   - The paired difference vs A is more robust than the level.
   - CE1 was the best of 36 book rows, so winner's curse applies, and 6 days cannot remove it.
+  - In gate terms CE1 over H fails everywhere except the total (disclosure from QP VERDICT 2a8754da, not a criterion): n 57 (gate 100), positive days 3 of 6, ex-top-3 negative, and QP's own bootstrap of mean SOL per trade (1,000 draws, `random.Random(1)`, not the gate tool) has a 5th percentile of flat −0.00662 / press −0.00542.
 - **Concentration.** Most of the CE1 − A gap is two days: 11-30 (+0.133) and 12-01 (+0.107).
   - Dropping the best difference day (11-30) leaves +0.157 flat, still > 0.
   - (b) is exactly at its bar.
-- **Size.** The CE1 edge over A is about +0.048 SOL/day at 0.25 over 6 days. Scaling it linearly to the live 0.75 is an extrapolation: impact at size is not measured, and the vault and TP change the hold mix.
+- **Size.** The paired paper difference CE1 − A is about +0.048 SOL/day at 0.25 over 6 days. Scaling it linearly to the live 0.75 is an extrapolation: impact at size is not measured, and the vault and TP change the hold mix.
 - **Board status.** The board is SIM OFF: recon FAIL H2 (11-29: 9 unexplained executor-unlisted sim entries). QP-1126 Q2 says the sim is pessimistic on levels, and the paired difference is less exposed but not protected (TP 1.3 depends on the price path).
 
 Section 2's `PENDING` field is filled by this subsection: **H = PASS for CE1**, one look, not repeated. This is not a gate read, and no book has cleared the promotion gate.
@@ -2852,7 +2853,7 @@ QP verification: `/data/mal/hunt-1008/ops/QP-RULING-1202-H-read.md`, "QP RULING 
 
 ### Install basis update (2026-12-02)
 
-**This subsection controls where the text of Amendment 16 above (sections 3 to 9, Erratum 1 and Erratum 2) differs from it.** Written 2026-12-02 for manager24. Records only; no host, unit, config or live file was touched. Sources: `/data/mal/hunt-1008/ops/manager24/v4-stage/stage-v4.sh` and `INSTALL-PLAN.md` (both read in full for this subsection), Amendment 17 and Amendment 18 and their install records on main, `/data/mal/hunt-1008/push-1016/hunt29/p1/HELM-REPLY-1127-2-owner-words-am15-am16.md` and `HELM-REPLY-1129-1-host-end.md`. `INSTALL-PLAN.md` was written at the 0.60 stage; where it and `stage-v4.sh` differ, the script's pins below are the ones quoted.
+**This subsection controls where the text of Amendment 16 above (sections 1 to 10, Erratum 1 and Erratum 2) differs from it.** Written 2026-12-02 for manager24. Records only; no host, unit, config or live file was touched. Sources: `/data/mal/hunt-1008/ops/manager24/v4-stage/stage-v4.sh` (sha256 `6179c022d74804874e95bc9f3223956a799fa2ae669df3d3e894bef1e70928b6` as read, mtime 2026-12-01T03:55:40Z; it supersedes Erratum 2's 0e20fc75, now `stage-v4.sh.bak-1201`; its diff against 0e20fc75 is only OLD_EXEC/OLD_EXEC_SHA to the wf25 config, the NEW_EXEC name, the guard list and a diff label; the GO pins the hash it runs) and `INSTALL-PLAN.md` (both read in full for this subsection), Amendment 17 and Amendment 18 and their install records on main, `/data/mal/hunt-1008/push-1016/hunt29/p1/HELM-REPLY-1127-2-owner-words-am15-am16.md` and `HELM-REPLY-1129-1-host-end.md`. `INSTALL-PLAN.md` was written at the 0.60 stage; where it and `stage-v4.sh` differ, the script's pins below are the ones quoted.
 
 **1. The live executor, and the v4 executor config derived from it.**
 - The live executor is tree `b58c512e7aaeb2dac3c35a494274d1bfa0f07d74` with config `live-b58c512e7aaeb2dac3c35a494274d1bfa0f07d74-s075-b800-d3000-wf25.json` (sha256 `ff6c0d0aea0aa92b0c20dc7f0034f34d91ba8b779869a51f4e2edadb5c92ce58`): stake 0.75 SOL, daily stop 1.50 SOL, budget 8.00 SOL, wallet floor 0.25 SOL, `max_open` 16, entry-drift guard `max_entry_drift_bps` 3000, end 2026-12-31 (Amendment 17 and Amendment 18, on main). Section 6 ("stake 0.40, budget 5.00, daily stop 0.80, wallet floor 0.75") and Erratum 1 (f) and Erratum 2 (a) (s060 and s075-b700 figures) are superseded by these values.
@@ -2883,12 +2884,36 @@ QP verification: `/data/mal/hunt-1008/ops/QP-RULING-1202-H-read.md`, "QP RULING 
 
 - They answered Helm's three-item question. Item 2, as Helm lists it: "Am.16: switch l1-floor-v2 to l1-floor-v4 (vault 1.0 SOL, TP 1.3x) in the same install, below decision-grade, only if the 2026-12-02 fresh-day holdout passes. The Am.9 section 3 automatic revert is waived for this step; the step-back check (30 v4 trades or 2026-12-12) and the Am.14 rollbacks stay." H has now passed for CE1 (the subsection above). Item 2 covers this step on that condition, with the Am.9 section 3 automatic revert waived.
 - **Since those words, the facts they were given on have changed:** the stake 0.40 became 0.75 and the budget 5.00 became 8.00; the executor tree `7ab40363` became `b58c512e`; the executor config is now the `s075-b800-d3000-wf25` config; the drain of about 24 h was not part of the question; and the host end 2027-01-02 is a restart Helm itself holds for Vaan's fresh word (HELM-REPLY-1129-1-host-end: "restarting mal-floor-lane-host is a separate live action he hasn't heard about, so Helm will ask him before the chosen window"). HELM-REPLY-1127-2 itself says "anything outside these words needs a fresh yes from Vaan".
-- **Precondition of the install:** a fresh yes from Vaan in Helm chat, quoted word for word by Helm in a HELM-REPLY, that names the v4 switch at stake 0.75 on tree `b58c512e`, the 24 h drain with no new entries, and the host end 2027-01-02. Without it, nothing is installed. The 2026-11-27 words are not read as that yes.
+- **Precondition of the install:** a fresh yes from Vaan in Helm chat, quoted word for word by Helm in a HELM-REPLY, that names the v4 switch at stake 0.75 on tree `b58c512e`, the 24 h drain with no new entries, the host end 2027-01-02, and the Am.9 section 3 automatic-revert waiver (HELM-ASK-1202-1 asks all four). Without the waiver in the words, the step reverts at once, which fails safe. Without it, nothing is installed. The 2026-11-27 words are not read as that yes.
 
 **6. The step-back check.**
 - The step-back text of section 5 (QP-RULING-1126 Q2, verbatim) stands, with the Am.14 rollback set B1 to B4 and Y2, and no threshold changes (30 closed v4 trades or 2026-12-12T00:00:00Z, whichever is first).
-- **Baseline period, replacing the 0.40 and 0.60 "v2 live realized per complete day" reading:** the v2 side of the comparison is the v2 live realized SOL per complete day over the **7 complete days before the drain start** (the instant of the lane STOP in point 4), at the live stake of those days (0.75 where the stake was 0.75). The inputs are the manager's hourly counts and the lane's daily counts, named as such; they are not records. The regime-confound disclosure of section 5 stands: the check is a brake, not a test.
+- **Baseline period, replacing the 0.40 and 0.60 "v2 live realized per complete day" reading:** the v2 side of the comparison is the v2 live realized SOL per complete day over the **7 complete days before the drain start** (the instant of the lane STOP in point 4), at the live stake of those days (0.75 where the stake was 0.75). The inputs are the manager's hourly counts and the lane's daily counts, named as such; they are not records. The regime-confound disclosure of section 5 stands: the check is a brake, not a test. **Stake mix:** the 7 days span stakes 0.40 (to 2026-11-29T02:16Z), 0.60 and 0.75 (from 2026-11-30T16:24Z). They are compared raw, in SOL, with no stake scaling. A baseline earned partly at 0.40/0.60 is a looser bar if v2 was positive and a tighter one if v2 was negative. This is disclosed, not corrected.
 - The v2 revert config is the live config in point 1 (tree `b58c512e`, `s075-b800-d3000-wf25`) with its old `state_dir` and old host root, plus the Am.15 host config for the host end; it replaces section 5's s040-b500 and Erratum 1 (f)'s s060 text.
+
+**6b. Staging inputs at the real staging (not the dry run).**
+- `CLOCK_START_MS`: later than the staging instant (`stage-v4.sh` line 19 refuses a past clock, and the 12-02T12:00Z default will be past) and at or before T_switch. The host takes entries from max(clock, now), so a clock later than T_switch only adds time with no entries. The GO names the value.
+- `SINCE_HOUR`: an hour still present in the fast-0 tape at T_switch. The tape keeps about 240 h, and the oldest hour was 2026-11-22T02 at 12-02T02Z (job #3734), so the 11-22T00 default is already gone. It must also be at least 201 h before T_switch, so every pool has its base time (INSTALL-PLAN section 4 caveat). `rebuild_table_since` does not refuse an older hour: it seeds silently from what exists. Leg (iii)'s seed began at 11-03T03, so a shorter seed is a disclosed difference. The GO names the value.
+- The real staging's sha256 values differ from the dry run #3733, because the bytes depend on these two values. The GO quotes the real ones.
+- **Drop-in order:** since Am.18 the live executor drop-in dir holds `zzzzzzzzzzzz-s075-b800-d3000-wf25.conf` (12 z). `zzzzzzzzzzzz-v4.conf` still sorts last ('-v' after '-s'). Erratum 2's "10 z / 11 z" reasoning is superseded. The GO keeps the DropInPaths check.
+- **STOP readers:** Erratum 1 (f)'s "not verified: which units read `/var/lib/mal-live/h5-lane/STOP`" stays open. The drain GO lists the units that read it, from a host read, before the STOP is written.
+
+**8. Sections 8, 9 and 10 of Amendment 16, current values and readings.**
+- **Section 8 (capital):**
+  - The budget is 8.00 SOL (Am.18), not 5.00.
+  - Slot rule: max open = floor(budget / (stake + 0.00386 SOL)) = 10 at 0.75 / 8.00. Realized gains add no headroom.
+  - Wallet floor 0.25 SOL: a 0.75 buy needs about 1.013 to 1.015 SOL in the wallet.
+  - The 0.40-era W thresholds and the "+0.62 SOL for 12 slots" line are superseded.
+  - The CE1 peak-open reading stands as written (a sim with no limits), and the 10-slot cap binds at CE1's peaks.
+- **Section 9 (fallback):** if this step does not install (H was PASS, so only a missing fresh yes or a failed install condition applies), v2 stays on the live tree `b58c512e` with the live config of point 1. It never falls back to `7ab40363`, which would be a downgrade. The Am.15 host end (2026-12-16 to 2027-01-02) then needs its own Helm GO with Vaan's fresh word: plan B, HELM-ASK-1129-1, window 12-08..12-14.
+- **Section 10 (what kills it), readings now:**
+  - "H fails or is NOT_DECIDABLE": did not happen (H PASS).
+  - "leg (iii) mismatches": did not happen (point 2).
+  - "no owner word by 12-01": reads as no fresh yes (point 5) before the drain is started. Without it, nothing installs and section 9 above applies.
+  - "fills at 0.40 below the impact model": reads at the live stake 0.75. The 0.75 measurement plan (fills vs model at 5 and 10 closed trades) applies to v4 fills too.
+  - "wallet below the 0.75 floor or the lifetime bound": reads as below the 0.25 floor (Am.18) or the lifetime bound.
+  - "Am.15 not installed by 12-07T18:00Z": reads as the host end not extended before the host's own end, 2026-12-16T00:00Z. The host end is bundled into this install, or plan B above.
+  - The other lines stand as written.
 
 **7. Not measured.** Live v4 performance (no v4 order has been sent); the impact of the vault and TP at stake 0.75 (the H table is at 0.25 and its size caveat applies); the refuse-all length and the host RSS on a new root with the seed (the plan's section 4 and section 7 are code readings); no live v4 fill. No book has cleared the promotion gate. Nothing here says FLOOR or l1-floor-v4 makes money.
 
