@@ -2,38 +2,48 @@
 """floor_v4_vs_current_report: daily head-to-head of the live FLOOR lane against the two paper shadows (DEC-035 Am.16, owner condition 2026-12-01).
 
 Live lane = l1-floor-v2 before the switch, l1-floor-v4 after it. Shadows = open-sim books osb-a (current rule v2, paper) and osb-ce1 (v4, paper), both replaying the same live tape.
-PAPER / READ-ONLY. Reads four files, writes one markdown file (tmp + rename). Never writes under a live dir, never contacts a host, never prints a pool, mint or signature.
-Nothing here says any book makes money; the paper figures are SIM OFF (recon FAIL) where the recon status says so, below decision-grade, not a gate read.
+PAPER / READ-ONLY. Reads exactly two inputs: the board JSON and ONE recon JSON (schema osb_recon.v1, written by scripts/research/osb_recon.py with --peer-book). It never reads the osb live
+extract, never reads a pool, mint or signature (the recon rows carry none) and writes one markdown file (tmp + rename). Nothing here says any book makes money; the paper figures are SIM OFF
+(recon FAIL) where the recon status says so, below decision-grade, not a gate read.
 
 Inputs (defaults are the research-0 paths):
-  --board    /home/claude/data/open-sim/board.json   (writer scripts/research/osb_board.py, schema open_sim_board.v1; books[id] -> rows[stake_sol] -> trades, open, per_day, unpriced_entries)
-  --recon    /data2/mal/scratch/floor-open-sim/recon/hourly/recon.json   (writer scripts/research/osb_recon.py, schema osb_recon.v1; rows[].class matched | live_only | sim_only)
-  --extract  /data2/mal/scratch/floor-open-sim/live-extract/osb-live-extract.jsonl (+ .meta.json beside it)   (writer scripts/ops/osb_live_extract.py, osb-live-extract-v1; the source osb_recon reads
-             for the live bot: order rows with entry/exit/ledger net and entry_refused words, gap_refusal rows)
-Booking: net SOL is booked on the exit (close) UTC day, like the board. Live net = the lane ledger net (after fees and rent), led_net_lamports.
-Match rule (paper partner of a live trade or skipped signal): the board and recon carry no mint (never exposed), so the partner is the paper trade of that book at the 0.25 row whose entry instant
-is nearest to the signal instant within +-MATCH_WINDOW_S seconds (same tape, same signal: an exact second is the normal case). No partner in the window = "no paper entry". A recon sim_only row is
-matched to osb-a by its own tid, and joined to a live refusal when the refusal's decision second is within +-JOIN_WINDOW_S of the row's entry second.
-Exit codes: 0 written; 2 missing or malformed input (the report file, if the path is writable, says which); 3 an input needed by the checkpoint line was not given.
+  --board  /home/claude/data/open-sim/board.json  (schema open_sim_board.v1; books[id] -> rows[stake_sol] -> trades, open, per_day, unpriced_entries)
+  --recon  pre-switch  /data2/mal/scratch/floor-open-sim/recon/hourly/recon.json     (main book osb-a, live arm l1-floor-v2, peer osb-ce1)
+           post-switch /data2/mal/scratch/floor-open-sim/recon/hourly-v4/recon.json  (main book osb-ce1, live arm l1-floor-v4, peer osb-a)
+Fail closed (INCOMPLETE, exit 2, no number invented): a missing or malformed input; a recon whose live_arm / book_id / peer does not fit the day (pre/post is derived from the recon's live arm and
+cross-checked against --switch-utc; a disagreement refuses); a recon whose extract as-of or window end is before the day's end + --lag-s; a switch instant inside the day.
+Pairing: NO time-window matching. Every pairing is recon's own: the live trade (or skipped signal) and its peer-book trade share the exact pool/trigger key inside osb_recon; this tool prints the
+recon's peer_tid, peer_dt_s and peer_flag unchanged. A row with a flag other than ok is excluded from the matched-set sums and counted.
+Booking: net SOL is booked on the exit (close) UTC day, like the board. Live net = recon net_live_sol (the lane ledger net after fees and rent). The recon row carries no live exit instant, so it is
+derived: the main book's board exit instant (by tid) + recon exit_dt_ms (live close minus sim close); where either is missing the trade is listed as "closed, exit instant missing" and not booked.
+Exit codes: 0 written; 2 missing / malformed / stale / disagreeing input (the report file says which); 3 an input needed by the checkpoint line was not given.
 """
-import argparse, bisect, hashlib, json, math, os, statistics, sys, tempfile
-from datetime import datetime, timedelta, timezone
+import argparse, hashlib, json, os, statistics, sys, tempfile
+from datetime import datetime, timezone
 
-BOARD_SCHEMA, RECON_SCHEMA, EXTRACT_SCHEMA = "open_sim_board.v1", "osb_recon.v1", "osb-live-extract-v1"
+BOARD_SCHEMA, RECON_SCHEMA = "open_sim_board.v1", "osb_recon.v1"
 DEFAULT_BOARD = "/home/claude/data/open-sim/board.json"
-DEFAULT_RECON = "/data2/mal/scratch/floor-open-sim/recon/hourly/recon.json"
-DEFAULT_EXTRACT = "/data2/mal/scratch/floor-open-sim/live-extract/osb-live-extract.jsonl"
+RECON_DIR = "/data2/mal/scratch/floor-open-sim/recon"
+DEFAULT_RECON_PRE = RECON_DIR + "/hourly/recon.json"
+DEFAULT_RECON_POST = RECON_DIR + "/hourly-v4/recon.json"
 BOOK_V2, BOOK_V4 = "osb-a", "osb-ce1"
+ARM_V2, ARM_V4 = "l1-floor-v2", "l1-floor-v4"
 PAPER_STAKE = 0.25
-LIVE_STAKE_SCALE = 3  # 0.75 live / 0.25 paper row
-MATCH_WINDOW_S = 5
-JOIN_WINDOW_S = 2
+LAG_S = 1800  # a recon's extract as-of and window end must be at or after (day end + this)
 CHECKPOINT_N = 30
 CHECKPOINT_UTC = "2026-12-12T00:00:00Z"
-GHOST_REASONS = ("unexplained", "feed_gap_mismatch")  # recon: executor_unlisted / sim-only with no executor reason
+GHOST_REASONS = ("unexplained", "feed_gap_mismatch")  # recon sim_only reasons no executor word explains: NOT the host-open ghosts of section 4
+EXIT_WORDS = ("tp_1.5x", "time_24h", "time_stop", "time_stop_backstop", "sl_backstop")  # recon EXIT_VOCAB
+# recon sim_only reason words (fixed list); executor:<word> -> category. The drain mechanism: the wallet-wide STOP / halt file refuses with `stop_file`, the lane STOP
+# (/var/lib/mal-live/h5-lane/STOP) refuses with `lane_stop_file` (floor_lane_executor._lane_pre_buy). recon's executor allow-list lists only `stop_file`, so a lane-STOP drain refusal reaches
+# recon as `unexplained` and cannot be told apart here (disclosed in section 4).
+EXEC_CATS = {"stop_file": "drain_stop", "lane_stop_file": "drain_stop", "lane_full": "max_open", "lane_daily_stop": "daily_stop", "wallet_floor": "wallet_floor", "gap_hold": "gap_hold",
+             "stale_decision": "stale_decision", "canary_expired": "canary_expired", "a3_pause": "a3_pause", "lane_budget": "lane_budget", "latched": "latched"}
+OTHER_REASONS = ("restart_lockout", "host_down_no_row", "unexplained", "feed_gap_mismatch", "timing_edge", "buy_not_landed", "superset_violation", "duplicate_key")
 BANNER = ("paper sim; SIM OFF (recon FAIL) where the recon status says so; below decision-grade; not a gate read; "
           "no book has cleared the promotion gate")
 DAY_MS = 86_400_000
+PEER_OK = "ok"
 
 
 class Missing(Exception):
@@ -78,24 +88,6 @@ def load_json(path, what, schema):
     return d
 
 
-def load_extract(path):
-    if not os.path.isfile(path):
-        raise Missing("live extract missing: %s" % path)
-    meta_path = path[:-len(".jsonl")] + ".meta.json" if path.endswith(".jsonl") else path + ".meta.json"
-    rows = []
-    try:
-        with open(path) as f:
-            for i, line in enumerate(f):
-                if line.strip():
-                    rows.append(json.loads(line))
-    except (OSError, ValueError) as e:
-        raise Missing("live extract unreadable (%s): %s" % (type(e).__name__, path))
-    hdr = [r for r in rows if r.get("kind") == "header"]
-    if not hdr or hdr[0].get("schema") != EXTRACT_SCHEMA:
-        raise Missing("live extract has no header with schema %r" % EXTRACT_SCHEMA)
-    return rows, hdr[0], meta_path
-
-
 def paper_book(board, book_id):
     for b in board.get("books", []):
         if b.get("id") == book_id:
@@ -104,109 +96,6 @@ def paper_book(board, book_id):
                     return b, r
             raise Missing("board book %s has no %.2f row" % (book_id, PAPER_STAKE))
     raise Missing("board has no book %s" % book_id)
-
-
-def paper_trades(row):
-    out = []
-    for t in row.get("trades", []):
-        out.append({"tid": t["tid"], "entry_ms": parse_iso(t["entry_utc"]), "exit_ms": parse_iso(t["exit_utc"]), "net": t["net_sol_flat"], "net_press": t.get("net_sol_press"),
-                    "ret_pct": t.get("ret_pct"), "reason": t.get("exit_reason"), "stake": row["stake_sol"], "closed": True})
-    for o in row.get("open", []):
-        out.append({"tid": o["tid"], "entry_ms": parse_iso(o["entry_utc"]), "exit_ms": None, "net": None, "net_press": None, "ret_pct": None, "reason": "open",
-                    "stake": row["stake_sol"], "closed": False})
-    return sorted(out, key=lambda t: t["entry_ms"])
-
-
-def live_trades(rows, recon_by_oid):
-    """sent orders with a fill. closed = ledger close (or sell landed) and a ledger net. entry = landed instant, else send, else decision."""
-    out = []
-    for r in rows:
-        if r.get("kind") != "order" or not r.get("sent") or not r.get("stake_lamports"):
-            continue
-        entry = r.get("landed_ms") or r.get("send_ms") or r.get("decision_ms")
-        ex = r.get("sell_landed_ms") or r.get("led_close_ms") or r.get("exit_ms")
-        net = r.get("led_net_lamports")
-        closed = ex is not None and net is not None
-        stake = r["stake_lamports"] / 1e9
-        rc = recon_by_oid.get(r.get("order_id"), {})
-        reason = rc.get("exit_reason_live") or r.get("sell_reason_bridge") or r.get("exit_reason")
-        out.append({"order_id": r.get("order_id"), "tid": rc.get("tid"), "entry_ms": entry, "exit_ms": ex if closed else None, "net": net / 1e9 if closed else None,
-                    "stake": stake, "ret_pct": 100.0 * net / r["stake_lamports"] if closed else None, "reason": reason if closed else "open", "closed": closed,
-                    "fees": r.get("led_fees_lamports")})
-    return sorted(out, key=lambda t: t["entry_ms"])
-
-
-def nearest(trades, t_ms, window_s=MATCH_WINDOW_S):
-    """trades sorted by entry_ms; the one whose entry is nearest t_ms within the window, else None"""
-    keys = [t["entry_ms"] for t in trades]
-    i = bisect.bisect_left(keys, t_ms)
-    best = None
-    for j in (i - 1, i):
-        if 0 <= j < len(trades):
-            d = abs(trades[j]["entry_ms"] - t_ms)
-            if d <= window_s * 1000 and (best is None or d < best[0]):
-                best = (d, trades[j])
-    return best[1] if best else None
-
-
-def refusal_word(why):
-    w = str(why or "").split(":")[0]
-    cat = w
-    if w in ("stop_file", "stop", "drain", "lane_stop") or "drain" in w:
-        cat = "drain_stop"
-    elif w.startswith("lane_budget") or w == "committed_loss_stop":
-        cat = "lane_budget"
-    elif w == "lane_full":
-        cat = "max_open"
-    elif w == "lane_daily_stop":
-        cat = "daily_stop"
-    elif w.startswith("a3_pause"):
-        cat = "a3_pause"
-    return w, cat
-
-
-def skipped_signals(rows, recon_rows):
-    """one entry per distinct skipped signal: recon sim_only rows (joined to the live refusal at the same second), live refusals with no sim_only row, host gap refusals"""
-    refused = [r for r in rows if r.get("kind") == "order" and not r.get("sent") and r.get("refused_why")]
-    used = set()
-    sigs = []
-    for rr in recon_rows:
-        if rr.get("class") != "sim_only":
-            continue
-        t = parse_iso(rr["entry_utc"])
-        hit = None
-        for k, r in enumerate(refused):
-            if k not in used and abs(r["decision_ms"] // 1000 * 1000 - t) <= JOIN_WINDOW_S * 1000:
-                hit = k
-                break
-        if hit is not None:
-            used.add(hit)
-            w, cat = refusal_word(refused[hit]["refused_why"])
-            sigs.append({"t_ms": t, "tid": rr["tid"], "reason": w, "cat": cat, "source": "live refusal + recon sim_only", "recon_reason": rr.get("reason"), "ghost": rr.get("reason") in GHOST_REASONS, "net_sim_sol": rr.get("net_sim_sol")})
-        else:
-            rs = rr.get("reason") or "unexplained"
-            ghost = rs in GHOST_REASONS
-            if rs.startswith("executor:"):
-                w, cat = refusal_word(rs[len("executor:"):])
-            elif rs == "restart_lockout":
-                w = cat = rs
-            else:
-                w = cat = rs
-            sigs.append({"t_ms": t, "tid": rr["tid"], "reason": w, "cat": cat, "source": "recon sim_only", "recon_reason": rs, "ghost": ghost, "net_sim_sol": rr.get("net_sim_sol")})
-    for k, r in enumerate(refused):
-        if k in used:
-            continue
-        w, cat = refusal_word(r["refused_why"])
-        sigs.append({"t_ms": r["decision_ms"], "tid": None, "reason": w, "cat": cat, "source": "live refusal (no osb-a sim_only row)", "recon_reason": None})
-    seen_slots = set()
-    for r in rows:
-        if r.get("kind") == "gap_refusal":
-            key = (r.get("trig_slot"), r.get("reason"))
-            if key in seen_slots:
-                continue
-            seen_slots.add(key)
-            sigs.append({"t_ms": r["trig_ms"], "tid": None, "reason": "feed_gap:" + str(r.get("reason")), "cat": "feed_gap", "source": "host gap refusal", "recon_reason": None})
-    return sorted(sigs, key=lambda s: s["t_ms"])
 
 
 def stats(trades):
@@ -259,39 +148,142 @@ def stat_cells(st, press=True):
 HDR = "| series | n closed | total SOL | SOL/trade | win rate | median hold | max drawdown SOL | return %/trade | total SOL (pressure leg) |\n|---|---|---|---|---|---|---|---|---|"
 
 
+
+HDR = "| series | n closed | total SOL | SOL/trade | win rate | median hold | max drawdown SOL | return %/trade | total SOL (pressure leg) |\n|---|---|---|---|---|---|---|---|---|"
+
+
+def reason_word(raw):
+    """a recon sim_only reason as (word of the fixed list, category); anything else is `other`"""
+    r = str(raw or "")
+    if r.startswith("executor:"):
+        w = r[len("executor:"):]
+        return (r, EXEC_CATS[w]) if w in EXEC_CATS else ("executor:other", "other")
+    if r in OTHER_REASONS:
+        return r, r
+    return "other", "other"
+
+
+def exit_word(raw):
+    return None if raw is None else (raw if raw in EXIT_WORDS else "other")
+
+
+def paper_trades(row):
+    out = []
+    for t in row.get("trades", []):
+        out.append({"tid": t["tid"], "entry_ms": parse_iso(t["entry_utc"]), "exit_ms": parse_iso(t["exit_utc"]), "net": t["net_sol_flat"], "net_press": t.get("net_sol_press"),
+                    "ret_pct": t.get("ret_pct"), "reason": t.get("exit_reason"), "stake": row["stake_sol"], "closed": True})
+    for o in row.get("open", []):
+        out.append({"tid": o["tid"], "entry_ms": parse_iso(o["entry_utc"]), "exit_ms": None, "net": None, "net_press": None, "ret_pct": None, "reason": "open",
+                    "stake": row["stake_sol"], "closed": False})
+    return sorted(out, key=lambda t: t["entry_ms"])
+
+
+def board_row(board, book_id, stake):
+    for b in board.get("books", []):
+        if b.get("id") == book_id:
+            for r in b.get("rows", []):
+                if abs(r.get("stake_sol", -1) - stake) < 1e-9:
+                    return r
+    return None
+
+
+def live_trades(recon_rows, main_paper):
+    """live trades = recon matched rows (the live buy filled and the main book entered). status: closed (net_live_sol present), closed_no_net (live exit reason but no ledger net), open.
+    exit_ms is derived (board exit of the row's tid + recon exit_dt_ms); None when either is missing."""
+    by_tid = {t["tid"]: t for t in main_paper}
+    out = []
+    for r in recon_rows:
+        if r.get("class") != "matched":
+            continue
+        net, stake = r.get("net_live_sol"), r.get("stake_sol")
+        pt = by_tid.get(r.get("tid"))
+        dt = r.get("exit_dt_ms")
+        ex = pt["exit_ms"] + dt if (pt is not None and pt.get("exit_ms") is not None and isinstance(dt, (int, float))) else None
+        status = "closed" if net is not None else ("closed_no_net" if r.get("exit_reason_live") else "open")
+        closed = status == "closed" and ex is not None
+        out.append({"order_id": r.get("order_id"), "tid": r.get("tid"), "entry_ms": parse_iso(r["entry_utc"]), "exit_ms": ex if closed else None, "stake": stake, "status": status,
+                    "closed": closed, "net": net if closed else None, "ret_pct": (100.0 * net / stake) if (closed and stake) else None, "net_press": None,
+                    "reason": exit_word(r.get("exit_reason_live")) or "open", "peer_tid": r.get("peer_tid"), "peer_dt_s": r.get("peer_dt_s"), "peer_flag": r.get("peer_flag"),
+                    "peer_state": r.get("peer_state"), "peer_net": r.get("peer_net_flat"), "peer_net_press": r.get("peer_net_press"), "peer_exit_utc": r.get("peer_exit_utc"),
+                    "sim_net": r.get("net_sim_sol"), "exit_missing": status == "closed" and ex is None})
+    return sorted(out, key=lambda t: t["entry_ms"])
+
+
 def trade_line(t):
-    return "| %s | %s | %s | %s | %.4f | %s | %s | %s |" % (t.get("order_id") or t.get("tid") or "-", iso(t["entry_ms"]), iso(t["exit_ms"]) if t["exit_ms"] else "open", t["reason"],
-                                                           t["stake"], f6(t["net"]), "n/a" if t["ret_pct"] is None else "%+.2f%%" % t["ret_pct"], t["tid"] or "-")
+    lab = {"closed": "", "closed_no_net": "closed, ledger net missing", "open": "open"}[t["status"]]
+    ex = iso(t["exit_ms"]) if t["exit_ms"] else ("closed, exit instant missing" if t.get("exit_missing") else lab or "open")
+    return "| %s | %s | %s | %s | %.4f | %s | %s | %s | %s | %s |" % (t["order_id"] or "-", iso(t["entry_ms"]), ex, t["reason"] if t["status"] != "closed_no_net" else lab, t["stake"] or 0.0,
+                                                                      f6(t["net"]), "n/a" if t["ret_pct"] is None else "%+.2f%%" % t["ret_pct"], t["tid"] or "-", t["peer_tid"] or "-",
+                                                                      "%s (dt %s s)" % (t["peer_flag"], t["peer_dt_s"]))
 
 
-def paper_cell(t):
-    if t is None:
-        return "no paper entry"
-    if not t["closed"]:
-        return "%s %s open" % (t["tid"], iso(t["entry_ms"]))
-    return "%s %s -> %s %s %s SOL (flat leg, 0.25 stake)" % (t["tid"], iso(t["entry_ms"]), iso(t["exit_ms"]), t["reason"], f6(t["net"]))
+def peer_cell(r):
+    if not r.get("peer_tid"):
+        return "no peer entry (%s)" % r.get("peer_flag")
+    st = r.get("peer_state")
+    out = "%s %s dt %s s, flag %s" % (r["peer_tid"], r.get("peer_entry_utc"), r.get("peer_dt_s"), r.get("peer_flag"))
+    return out + (", %s flat / %s press SOL" % (f6(r.get("peer_net_flat")), f6(r.get("peer_net_press"))) if st == "closed" else ", %s (not valued)" % st)
+
+
+def main_cell(r):
+    return f6(r.get("net_sim_sol")) + " SOL" if r.get("net_sim_sol") is not None else "open or not valued"
+
+
+def refuse(day, why):
+    return "# FLOOR v4 vs current rule, %s: INCOMPLETE\n\nMISSING INPUT: %s\n\nNo number was invented. %s\n" % (day, why, BANNER), 2
+
+
+def default_recon(day, switch_utc):
+    d0, d1 = day_bounds(day)
+    post = bool(switch_utc) and parse_iso(switch_utc) <= d0
+    return DEFAULT_RECON_POST if post else DEFAULT_RECON_PRE
 
 
 def build(args, now_utc=None):
-    """returns (markdown, exit_code)"""
+    """returns (markdown, exit_code). Any parse / key error in an input becomes an INCOMPLETE report naming it."""
+    try:
+        return _build(args, now_utc)
+    except Missing as e:
+        return refuse(args.day, str(e))
+    except (KeyError, ValueError, TypeError, AttributeError) as e:
+        return refuse(args.day, "input malformed (%s: %s)" % (type(e).__name__, str(e)[:80]))
+
+
+def _build(args, now_utc):
     day = args.day
     d0, d1 = day_bounds(day)
-    missing = []
-    try:
-        board = load_json(args.board, "board", BOARD_SCHEMA)
-        recon = load_json(args.recon, "recon", RECON_SCHEMA)
-        xrows, xhdr, xmeta_path = load_extract(args.extract)
-        ba, ra = paper_book(board, BOOK_V2)
-        bc, rc = paper_book(board, BOOK_V4)
-    except Missing as e:
-        return "# FLOOR v4 vs current rule, %s: INCOMPLETE\n\nMISSING INPUT: %s\n\nNo number was invented. %s\n" % (day, e, BANNER), 2
+    board = load_json(args.board, "board", BOARD_SCHEMA)
+    recon = load_json(args.recon, "recon", RECON_SCHEMA)
     switch_ms = parse_iso(args.switch_utc) if args.switch_utc else None
-    post = switch_ms is not None and d1 > switch_ms
+    if switch_ms is not None and d0 < switch_ms < d1:
+        raise Missing("--switch-utc %s is inside %s: that day mixes both rules and both recons; run it as two halves is not supported, use the next day" % (args.switch_utc, day))
+    post = switch_ms is not None and switch_ms <= d0
+    arm = recon.get("live_arm")
+    if arm not in (ARM_V2, ARM_V4):
+        raise Missing("recon carries no usable live_arm (got %r): cannot derive pre/post" % (arm,))
+    if (arm == ARM_V4) != post:
+        raise Missing("recon live arm %s disagrees with --switch-utc %s for day %s (post-switch=%s)" % (arm, args.switch_utc, day, post))
+    main_id, peer_id = (BOOK_V4, BOOK_V2) if post else (BOOK_V2, BOOK_V4)
+    if recon.get("book_id") != main_id:
+        raise Missing("recon book_id is %r, expected %s %s the switch (live arm %s)" % (recon.get("book_id"), main_id, "after" if post else "before", arm))
+    pinfo = recon.get("peer") or {}
+    if pinfo.get("book_id") != peer_id:
+        raise Missing("recon has no peer join for %s (peer.book_id %r): rerun osb_recon with --peer-book" % (peer_id, pinfo.get("book_id")))
+    as_of = parse_iso(recon["extract_as_of_utc"])
+    rwin_to = parse_iso(recon["window"]["to_utc"])
+    need = d1 + args.lag_s * 1000
+    if as_of < need or rwin_to < need:
+        raise Missing("recon is stale for %s: extract as-of %s, window end %s, needs both at or after %s (day end + %d s)" % (day, recon["extract_as_of_utc"], recon["window"]["to_utc"], iso(need), args.lag_s))
     gen = now_utc or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    pa, pc = paper_trades(ra), paper_trades(rc)
+    rm = board_row(board, main_id, PAPER_STAKE)
+    rp = board_row(board, peer_id, PAPER_STAKE)
+    if rm is None or rp is None:
+        raise Missing("board lacks the %.2f row of %s or %s" % (PAPER_STAKE, main_id, peer_id))
+    bm = next(b for b in board["books"] if b["id"] == main_id)
+    bp = next(b for b in board["books"] if b["id"] == peer_id)
+    pm, pp = paper_trades(rm), paper_trades(rp)
     recon_rows = recon.get("rows", [])
-    by_oid = {r["order_id"]: r for r in recon_rows if r.get("order_id")}
-    live = live_trades(xrows, by_oid)
+    live = live_trades(recon_rows, pm)
     L = []
     w = L.append
     w("# FLOOR v4 vs current rule, UTC day %s" % day)
@@ -300,25 +292,24 @@ def build(args, now_utc=None):
     w("")
     w("## 1. Header")
     w("")
-    w("- day: %s; generated_utc: %s; live rule on this day: %s" % (day, gen, "l1-floor-v4 (after switch %s)" % args.switch_utc if post else "l1-floor-v2 (PRE-SWITCH%s)" % ("" if switch_ms else ", no --switch-utc given")))
+    w("- day: %s; generated_utc: %s; this file is the CURRENT report for the day as of generated_utc; a later rerun (the wrapper reruns the last 3 days) replaces it and resolves pending outcomes." % (day, gen))
+    w("- live rule on this day: %s (derived from the recon's live arm %s; --switch-utc %s agrees). Main paper book %s, peer paper book %s." % (
+        "l1-floor-v4, post-switch" if post else "l1-floor-v2, PRE-SWITCH", arm, args.switch_utc or "absent", main_id, peer_id))
     w("- board: %s sha256 %s; generated_utc %s; tape_through_utc %s; board_version %s" % (args.board, sha256_file(args.board), board.get("generated_utc"), board.get("tape_through_utc"), board.get("board_version")))
-    w("- recon: %s sha256 %s; status %s; generated_utc %s; window %s to %s; book_id %s" % (args.recon, sha256_file(args.recon), recon.get("status"), recon.get("generated_utc"),
-                                                                                       (recon.get("window") or {}).get("from_utc"), (recon.get("window") or {}).get("to_utc"), recon.get("book_id")))
-    mp = xmeta_path if os.path.isfile(xmeta_path) else None
-    w("- live extract: %s sha256 %s; as_of_utc %s; header arm %s%s" % (args.extract, sha256_file(args.extract), iso(xhdr["as_of_ms"]) if xhdr.get("as_of_ms") else "n/a", xhdr.get("arm"),
-                                                                     "; meta sha256 %s" % sha256_file(mp) if mp else "; meta file missing"))
+    w("- recon: %s sha256 %s; status %s; generated_utc %s; window %s to %s; extract as-of %s; book_id %s; live_arm %s; peer %s (flag counts %s)" % (
+        args.recon, sha256_file(args.recon), recon.get("status"), recon.get("generated_utc"), recon["window"].get("from_utc"), recon["window"].get("to_utc"), recon["extract_as_of_utc"],
+        recon.get("book_id"), arm, peer_id, json.dumps(pinfo.get("flag_counts"), sort_keys=True)))
+    w("- inputs read: the board and this one recon JSON only. The osb live extract is not read. Live net, exit reason and stake come from recon rows.")
     sim_off = recon.get("status") != "PASS"
-    w("- paper status: recon %s%s. Paper books: %s (%s, start %s) and %s (%s, start %s), 0.25 row; live stake is 0.75." % (recon.get("status"), " = SIM OFF: not decision-grade" if sim_off else "", BOOK_V2, "v2 current rule",
-                                                                                                                           ba.get("start_instant_utc"), BOOK_V4, "v4", bc.get("start_instant_utc")))
+    w("- paper status: recon %s%s. Paper books %s (main) and %s (peer), 0.25 row; live stake is the recon row's stake_sol (mix stated in section 5)." % (
+        recon.get("status"), " = SIM OFF: not decision-grade" if sim_off else "", main_id, peer_id))
     tape = board.get("tape_through_utc")
     complete = tape is not None and parse_iso(tape) >= d1 + 90 * 60 * 1000
     w("- day coverage: board tape through %s; the day is %s (the board counts a day complete 90 min after its end)." % (tape, "complete on the tape" if complete else "PARTIAL: figures can still change"))
-    rwin = (recon.get("window") or {}).get("to_utc")
-    w("- recon covers the day: %s" % ("yes" if rwin and parse_iso(rwin) >= d1 else "NO, recon window ends %s; sim_only reasons for later signals are not yet known" % rwin))
-    w("- booking: net SOL on the exit (close) UTC day, like the board. Live net = lane ledger net after fees and rent. Paper = flat 15%% fail leg unless marked pressure. Match rule: paper partner by nearest entry instant within +-%d s (no mint is exposed by the board or recon); unmatched = said so." % MATCH_WINDOW_S)
-    w("- board unpriced_entries: %s %s, %s %s (counted, not valued)" % (BOOK_V2, ra.get("unpriced_entries"), BOOK_V4, rc.get("unpriced_entries")))
-    # cross-check of my day sums against the board per_day rows
-    for bid, r, pt in ((BOOK_V2, ra, pa), (BOOK_V4, rc, pc)):
+    w("- booking: net SOL on the exit (close) UTC day, like the board. Live exit instant is derived (board exit of the tid + recon exit_dt_ms). Paper = flat 15% fail leg unless marked pressure.")
+    w("- pairing: recon's own pool-key join (peer_tid, peer_dt_s, peer_flag printed per row); no time-window matching here. Rows whose flag is not %s are left out of the matched-set sums." % PEER_OK)
+    w("- board unpriced_entries: %s %s, %s %s (counted, not valued)" % (main_id, rm.get("unpriced_entries"), peer_id, rp.get("unpriced_entries")))
+    for bid, r, pt in ((main_id, rm, pm), (peer_id, rp, pp)):
         pd = [x for x in r.get("per_day", []) if x.get("day") == day]
         mine = sum(t["net"] for t in pt if t["closed"] and day_of_ms(t["exit_ms"]) == day)
         n_mine = sum(1 for t in pt if t["closed"] and day_of_ms(t["exit_ms"]) == day)
@@ -333,74 +324,107 @@ def build(args, now_utc=None):
     opened_day = [t for t in live if d0 <= t["entry_ms"] < d1]
     w("## 2. Live trades (%s)" % ("v4 after the switch" if post else "v2, pre-switch"))
     w("")
-    th = "| order_id | entry | exit | exit reason | size SOL | net SOL after fees | return % | osb-a tid |\n|---|---|---|---|---|---|---|---|"
+    th = "| order_id | entry (decision) | exit | exit reason | stake SOL | net SOL after fees | return %% | %s tid | peer tid | peer pairing |\n|---|---|---|---|---|---|---|---|---|---|" % main_id
     w("Closed on %s (booked on the exit day): %d, total %s SOL" % (day, len(closed_day), f6(sum(t["net"] for t in closed_day))))
     w("")
-    if closed_day:
-        w(th)
-        for t in closed_day:
-            w(trade_line(t))
-    else:
-        w("(none)")
+    w("\n".join([th] + [trade_line(t) for t in closed_day]) if closed_day else "(none)")
     w("")
-    w("Opened on %s: %d (of which still open now: %d)" % (day, len(opened_day), sum(1 for t in opened_day if not t["closed"])))
+    w("Opened on %s: %d (still open: %d; closed, ledger net missing: %d; closed, exit instant missing: %d)" % (
+        day, len(opened_day), sum(1 for t in opened_day if t["status"] == "open"), sum(1 for t in opened_day if t["status"] == "closed_no_net"), sum(1 for t in opened_day if t["exit_missing"])))
     w("")
-    if opened_day:
-        w(th)
-        for t in opened_day:
-            w(trade_line(t))
-    else:
-        w("(none)")
+    w("\n".join([th] + [trade_line(t) for t in opened_day]) if opened_day else "(none)")
+    w("")
+    fl = {}
+    for t in live:
+        fl[t["peer_flag"]] = fl.get(t["peer_flag"], 0) + 1
+    w("Pairing audit over all %d live trades in the recon window: peer_flag counts %s. Mis-pair rate against the true same-signal peer trade is unmeasured beyond recon's own flags." % (len(live), json.dumps(fl, sort_keys=True)))
     w("")
     # ---- 3 skipped
-    sigs = [s for s in skipped_signals(xrows, recon_rows) if d0 <= s["t_ms"] < d1]
-    w("## 3. Skipped signals (%d)" % len(sigs))
+    skipped = [r for r in recon_rows if r.get("class") == "sim_only" and d0 <= parse_iso(r["entry_utc"]) < d1]
+    w("## 3. Skipped signals (%d)" % len(skipped))
     w("")
     cats = {}
-    for s in sigs:
-        cats[s["cat"]] = cats.get(s["cat"], 0) + 1
-    w("By reason: %s" % (", ".join("%s %d" % (k, v) for k, v in sorted(cats.items())) or "none"))
-    w("Would-have outcome = the paper trade of that book (0.25 stake, flat leg) with the nearest entry within +-%d s. osb-a = v2 paper, osb-ce1 = v4 paper. A drain day appears as reason drain_stop (stop_file, STOP, drain)." % MATCH_WINDOW_S)
+    for r in skipped:
+        c = reason_word(r.get("reason"))[1]
+        cats[c] = cats.get(c, 0) + 1
+    w("Source: recon %s sim_only rows (the main book entered, the live lane did not fill). By reason: %s" % (main_id, ", ".join("%s %d" % (k, v) for k, v in sorted(cats.items())) or "none"))
+    w("Would-have outcome = the main book's own trade (recon net_sim_sol, 0.25 rung) and the peer book's trade joined by recon (flat leg, 0.25 stake). `open or not valued` resolves on a later rerun. A drain day appears as reason executor:stop_file (category drain_stop).")
     w("")
-    if sigs:
-        w("| signal instant | reason | source | osb-a (v2 paper) | osb-ce1 (v4 paper) |\n|---|---|---|---|---|")
-        for s in sigs:
-            a = next((t for t in pa if t["tid"] == s["tid"]), None) if s["tid"] else None
-            a = a or nearest(pa, s["t_ms"])
-            c = nearest(pc, s["t_ms"])
-            w("| %s | %s | %s | %s | %s |" % (iso(s["t_ms"]), s["reason"], s["source"], paper_cell(a), paper_cell(c)))
+    if skipped:
+        w("| signal instant | reason | category | %s would-have | %s (peer) would-have |\n|---|---|---|---|---|" % (main_id, peer_id))
+        for r in skipped:
+            wd, c = reason_word(r.get("reason"))
+            w("| %s | %s | %s | %s %s | %s |" % (r["entry_utc"], wd, c, r.get("tid") or "-", main_cell(r), peer_cell(r)))
     else:
         w("(none)")
+    w("")
+    po = [x for x in recon.get("peer_only", []) if x.get("entry_utc") and d0 <= parse_iso(x["entry_utc"]) < d1]
+    w("Peer-only entries on the day (%s entered, %s took no row on that key): %d" % (peer_id, main_id, len(po)))
+    w("")
+    if po:
+        w("| peer tid | entry | exit | state | net flat | net press |\n|---|---|---|---|---|---|")
+        for x in po:
+            w("| %s | %s | %s | %s | %s | %s |" % (x.get("tid"), x.get("entry_utc"), x.get("exit_utc") or "-", x.get("state"), f6(x.get("net_flat")), f6(x.get("net_press"))))
+        w("")
+    other_live = [r for r in recon_rows if r.get("class") == "live_only" and d0 <= parse_iso(r["entry_utc"]) < d1]
+    w("Live-only rows on the day (host entry with no %s entry): %d" % (main_id, len(other_live)))
     w("")
     # ---- 4 ghosts
-    ghosts = [s for s in sigs if s.get("ghost")]
-    w("## 4. Host-only ghosts (%d)" % len(ghosts))
+    gh = recon.get("host_open_ghosts")
+    hr = recon.get("host_slot_hourly")
+    if gh is None or hr is None:
+        raise Missing("recon has no host_open_ghosts / host_slot_hourly: rerun osb_recon with --peer-book")
+    day_hours = [h for h in hr if d0 <= parse_iso(h["hour_utc"]) < d1]
+    w("## 4. Host-open ghosts (%d open at the recon's extract as-of %s)" % (len(gh), recon["extract_as_of_utc"]))
     w("")
-    w("Rows the host booked in the paper book that no executor reason explains (recon sim_only with reason %s; recon executor_unlisted total %s over its whole window). They are listed so the books stay comparable." % ("/".join(GHOST_REASONS), recon.get("executor_unlisted")))
+    w("A host-open ghost is a host entry the executor never filled (a refusal row or no fill) that the host still counts as open for its 24 h hold, so it takes a max_open slot. Source: recon host_open_ghosts (a snapshot at the as-of instant, not a per-day list) and host_slot_hourly.")
     w("")
-    if ghosts:
-        w("| tid | entry | recon reason | osb-a paper outcome | osb-ce1 paper outcome |\n|---|---|---|---|---|")
-        for s in ghosts:
-            a = next((t for t in pa if t["tid"] == s["tid"]), None)
-            w("| %s | %s | %s | %s | %s |" % (s["tid"], iso(s["t_ms"]), s["recon_reason"], paper_cell(a), paper_cell(nearest(pc, s["t_ms"]))))
+    if gh:
+        w("| order_id | host entry | host open until | sent | executor refusal word | host exit row |\n|---|---|---|---|---|---|")
+        for g in gh:
+            w("| %s | %s | %s | %s | %s | %s |" % (g.get("order_id"), g.get("entry_utc"), g.get("host_open_until_utc"), g.get("sent"), reason_word("executor:" + g["refused_why"])[0] if g.get("refused_why") else "-", g.get("host_exit_row")))
     else:
-        w("(none)")
+        w("(none open at the as-of instant)")
     w("")
+    w("Slot occupancy by UTC hour on %s (ghost spans / executor-filled spans overlapping the hour):" % day)
+    w("")
+    if day_hours:
+        w("| hour | ghost slots | executor-filled slots |\n|---|---|---|")
+        for h in day_hours:
+            w("| %s | %s | %s |" % (h["hour_utc"], h["ghost_open"], h["filled_open"]))
+    else:
+        w("(recon window has no hour of this day)")
+    w("")
+    unx = [r for r in skipped if r.get("reason") in GHOST_REASONS]
+    w("Separate class, not host-open ghosts: recon sim_only rows no executor word explains (reason %s) on the day: %d; recon executor_unlisted over its whole window: %s. "
+      "The lane STOP refusal word `lane_stop_file` is not in recon's executor allow-list, so a lane-STOP drain refusal lands here as `unexplained`." % ("/".join(GHOST_REASONS), len(unx), recon.get("executor_unlisted")))
+    w("")
+    if unx:
+        w("| signal instant | recon reason | %s would-have | peer would-have |\n|---|---|---|---|" % main_id)
+        for r in unx:
+            w("| %s | %s | %s %s | %s |" % (r["entry_utc"], r.get("reason"), r.get("tid") or "-", main_cell(r), peer_cell(r)))
+        w("")
     # ---- 5 head to head
     w("## 5. Head-to-head")
     w("")
-    common = max(parse_iso(ba["start_instant_utc"]), parse_iso(bc["start_instant_utc"]))  # window common to both paper books
+    common = max(parse_iso(bm["start_instant_utc"]), parse_iso(bp["start_instant_utc"]))
     since = switch_ms if post else common
     label = "since switch %s" % args.switch_utc if post else "PRE-SWITCH, from the later paper start %s (common window)" % iso(common)
     live_rule = "live v4" if post else "live v2 (pre-switch)"
+    sk_cache = {}
 
-    def window_rows(ts, lo_ms, hi_ms, by_entry=False):
+    def rows_of(stake):
+        if stake not in sk_cache:
+            sk_cache[stake] = (board_row(board, main_id, stake), board_row(board, peer_id, stake))
+        return sk_cache[stake]
+
+    def window_rows(ts, lo_ms, hi_ms, by_entry):
         out = []
         for t in ts:
             if not t["closed"]:
                 continue
             if by_entry:
-                if t["entry_ms"] < (lo_ms or 0) or t["exit_ms"] >= hi_ms:
+                if t["entry_ms"] < lo_ms or t["exit_ms"] >= hi_ms:
                     continue
             elif not (lo_ms <= t["exit_ms"] < hi_ms):
                 continue
@@ -410,19 +434,46 @@ def build(args, now_utc=None):
     def table(title, lo, hi, by_entry):
         w("### %s" % title)
         w("")
-        w(HDR)
-        sl, sa, sc = (stats(window_rows(x, lo, hi, by_entry)) for x in (live, pa, pc))
-        w("| %s (0.75) | %s |" % (live_rule, stat_cells(sl, press=False)))
-        w("| osb-a v2 paper (0.25) | %s |" % stat_cells(sa))
-        w("| osb-ce1 v4 paper (0.25) | %s |" % stat_cells(sc))
-        w("| osb-a x3, linear scaling, impact not modelled | %s |" % stat_cells(scale(sa, LIVE_STAKE_SCALE)))
-        w("| osb-ce1 x3, linear scaling, impact not modelled | %s |" % stat_cells(scale(sc, LIVE_STAKE_SCALE)))
+        w("Same window, not signal-matched: each series is its own trade set (live trades vs every paper trade the book took), so totals differ by signals, not only by rule.")
         w("")
-        return sl, sa, sc
+        w(HDR)
+        lw = window_rows(live, lo, hi, by_entry)
+        sl, sm, sp = stats(lw), stats(window_rows(pm, lo, hi, by_entry)), stats(window_rows(pp, lo, hi, by_entry))
+        mix = {}
+        for t in lw:
+            mix["%.4g" % t["stake"]] = mix.get("%.4g" % t["stake"], 0) + 1
+        w("| %s (stake mix %s) | %s |" % (live_rule, json.dumps(mix, sort_keys=True), stat_cells(sl, press=False)))
+        w("| %s paper (0.25) | %s |" % (main_id, stat_cells(sm)))
+        w("| %s paper (0.25) | %s |" % (peer_id, stat_cells(sp)))
+        for stake in (0.5, 1.0):
+            a, b = rows_of(stake)
+            for bid, r in ((main_id, a), (peer_id, b)):
+                st = stats(window_rows(paper_trades(r), lo, hi, by_entry)) if r else {"n": 0}
+                w("| %s paper board row %.2g (priced by the board, impact per board) | %s |" % (bid, stake, stat_cells(st)))
+        w("| %s x3, linear scaling, impact not modelled | %s |" % (main_id, stat_cells(scale(sm, 3))))
+        w("| %s x3, linear scaling, impact not modelled | %s |" % (peer_id, stat_cells(scale(sp, 3))))
+        w("")
+        return sl, sm, sp
+
+    def matched_set(title, lo, hi, by_entry):
+        """live trades closed with a recon peer (flag ok, peer closed) and a main-book sim net: the same signals, summed over the same set"""
+        ts = [t for t in window_rows(live, lo, hi, by_entry) if t["peer_flag"] == PEER_OK and t["peer_state"] == "closed" and t["peer_net"] is not None and t["sim_net"] is not None]
+        skipped_n = sum(1 for t in window_rows(live, lo, hi, by_entry)) - len(ts)
+        sl = sum(t["net"] for t in ts)
+        sm = sum(t["sim_net"] for t in ts)
+        pk = sum(t["peer_net"] for t in ts)
+        ps = sum(t["peer_net"] * t["stake"] / PAPER_STAKE for t in ts)
+        w("- %s, matched set (live trade vs its peer by recon peer_tid; flag %s, peer closed, main sim net present): n %d (closed live trades left out: %d). %s %s SOL (live stake mix); "
+          "%s sim at the live stake rung %s SOL; %s peer at 0.25 %s SOL, peer scaled linearly to the live stake (impact not modelled) %s SOL; live minus main sim %s; live minus peer scaled %s." % (
+              title, PEER_OK, len(ts), skipped_n, live_rule, f6(sl), main_id, f6(sm), peer_id, f6(pk), f6(ps), f6(sl - sm), f6(sl - ps)))
+        return len(ts), sl, sm, ps
 
     table("Day %s (rows closed that UTC day)" % day, d0, d1, False)
-    lo = since
-    sl, sa, sc = table("Cumulative %s; entries at or after the start, closed by the end of %s" % (label, day), lo, d1, True)
+    matched_set("day %s" % day, d0, d1, False)
+    w("")
+    sl, sm, sp = table("Cumulative %s; entries at or after the start, closed by the end of %s" % (label, day), since, d1, True)
+    nm, ml, mm, mp = matched_set("cumulative", since, d1, True)
+    w("")
     # ---- 6 checkpoint
     w("## 6. Checkpoint line (values only, no decision)")
     w("")
@@ -444,13 +495,14 @@ def build(args, now_utc=None):
                 f6(v4_per_day), span_days, f6(args.baseline_sol_per_day), f6(v4_per_day - args.baseline_sol_per_day)))
     else:
         w("- test 1: n/a pre-switch (baseline given: %s)" % (f6(args.baseline_sol_per_day) if args.baseline_sol_per_day is not None else "not given"))
-    la, a3 = sl.get("total"), sa.get("total")
-    w("- test 2 (live %s vs osb-a shadow, same window and same signals): live %s SOL (n %d); osb-a 0.25 %s SOL (n %d), x3 %s SOL; live minus osb-a x3 %s" % (
-        "v4" if post else "v2", f6(la), sl["n"], f6(a3), sa["n"], f6(a3 * LIVE_STAKE_SCALE if a3 is not None else None), f6(la - a3 * LIVE_STAKE_SCALE if la is not None and a3 is not None else None)))
-    ct, at = sc.get("total"), sa.get("total")
-    w("- test 3 (osb-ce1 vs osb-a, same window, 0.25 row): osb-ce1 %s SOL (n %d); osb-a %s SOL (n %d); difference %s" % (f6(ct), sc["n"], f6(at), sa["n"], f6(ct - at if ct is not None and at is not None else None)))
+    la, a3 = sl.get("total"), sm.get("total")
+    w("- test 2 (live %s vs %s, same window, NOT signal-matched): live %s SOL (n %d); %s 0.25 %s SOL (n %d), x3 %s SOL (linear). Signal-matched version: the matched-set line above (n %d, live minus main sim %s)." % (
+        "v4" if post else "v2", main_id, f6(la), sl["n"], main_id, f6(a3), sm["n"], f6(a3 * 3 if a3 is not None else None), nm, f6(ml - mm)))
+    ct, at = sp.get("total"), sm.get("total")
+    w("- test 3 (%s vs %s, same window, not signal-matched, 0.25 row): %s %s SOL (n %d); %s %s SOL (n %d); difference %s" % (
+        peer_id, main_id, peer_id, f6(ct), sp["n"], main_id, f6(at), sm["n"], f6(ct - at if ct is not None and at is not None else None)))
     w("")
-    w("Not read: exit-time order books, impact at 0.75 (the x3 rows are linear), anything on a live dir or the wallet. %s" % BANNER)
+    w("Not read: the osb live extract, exit-time order books, impact at live size (the x3 rows are linear), anything on a live dir or the wallet. %s" % BANNER)
     return "\n".join(L) + "\n", rc_code
 
 
@@ -465,21 +517,23 @@ def atomic_write(path, text):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--day", required=True, help="UTC day YYYY-MM-DD")
-    ap.add_argument("--switch-utc", default=None, help="ISO instant of the v2 -> v4 live switch; absent = pre-switch")
+    ap.add_argument("--switch-utc", default=None, help="ISO instant of the v2 -> v4 live switch; absent = pre-switch. Cross-checked against the recon's live arm: disagreement refuses")
     ap.add_argument("--out", required=True)
     ap.add_argument("--baseline-sol-per-day", type=float, default=None, help="live v2 SOL/day over the 7 complete days before the drain start")
     ap.add_argument("--board", default=DEFAULT_BOARD)
-    ap.add_argument("--recon", default=DEFAULT_RECON)
-    ap.add_argument("--extract", default=DEFAULT_EXTRACT)
+    ap.add_argument("--recon", default=None, help="default: recon/hourly/recon.json before the switch, recon/hourly-v4/recon.json when --switch-utc is at or before the day start")
+    ap.add_argument("--lag-s", type=int, default=LAG_S, help="the recon's extract as-of and window end must be at or after day end + this")
     ap.add_argument("--generated-utc", default=None, help="test hook")
     a = ap.parse_args(argv)
     try:
-        d0, _ = day_bounds(a.day)
+        day_bounds(a.day)
         if a.switch_utc:
             parse_iso(a.switch_utc)
     except ValueError:
         print("bad --day or --switch-utc", file=sys.stderr)
         return 2
+    if a.recon is None:
+        a.recon = default_recon(a.day, a.switch_utc)
     text, code = build(a, a.generated_utc)
     try:
         atomic_write(a.out, text)
