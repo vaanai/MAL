@@ -229,15 +229,15 @@ def test_v_is_in_q_and_state_after_print_is_next_pre_trade_state():
     t = P.simulate(ps, KNOWN, CELL_TIME, 0.25, 0, SEND)
     e = ps.first_at_or_after(int(round((-(-KNOWN // 1000) + 6.9) * 1000)))
     Qe, Be, _ = ps.after(e)
-    sj = ps.last_at_or_before(KNOWN)
+    sj = ps.last_known_by(KNOWN)
     s = ps.after(sj)
     due = ps.bt[e] * 1000 + 3600_000 + 550
     k = ps.first_at_or_after(due)
-    Qx, Bx, _ = ps.state(k)
+    Qx, Bx, _ = ps.after(k)                                            # apply the print, then our sell (same convention as the entry)
     want, filled = A.round_trip(0.25e9, Qe, Be, s[0] / s[1], Qx, Bx, send=SEND)
     assert t["pnl"] == pytest.approx(float(want)) and t["filled"] == bool(filled)
     # with V = 0 the same trade would price differently (V is part of Q)
-    want0, _ = A.round_trip(0.25e9, Qe - ps.v[e + 1], Be, (s[0] - ps.v[sj + 1]) / s[1], Qx - ps.v[k], Bx, send=SEND)
+    want0, _ = A.round_trip(0.25e9, Qe - ps.v[e + 1], Be, (s[0] - ps.v[sj + 1]) / s[1], Qx - ps.v[k + 1], Bx, send=SEND)
     assert float(want0) != float(want)
 
 

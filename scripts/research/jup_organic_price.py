@@ -419,6 +419,11 @@ class PoolSeries:
     def last_at_or_before(self, t_ms):
         return self.first_at_or_after(t_ms + 1) - 1
 
+    def last_known_by(self, known_ms):
+        """last print whose WHOLE second is over at known_at: (bt + 1) * 1000 <= known_ms. A print stamped with the second in which known_at falls may be up to 999 ms
+        after it, so it is not known yet (QP N1)."""
+        return self.first_at_or_after(known_ms - 999) - 1
+
     def pressure(self, e):
         """ssb = buys in the landing slot, nearby = buy lamports over slots [x - round(2/SLOT_S), x] (mint_states, tools/arena_stack.py:104-107)."""
         x = self.slot[e]
@@ -433,7 +438,7 @@ class PoolSeries:
 def classify_variant(ps, known_ms):
     """-> ('b'|'a'|None, reason). Reserve state at the last print before known_at only (a reserve state, not an outcome).
     b: real quote vault > 0.5 SOL. a: FLOOR-universe pool: real vault <= 0.5 SOL, V in the band, alive (a print within 6 h), age >= 24 h (already an event filter)."""
-    j = ps.last_at_or_before(known_ms)
+    j = ps.last_known_by(known_ms)
     if j < 0:
         return None, "no_prior_print"
     st = ps.after(j)
@@ -460,7 +465,7 @@ def simulate(ps, known_ms, cell, stake_sol, delay_s=0, send=SEND_LAMPORTS_DEFAUL
     e = ps.first_at_or_after(t_entry_ms)
     if e >= ps.n or ps.bt[e] * 1000 > t_entry_ms + ENTRY_WINDOW_S * 1000:
         return {"skip": "no_fill"}
-    sj = ps.last_at_or_before(known_ms)
+    sj = ps.last_known_by(known_ms)
     spot_st = ps.after(sj) if sj >= 0 else None
     ent = ps.after(e)
     if spot_st is None or ent is None:
@@ -474,7 +479,7 @@ def simulate(ps, known_ms, cell, stake_sol, delay_s=0, send=SEND_LAMPORTS_DEFAUL
     ssb, nearby = ps.pressure(e)
     rec = {"entry_bt": ps.bt[e], "entry_slot": ps.slot[e], "ssb": ssb, "nearby": nearby, "fee_seg_in": seg_in["name"]}
     if not bool(filled):
-        return dict(rec, pnl=float(pnl), filled=False, exit="guarded", label="guarded", exit_bt=ps.bt[e])
+        return dict(rec, pnl=float(pnl), filled=False, exit="guarded", label="guarded", exit_bt=ps.bt[e], exit_ms=ps.bt[e] * 1000)
     f = float(fee_ppm_seg(seg_in, Qe, Be))
     net = stake * (1 - f / 1e6)
     tok = Be * net / (Qe + net)
@@ -502,8 +507,8 @@ def simulate(ps, known_ms, cell, stake_sol, delay_s=0, send=SEND_LAMPORTS_DEFAUL
     else:
         reason, t_exit = "time", due_ms + lag_ms
     k = ps.first_at_or_after(t_exit)
-    while k < ps.n and ps.state(k) is None:
-        k += 1                             # exit lands on the next print that carries V
+    while k < ps.n and ps.after(k) is None:
+        k += 1                             # exit lands on the next print whose after-state carries V
     label = None
     if k >= ps.n:
         # no later print: mark at the last print (derived state after it), labelled
@@ -513,7 +518,7 @@ def simulate(ps, known_ms, cell, stake_sol, delay_s=0, send=SEND_LAMPORTS_DEFAUL
             return dict(rec, skip="v_missing")
         exit_bt = ps.bt[-1]
     else:
-        xs = ps.state(k)
+        xs = ps.after(k)                   # the same convention as the entry: apply the print, THEN our sell (QP/reviewer 5); no sell lands before the print
         exit_bt = ps.bt[k]
     Qx, Bx, _ = xs
     seg_out = segment_at(sch, exit_bt)
@@ -521,7 +526,7 @@ def simulate(ps, known_ms, cell, stake_sol, delay_s=0, send=SEND_LAMPORTS_DEFAUL
         pnl, filled = A.round_trip(stake, Qe, Be, spot, Qx, Bx, send=send)
     if any(a < exit_bt * 1000 and b > ps.bt[e] * 1000 for a, b in gaps):
         label = (label + "+gap_in_hold") if label else "gap_in_hold"
-    return dict(rec, pnl=float(pnl), filled=bool(filled), exit=reason, label=label, exit_bt=exit_bt, fee_seg_out=seg_out["name"])
+    return dict(rec, pnl=float(pnl), filled=bool(filled), exit=reason, label=label, exit_bt=exit_bt, exit_ms=t_exit, fee_seg_out=seg_out["name"])
 
 
 # ---------------------------------------------------------------- events: filters, refractory
@@ -648,7 +653,7 @@ def floor_positions(ps, created_ms, lo_ms, hi_ms, send, tape_end_ms, gaps, sched
         t = simulate(ps, t_ms, FLOOR_CELL, L1.STAKE_SOL, 0, send, tape_end_ms, gaps, schedule, entry_leg_s=FLOOR_ENTRY_LEG_S)
         if "skip" in t or not t.get("filled"):
             continue
-        end = None if (t.get("label") or "").startswith("open_at_ceiling") else t["exit_bt"] * 1000
+        end = None if (t.get("label") or "").startswith("open_at_ceiling") else t["exit_ms"]
         pos.append((t_ms, end))
         busy_until = end if end is not None else 1 << 62
     return pos
