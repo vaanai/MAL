@@ -152,3 +152,29 @@ def test_through_the_kit_short_holds_equal_base_and_extra_is_opt_in(tape):  # no
     assert set(ex["stake_0_75"]) == {"total|flat", "total|press", "sc|flat", "sc|press"} and ex["slot_hours"]["total"] > 0
     assert ex["stake_0_75"]["total|flat"]["n"] == base["stats"]["1.9|total|rent0|flat"]["n"]
     assert go(ScriptRule(script), report_extra=True)["extra"] == ex
+
+
+def test_block_edge_exclusion_is_decided_on_the_base_exit_in_both_cells(tape, monkeypatch):
+    """QP item 4 of #1539: an entry whose base (24 h cap) exit would cross the block end is excluded under base; backrun20 must exclude the SAME entry even when a buy lets it exit before the edge."""
+    from tools.test_arena_screen import own_slots
+
+    rows, files = tape
+    monkeypatch.setattr(S, "BACKRUN_FROM_S", 20)  # 20 s instead of 20 h, so a 120 s hold on the 3-hour synthetic block can fire
+    sl = own_slots(rows, "A", 2, 7000, 8995)
+    x = max(s for s in sl if s <= sl[-1] - 200)  # the 120 s cap (300 slots) is past the pool's last print; a buy 50+ slots after x exists
+    vm = S.VMap([{POOLS[k]: float(v) for k, v in V_OF.items()}])
+    script = [(POOLS["A"], x, S.ExitSpec(120))]
+
+    def go(rule):
+        scr = S.Screen(rule, min_attempts_per_day=0.0)
+        scr.run_block(0, "explore-0814", S.iter_hours(files, "synthetic", "backfill", vm))
+        return scr
+
+    base = go(ScriptRule(script))
+    assert base.counters["excluded_block_edge"] == 1 and not base.acc[0]
+    # control: the same entry, no edge (the predicate does fire on this pool before the edge), is an event exit
+    ctl = go(S.apply_exit_policy(ScriptRule([(POOLS["A"], sl[0], S.ExitSpec(120))]), "backrun20"))
+    assert ctl.counters["exit_fire_events"] == 1
+    bk = go(S.apply_exit_policy(ScriptRule(script), "backrun20"))
+    assert bk.counters["exit_fire_events"] == 1  # it did fire before the edge ...
+    assert bk.counters["excluded_block_edge"] == 1 and not bk.acc[0]  # ... and is excluded all the same, as base

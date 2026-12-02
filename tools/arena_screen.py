@@ -1451,6 +1451,7 @@ class Screen:
         sps_of = lambda h: 1.0 / rate[int(h)]  # noqa: E731
         c = self.counters
         rows: list[tuple] = []
+        base_xs: list[int] = []  # per row: the BASE policy's exit decision slot when the spec is backrun20's (block-edge exclusion is decided on it), else -1
         for ci in sorted({t[0] for t in s.trigs}):
             nxt = -1
             for _, slot, hi, spec, pos in sorted((t for t in s.trigs if t[0] == ci), key=lambda t: t[1]):
@@ -1460,6 +1461,7 @@ class Screen:
                         self._resolve(pos, a, pp, bi, set_nxt=False)
                     c["hold_clamped"] += pos.clamped
                     rows.append((ci, slot, hi, pos.xs, pos.why))
+                    base_xs.append(_price_exit(a, pp, slot, ExitSpec(spec.hold_s, spec.tp, spec.sl, spec.trail), rate[hi], sps_of(hi))[0] if spec.exit_fire is backrun_fire else -1)
                     continue
                 if slot < nxt:
                     c["overlap_dropped"] += 1
@@ -1468,6 +1470,7 @@ class Screen:
                 c["hold_clamped"] += clamped
                 nxt = xs + int(np.rint(self.cells[ci].cooldown_s * rate[hi]))
                 rows.append((ci, slot, hi, xs, why))
+                base_xs.append(-1)
         if not rows:
             return
         R = np.array(rows, np.int64)
@@ -1483,6 +1486,12 @@ class Screen:
         late = has & (a["sl"][np.minimum(jx, n - 1)] >= need + GRACE)
         nop = ~has
         excl = nop & (need + GRACE > seg_end)
+        bx = np.array(base_xs, np.int64)
+        if (bx >= 0).any():  # backrun20: exclude exactly the entries the base policy excludes (its tp / 24 h exit crossing the block end), never decided on the earlier event exit
+            hb = np.clip(np.searchsorted(mins, bx, "right") - 1, 0, len(mins) - 1)
+            sps_b = np.array([sps_of(hours[h]) for h in hb])
+            need_b = np.maximum(bx + D + F.exit_lag_vec(sps_b) + 1, sd + D + F.k_slots_vec(LAT_DECIDING, sps_d, "ceil") + 1)
+            excl = np.where(bx >= 0, (np.searchsorted(a["sl"], need_b, "left") >= n) & (need_b + GRACE > seg_end), excl)
         for i in np.flatnonzero(late):  # the engine derived these from the rows before `need` (the clock passed need + GRACE with no print): redo on the truncated history
             sub = {k: v[: jx[i]] for k, v in a.items()}
             one = pool_states(sub, sd[i:i + 1], sps_d[i:i + 1], xs[i:i + 1], sps_x[i:i + 1])
