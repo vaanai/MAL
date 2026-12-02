@@ -39,7 +39,7 @@ EXIT_WORDS = ("tp_1.5x", "time_24h", "time_stop", "time_stop_backstop", "sl_back
 # recon sim_only reason words (fixed list); executor:<word> -> category. The drain mechanism: the wallet-wide STOP / halt file refuses with `stop_file`, the lane STOP
 # refuses with `lane_stop_file` (floor_lane_executor._lane_pre_buy). osb_recon's executor allow-list carries both words since this PR; a recon written by an older osb_recon shows a lane-STOP
 # drain refusal as `unexplained` (disclosed in section 4).
-EXEC_CATS = {"stop_file": "drain_stop", "lane_stop_file": "drain_stop", "lane_full": "max_open", "lane_daily_stop": "daily_stop", "wallet_floor": "wallet_floor", "gap_hold": "gap_hold",
+EXEC_CATS = {"stop_file": "drain_stop", "lane_stop_file": "drain_stop", "halt_file": "drain_stop", "lane_full": "max_open", "lane_daily_stop": "daily_stop", "wallet_floor": "wallet_floor", "gap_hold": "gap_hold",
              "stale_decision": "stale_decision", "canary_expired": "canary_expired", "a3_pause": "a3_pause", "lane_budget": "lane_budget", "latched": "latched"}
 OTHER_REASONS = ("restart_lockout", "host_down_no_row", "unexplained", "feed_gap_mismatch", "timing_edge", "buy_not_landed", "superset_violation", "duplicate_key")
 BANNER = ("paper sim; SIM OFF (recon FAIL) where the recon status says so; below decision-grade; not a gate read; "
@@ -152,7 +152,6 @@ HDR = "| series | n closed | total SOL | SOL/trade | win rate | median hold | ma
 
 
 
-HDR = "| series | n closed | total SOL | SOL/trade | win rate | median hold | max drawdown SOL | return %/trade | total SOL (pressure leg) |\n|---|---|---|---|---|---|---|---|---|"
 
 
 def reason_word(raw):
@@ -258,7 +257,10 @@ def _build(args, now_utc):
     board = load_json(args.board, "board", BOARD_SCHEMA)
     switch_ms = parse_iso(args.switch_utc) if args.switch_utc else None
     if switch_ms is not None and d0 < switch_ms < d1:
-        # switch day: two parts in one file, each against its own recon
+        # switch day: two parts in one file, each against its own recon. Both paths must be given: no default is used on a switch day
+        if not (args.recon_v2 and args.recon_v4):
+            raise Missing("switch day %s: both --recon-v2 and --recon-v4 must be given (no default recon is used on a switch day); got recon-v2 %s, recon-v4 %s" % (
+                day, args.recon_v2 or "absent", args.recon_v4 or "absent"))
         a_lines, a_rc = _part(args, board, day, d0, switch_ms, False, switch_ms, pick_recon(args, False), now_utc, True)
         b_lines, b_rc = _part(args, board, day, switch_ms, d1, True, switch_ms, pick_recon(args, True), now_utc, True)
         gen = now_utc or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -297,6 +299,9 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
         raise Missing("recon has no peer join for %s (peer.book_id %r): rerun osb_recon with --peer-book" % (peer_id, pinfo.get("book_id")))
     as_of = parse_iso(recon["extract_as_of_utc"])
     rwin_to = parse_iso(recon["window"]["to_utc"])
+    rwin_from = parse_iso(recon["window"]["from_utc"])
+    if rwin_from > d0:
+        raise Missing("recon window starts at %s, after the part start %s: it does not cover the part" % (recon["window"]["from_utc"], iso(d0)))
     need = d1 + args.lag_s * 1000
     if as_of < need or rwin_to < need:
         raise Missing("recon is stale for %s%s: extract as-of %s, window end %s, needs both at or after %s (part end + %d s)" % (day, "" if full_day else " [%s, %s)" % (iso(d0), iso(d1)), recon["extract_as_of_utc"], recon["window"]["to_utc"], iso(need), args.lag_s))
@@ -323,9 +328,9 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
     w("- live rule on this day: %s (derived from the recon's live arm %s; --switch-utc %s agrees). Main paper book %s, peer paper book %s." % (
         "l1-floor-v4, post-switch" if post else "l1-floor-v2, PRE-SWITCH", arm, args.switch_utc or "absent", main_id, peer_id))
     w("- board: %s sha256 %s; generated_utc %s; tape_through_utc %s; board_version %s" % (args.board, sha256_file(args.board), board.get("generated_utc"), board.get("tape_through_utc"), board.get("board_version")))
-    w("- recon: %s sha256 %s; status %s; generated_utc %s; window %s to %s; extract as-of %s; book_id %s; live_arm %s; peer %s (flag counts %s)" % (
+    w("- recon: %s sha256 %s; status %s; generated_utc %s; window %s to %s; extract as-of %s; book_id %s; live_arm %s; peer %s (flag counts %s; peer entries with no usable time, whole peer book not only the window: %s)" % (
         args.recon, sha256_file(args.recon), recon.get("status"), recon.get("generated_utc"), recon["window"].get("from_utc"), recon["window"].get("to_utc"), recon["extract_as_of_utc"],
-        recon.get("book_id"), arm, peer_id, json.dumps(pinfo.get("flag_counts"), sort_keys=True)))
+        recon.get("book_id"), arm, peer_id, json.dumps(pinfo.get("flag_counts"), sort_keys=True), pinfo.get("peer_skipped_no_time")))
     w("- inputs read: the board and this one recon JSON only. The osb live extract is not read. Live net, exit reason and stake come from recon rows.")
     sim_off = recon.get("status") != "PASS"
     w("- paper status: recon %s%s. Paper books %s (main) and %s (peer), 0.25 row; live stake is the recon row's stake_sol (mix stated in section 5)." % (
@@ -555,39 +560,86 @@ def atomic_write(path, text):
     os.replace(tmp, path)
 
 
+class _ArgError(Exception):
+    pass
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise _ArgError(message)
+
+
+def _incomplete_text(day, why):
+    return refuse(day or "unknown day", why)[0]
+
+
+def _safe_write(out, text):
+    try:
+        atomic_write(out, text)
+        return True
+    except OSError as e:
+        print("cannot write the report file: %s" % type(e).__name__, file=sys.stderr)
+        return False
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = _Parser(description=__doc__.split("\n")[0])
     ap.add_argument("--day", required=True, help="UTC day YYYY-MM-DD")
     ap.add_argument("--switch-utc", default=None, help="ISO instant of the v2 -> v4 live switch; absent = pre-switch. Cross-checked against the recon's live arm: disagreement refuses")
     ap.add_argument("--out", required=True)
     ap.add_argument("--baseline-sol-per-day", type=float, default=None, help="live v2 SOL/day over the 7 complete days before the drain start")
     ap.add_argument("--board", default=DEFAULT_BOARD)
-    ap.add_argument("--recon", default=None, help="single-recon override for one side (default: recon/hourly/recon.json before the switch, recon/hourly-v4/recon.json when --switch-utc is at or before the day start). Not usable on a switch day unless both sides agree: use --recon-v2 / --recon-v4")
-    ap.add_argument("--recon-v2", default=None, help="the pre-switch recon (main osb-a, peer osb-ce1, live arm l1-floor-v2); default %s" % DEFAULT_RECON_PRE)
-    ap.add_argument("--recon-v4", default=None, help="the post-switch recon (main osb-ce1, peer osb-a, live arm l1-floor-v4); default %s" % DEFAULT_RECON_POST)
+    ap.add_argument("--recon", default=None, help="single-recon override for one side (default: recon/hourly/recon.json before the switch, recon/hourly-v4/recon.json when --switch-utc is at or before the day start). Refused on a switch day: give --recon-v2 and --recon-v4")
+    ap.add_argument("--recon-v2", default=None, help="the pre-switch recon (main osb-a, peer osb-ce1, live arm l1-floor-v2); default %s (not used on a switch day)" % DEFAULT_RECON_PRE)
+    ap.add_argument("--recon-v4", default=None, help="the post-switch recon (main osb-ce1, peer osb-a, live arm l1-floor-v4); default %s (not used on a switch day)" % DEFAULT_RECON_POST)
     ap.add_argument("--lag-s", type=int, default=LAG_S, help="the recon's extract as-of and window end must be at or after day end + this")
     ap.add_argument("--generated-utc", default=None, help="test hook")
-    a = ap.parse_args(argv)
+    argv_l = list(sys.argv[1:] if argv is None else argv)
+    # the day and out are needed to name a reason even when argparse fails: pick them out by hand
+    def _pick(flag):
+        for k, v in enumerate(argv_l):
+            if v == flag and k + 1 < len(argv_l):
+                return argv_l[k + 1]
+            if v.startswith(flag + "="):
+                return v.split("=", 1)[1]
+        return None
+    day_hint, out_hint = _pick("--day"), _pick("--out")
     try:
-        day_bounds(a.day)
-        if a.switch_utc:
-            parse_iso(a.switch_utc)
-    except ValueError:
-        print("bad --day or --switch-utc", file=sys.stderr)
+        try:
+            a = ap.parse_args(argv_l)
+        except _ArgError as e:
+            print("argument error: %s" % e, file=sys.stderr)
+            if out_hint:
+                _safe_write(out_hint, _incomplete_text(day_hint, "argument error (%s)" % str(e)[:160]))
+            return 2
+        except SystemExit as e:
+            if e.code not in (0, None) and out_hint:
+                _safe_write(out_hint, _incomplete_text(day_hint, "argument error (argparse exit %s)" % e.code))
+            return e.code if isinstance(e.code, int) else 2
+        try:
+            d0, d1 = day_bounds(a.day)
+            sw = parse_iso(a.switch_utc) if a.switch_utc else None
+        except ValueError:
+            msg = "bad --day or --switch-utc (day %r, switch %r)" % (a.day, a.switch_utc)
+            print(msg, file=sys.stderr)
+            _safe_write(a.out, _incomplete_text(a.day, msg))
+            return 2
+        if a.recon is not None and sw is not None and d0 < sw < d1:
+            msg = "--recon cannot serve a switch day: give --recon-v2 and --recon-v4"
+            print(msg, file=sys.stderr)
+            _safe_write(a.out, _incomplete_text(a.day, msg))
+            return 2
+        text, code = build(a, a.generated_utc)
+    except Exception as e:  # last resort: never leave an empty file
+        msg = "tool failed (%s: %s)" % (type(e).__name__, str(e)[:120])
+        print(msg, file=sys.stderr)
+        if out_hint:
+            _safe_write(out_hint, _incomplete_text(day_hint, msg))
         return 2
-    if a.recon is not None and a.switch_utc and day_bounds(a.day)[0] < parse_iso(a.switch_utc) < day_bounds(a.day)[1]:
-        print("--recon cannot serve a switch day: give --recon-v2 and --recon-v4", file=sys.stderr)
-        return 2
-    if a.recon is None and not (a.recon_v2 or a.recon_v4):
-        a.recon = default_recon(a.day, a.switch_utc)
-    text, code = build(a, a.generated_utc)
-    try:
-        atomic_write(a.out, text)
-    except OSError as e:
-        print("cannot write %s: %s" % (a.out, type(e).__name__), file=sys.stderr)
+    if not _safe_write(a.out, text):
         return 2
     if code:
-        print("exit %d: see the report text (%s)" % (code, a.out), file=sys.stderr)
+        print("exit %d: the reason is in the output file" % code, file=sys.stderr)
     return code
 
 

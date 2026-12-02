@@ -349,3 +349,88 @@ def test_drain_day_lane_stop_file_shows_as_drain_skip_with_both_would_haves(tmp_
     assert rc == 0 and "drain_stop 2" in t and "Drain skips (STOP-file refusals) in this part: 2" in t
     row = [l for l in t.splitlines() if l.startswith("| 2026-12-01T20:00:00Z | executor:lane_stop_file")][0]
     assert "drain_stop" in row and "+0.020000" in row and "+0.040000" in row
+
+
+# ---- round 3: switch day needs both recon paths; no empty INCOMPLETE file; wrapper DAY parsing
+def test_switch_day_without_both_recon_paths_is_incomplete_not_a_default(tmp_path, monkeypatch):
+    base = switch_day_inputs(tmp_path)
+    # patch the defaults to the fixture files: they must still NOT be used on a switch day
+    monkeypatch.setattr(R, "DEFAULT_RECON_PRE", str(tmp_path / "recon-v2.json"))
+    monkeypatch.setattr(R, "DEFAULT_RECON_POST", str(tmp_path / "recon-v4.json"))
+    for drop in (["--recon-v2", base[3]], ["--recon-v4", base[5]], ["--recon-v2", base[3], "--recon-v4", base[5]]):
+        keep = [] if len(drop) == 4 else (["--recon-v4", base[5]] if drop[0] == "--recon-v2" else ["--recon-v2", base[3]])
+        rc, t = run(tmp_path, ["--board", base[1]], keep + ["--switch-utc", SW_MID])
+        assert rc == 2 and "INCOMPLETE" in t and "both --recon-v2 and --recon-v4 must be given" in t
+
+
+def test_recon_window_must_cover_the_part_start(tmp_path):
+    b, rr = fixture_pre()
+    r = recon(rr)
+    r["window"] = dict(r["window"], from_utc="2026-12-01T06:00:00Z")
+    base = write(tmp_path, b, r)
+    rc, t = run(tmp_path, ["--board", base[1], "--recon", base[3]])
+    assert rc == 2 and "does not cover the part" in t
+
+
+def _tool(tmp_path, args):
+    out = tmp_path / "o.md"
+    p = subprocess.run([sys.executable, "-B", os.path.join(REPO, "tools/floor_v4_vs_current_report.py"), "--out", str(out), *args], capture_output=True, text=True)
+    return p, out
+
+
+def test_tool_early_failures_write_a_reason_never_an_empty_file(tmp_path):
+    for args, word in ((["--day", "2026-12-01", "--switch-utc", "2026-12-0XT00:00:00Z"], "bad --day or --switch-utc"),
+                       (["--day", "2026-12-01", "--switch-utc", SW_MID, "--recon", "x.json"], "--recon cannot serve a switch day"),
+                       (["--day", "2026-12-01", "--no-such-flag"], "argument error"),
+                       (["--day", "2026-12-01", "--lag-s", "abc"], "argument error")):
+        p, out = _tool(tmp_path, args)
+        assert p.returncode == 2 and "Traceback" not in p.stderr, p.stderr
+        t = out.read_text()
+        assert t and "INCOMPLETE" in t and word in t
+        out.unlink()
+
+
+def test_tool_uncaught_exception_writes_a_reason(tmp_path, monkeypatch):
+    out = tmp_path / "o.md"
+    monkeypatch.setattr(R, "build", lambda a, n=None: (_ for _ in ()).throw(RuntimeError("boom")))
+    rc = R.main(["--day", D1, "--out", str(out)])
+    assert rc == 2 and "INCOMPLETE" in out.read_text() and "RuntimeError" in out.read_text()
+
+
+WRAP = os.path.join(REPO, "scripts/ops/floor-v4-report-daily.sh")
+
+
+def _wrap(tmp_path, args, **env_over):
+    outdir = tmp_path / "p1"
+    outdir.mkdir(exist_ok=True)
+    env = dict(os.environ, OUTDIR=str(outdir), PY=sys.executable, REPO=REPO)
+    env.update(env_over)
+    p = subprocess.run(["sh", WRAP, *args], env=env, capture_output=True, text=True)
+    return p, outdir
+
+
+def test_wrapper_flags_without_day_defaults_to_yesterday(tmp_path):
+    p, outdir = _wrap(tmp_path, ["--board", str(tmp_path / "none.json"), "--recon", str(tmp_path / "none2.json")])
+    names = [x.name for x in outdir.iterdir()]
+    assert p.returncode == 2 and "date:" not in p.stderr
+    assert len(names) == 3 and all(n.endswith("-INCOMPLETE.md") for n in names)
+    assert all((outdir / n).stat().st_size > 0 for n in names)
+
+
+def test_wrapper_refuses_a_bad_day_with_a_reason_file(tmp_path):
+    p, outdir = _wrap(tmp_path, ["2026-13-45", "--recon", "x"])
+    files = list(outdir.iterdir())
+    assert p.returncode == 2 and len(files) == 1 and "INCOMPLETE" in files[0].name
+    assert "valid date" in files[0].read_text()
+
+
+def test_wrapper_missing_interpreter_and_tool_failure_leave_a_reason(tmp_path):
+    p, outdir = _wrap(tmp_path, [D1, "--recon", "x"], PY="/bin/false")
+    files = sorted(outdir.iterdir())
+    assert p.returncode == 1 and len(files) == 3
+    assert all(f.stat().st_size > 0 and "exited 1 before it wrote" in f.read_text() for f in files)
+    # a bad --switch-utc through the real tool: the tool's own reason is kept
+    (tmp_path / "p2").mkdir()
+    p, outdir = _wrap(tmp_path / "p2", [D1, "--switch-utc", "2026-12-0XT00:00:00Z"])
+    files = list(outdir.iterdir())
+    assert p.returncode == 2 and files and all("bad --day or --switch-utc" in f.read_text() for f in files)

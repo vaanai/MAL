@@ -81,7 +81,7 @@ FLAT_FAIL_ASSUMED = 0.15
 STAKE_TOL = 1e-6
 FILLED_TOKEN_SOURCES = ("meta", "ata_balance")
 STALE_MS = B.STALE_MS
-EXEC_EXACT = ("lane_full", "lane_daily_stop", "wallet_floor", "gap_hold", "stale_decision", "canary_expired", "stop_file", "lane_stop_file")  # lane_stop_file: the DEC-035 lane STOP refusal word (tools/floor_lane_executor.py _lane_pre_buy returns it when lane.stop_present())
+EXEC_EXACT = ("lane_full", "lane_daily_stop", "wallet_floor", "gap_hold", "stale_decision", "canary_expired", "stop_file", "lane_stop_file", "halt_file")  # halt_file: wallet-wide HALT refusal (tools/arena_live_bridge.py 736 and 1086; tools/floor_lane_executor.py 738). lane_stop_file: the DEC-035 lane STOP refusal word (tools/floor_lane_executor.py _lane_pre_buy returns it when lane.stop_present())
 EXEC_PREFIX = ("a3_pause:", "lane_budget_", "latched:")
 NO_SIM_WORDS = ("gap_entry", "gap_exit", "missing_v", "other")  # the fixed no_sim_price list
 CODED_TP_GAP = "tp_in_sim_gap"
@@ -795,7 +795,7 @@ def attach_peer(res, ex_rows, sim, peer, peer_arm):
         only.append({"tid": peer["tids"].get(e["order_id"]), "entry_utc": utc(e["ms"]), "exit_utc": None if xms is None else utc(xms), "state": st, "net_flat": flat, "net_press": press})
     ghosts, hourly, assumed = host_slot_view(ex_rows, win_from, win_to, head["as_of_ms"])
     res["peer"] = {"book_id": peer["book_id"], "arm": peer_arm, "rung_sol": MISSED_RUNG, "peer_end_utc": utc(peer["end_ms"]), "n_peer_entries_in_window": len(peer_in),
-                   "n_rows_joined": sum(1 for c in take.values()), "n_peer_only": len(only), "peer_skipped_no_time": skipped_no_time, "n_ghost_assumed_closed_24h": len(assumed), "flag_counts": {w: counts[w] for w in PEER_FLAGS if counts[w]},
+                   "n_rows_joined": sum(1 for c in take.values()), "n_peer_only": len(only), "peer_skipped_no_time": skipped_no_time, "peer_skipped_no_time_scope": "all peer-book entries, not only those in the window", "n_ghost_assumed_closed_24h": len(assumed), "flag_counts": {w: counts[w] for w in PEER_FLAGS if counts[w]},
                    "model": "paper (board flat 15% fail leg; press = pressure-fail leg); peer_dt_s = peer decision instant minus the row's, seconds"}
     res["peer_only"] = only
     res["host_open_ghosts"] = ghosts
