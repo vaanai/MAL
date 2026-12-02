@@ -1215,7 +1215,8 @@ class _Store:
 
 class Screen:
     def __init__(self, rule: Any, *, count_only: bool = False, min_attempts_per_day: float = 20.0, screen_p: bool = True, screen_p_draws: int = SCREEN_P_B,
-                 declared_stake_sol: float = STAKE_SOL) -> None:
+                 declared_stake_sol: float = STAKE_SOL, report_extra: bool = False) -> None:
+        self.report_extra = bool(report_extra)
         self.rule, self.count_only, self.min_per_day = rule, count_only, float(min_attempts_per_day)
         self.screen_p, self.screen_p_B = bool(screen_p), (screen_p_check(declared_stake_sol, screen_p_draws) if screen_p else int(screen_p_draws))  # Refused before anything is read
         raw = list(rule.cells())
@@ -1450,6 +1451,7 @@ class Screen:
         sps_of = lambda h: 1.0 / rate[int(h)]  # noqa: E731
         c = self.counters
         rows: list[tuple] = []
+        base_xs: list[int] = []  # per row: the BASE policy's exit decision slot when the spec is backrun20's (block-edge exclusion is decided on it), else -1
         for ci in sorted({t[0] for t in s.trigs}):
             nxt = -1
             for _, slot, hi, spec, pos in sorted((t for t in s.trigs if t[0] == ci), key=lambda t: t[1]):
@@ -1459,6 +1461,7 @@ class Screen:
                         self._resolve(pos, a, pp, bi, set_nxt=False)
                     c["hold_clamped"] += pos.clamped
                     rows.append((ci, slot, hi, pos.xs, pos.why))
+                    base_xs.append(_price_exit(a, pp, slot, ExitSpec(spec.hold_s, spec.tp, spec.sl, spec.trail), rate[hi], sps_of(hi))[0] if spec.exit_fire is backrun_fire else -1)
                     continue
                 if slot < nxt:
                     c["overlap_dropped"] += 1
@@ -1467,6 +1470,7 @@ class Screen:
                 c["hold_clamped"] += clamped
                 nxt = xs + int(np.rint(self.cells[ci].cooldown_s * rate[hi]))
                 rows.append((ci, slot, hi, xs, why))
+                base_xs.append(-1)
         if not rows:
             return
         R = np.array(rows, np.int64)
@@ -1482,6 +1486,12 @@ class Screen:
         late = has & (a["sl"][np.minimum(jx, n - 1)] >= need + GRACE)
         nop = ~has
         excl = nop & (need + GRACE > seg_end)
+        bx = np.array(base_xs, np.int64)
+        if (bx >= 0).any():  # backrun20: exclude exactly the entries the base policy excludes (its tp / 24 h exit crossing the block end), never decided on the earlier event exit
+            hb = np.clip(np.searchsorted(mins, bx, "right") - 1, 0, len(mins) - 1)
+            sps_b = np.array([sps_of(hours[h]) for h in hb])
+            need_b = np.maximum(bx + D + F.exit_lag_vec(sps_b) + 1, sd + D + F.k_slots_vec(LAT_DECIDING, sps_d, "ceil") + 1)
+            excl = np.where(bx >= 0, (np.searchsorted(a["sl"], need_b, "left") >= n) & (need_b + GRACE > seg_end), excl)
         for i in np.flatnonzero(late):  # the engine derived these from the rows before `need` (the clock passed need + GRACE with no print): redo on the truncated history
             sub = {k: v[: jx[i]] for k, v in a.items()}
             one = pool_states(sub, sd[i:i + 1], sps_d[i:i + 1], xs[i:i + 1], sps_x[i:i + 1])
@@ -1502,6 +1512,8 @@ class Screen:
         st = _take(st, keep)
         st.update({"cell": ci[keep], "blk": np.full(int(keep.sum()), bi, np.int64), "T": np.array([clk["T"][int(h)] for h in hi[keep]], np.int64), "xs": xs[keep], "sd": sd[keep],
                    "why": why[keep], "pool": np.full(int(keep.sum()), zlib.crc32(pool.encode()), np.int64)})
+        if self.report_extra:
+            st["sps_entry"] = sps_d[keep]
         for k in np.unique(st["cell"]):
             self.acc[int(k)].append(_take(st, st["cell"] == k))
         self.t_price += time.time() - t0
@@ -1585,6 +1597,8 @@ class Screen:
             fee = F.fee_ppm(st["Qe"][lat], st["Be"][lat])
             imp[str(lat)] = {str(s): (float(np.mean(s * 1e9 * (1 - fee[fl] / 1e6) / st["Qe"][lat][fl])) if fl.any() else None) for s in (STAKE_SOL, STAKE_BIG)}
         r.update(stats=stats, legs=legsum, press_intercept=press_c, stake_1_0_total_rent0_1p9=big, impact=imp, groups=groups)
+        if self.report_extra:  # off by default: no new key in a normal run
+            r["extra"] = self._extra(st, day, names)
         subs = {(rule, fail): stats[f"{LAT_DECIDING}|{rule}|rent0|{fail}"] for rule, fail in SUB_CELLS}
         r["gate"] = {f"{rule}|{fail}": gate_row(v) for (rule, fail), v in subs.items()}
         r["kill"], r["kill_reasons"] = kill_verdict(subs, names, {(g.split("|")[0], *g.split("|")[1:]): v for g, v in groups.items()}, excl_share=r["excluded_share"],
@@ -1609,6 +1623,18 @@ class Screen:
             r["screen_p"] = screen_p_cell(st, self.cfg[RENT_DECIDING], stats, B=self.screen_p_B)
         return r
 
+    def _extra(self, st: dict, day: np.ndarray, names: list[str]) -> dict:
+        """CE2 outputs: the deciding leg (1.9 s, rent 0) at 0.75 SOL under both strand rules and both fail models (mean, total, ex_top3, per_block, all in stat()), and the slot-hours used
+        (entry decision slot to exit decision slot, at the ENTRY hour's slot rate: an approximation when a hold crosses an hour whose rate differs)."""
+        out: dict[str, Any] = {"stake_0_75": {}}
+        for rule in STRAND_RULES:
+            L = legs(st, 0.75 * 1e9, LAT_DECIDING, rule, self.cfg[RENT_DECIDING])
+            for fail in FAILS:
+                out["stake_0_75"][f"{rule}|{fail}"] = stat(L[fail], day, st["blk"], names, 0.75)
+        hold_h = (st["xs"] - st["sd"]) * st["sps_entry"] / 3600.0
+        out["slot_hours"] = {"total": float(hold_h.sum()), "mean_per_trade": float(hold_h.mean()), "per_block": {nm: float(hold_h[st["blk"] == bi].sum()) for bi, nm in enumerate(names)}}
+        return out
+
     def _event_exit(self, ci: int) -> bool:
         """True if the cell's exit is event-driven: declared (Cell.event_exit) or in fact carrying an exit_fire (the stricter reading wins)."""
         return bool(self.cells[ci].event_exit or self.exit_used[ci])
@@ -1620,6 +1646,55 @@ class Screen:
         return {"declared": self.cells[ci].event_exit, "undeclared_use": bool(not self.cells[ci].event_exit and self.exit_used[ci]), "attempts_with_exit_fire": int(self.exit_used[ci]),
                 "event_exits": n_event, "fire_share": (n_event / n if n else None), "probe_per_block": per, "probe_failures": fails, "probe_min_per_block": EXIT_PROBE_MIN,
                 "probe_ok": bool(per and fails == 0 and all(v["event_exits_probed"] >= EXIT_PROBE_MIN for v in per.values())), "worst_in_slot_kill_applies": True}
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ exit policies (CE2 BACKRUN-EXIT)
+EXIT_POLICIES = ("base", "backrun20")
+BACKRUN_FROM_S = 20 * 3600  # backrun20: from this long after the entry decision slot, the first external BUY print fires the exit; the rule's own cap (24 h) and tp stay armed
+
+
+def backrun_fire(view: ExitView) -> bool:
+    """PURE predicate of backrun20: True once the view holds an external BUY print at a slot >= the entry decision slot + 20 h of slots (view.sd + rint(BACKRUN_FROM_S x view.rate)).
+    The rows are the pool's tape, i.e. other wallets' prints only (our own simulated trade is never in them), and a print at or before the decision slot is never at or after the
+    threshold. Monotone in the view, so the kit's first True is the first such buy; no buy = no fire = the rule's own time cap, and its tp (asked strictly before a tp print) is untouched."""
+    thr = view.sd + int(np.rint(BACKRUN_FROM_S * view.rate))
+    if view.slot < thr:
+        return False
+    r = view.rows()
+    j = int(np.searchsorted(r["sl"], thr, "left"))
+    return bool(np.any(r["ib"][j:]))
+
+
+class ExitPolicyRule:
+    """Wraps a rule so that every ExitSpec it hands out carries `backrun_fire` (and every cell is declared event_exit, the stricter worst-in-slot reading). Everything else is the rule's own.
+    Not used for policy `base`: `apply_exit_policy` returns the rule object itself then."""
+
+    def __init__(self, rule: Any, policy: str) -> None:
+        self._rule, self._policy = rule, policy
+        self.name = f"{getattr(rule, 'name', type(rule).__name__)}+{policy}"
+
+    def __getattr__(self, item: str) -> Any:  # only called for names not found on the wrapper: start_block and the rule's own attributes
+        if item.startswith("__") or item in ("_rule", "_policy"):
+            raise AttributeError(item)
+        return getattr(self._rule, item)
+
+    def cells(self) -> list[Cell]:
+        return [Cell(str(c), event_exit=True) if isinstance(c, str) else Cell(str(c.name), float(getattr(c, "cooldown_s", 60.0)), bool(getattr(c, "event_triggered", True)), True)
+                for c in self._rule.cells()]
+
+    def triggers(self, hour: Any, state: Any) -> list[tuple[str, int, ExitSpec]]:
+        out = []
+        for pool, slot, spec in self._rule.triggers(hour, state):
+            if getattr(spec, "exit_fire", None) is not None:
+                raise Refused("exit_policy backrun20 refuses a rule that already carries an exit_fire")
+            out.append((pool, slot, ExitSpec(spec.hold_s, getattr(spec, "tp", None), getattr(spec, "sl", None), getattr(spec, "trail", None), getattr(spec, "cell", None), backrun_fire)))
+        return out
+
+
+def apply_exit_policy(rule: Any, policy: str) -> Any:
+    if policy not in EXIT_POLICIES:
+        raise Refused(f"unknown exit policy {policy!r}; one of {', '.join(EXIT_POLICIES)}")
+    return rule if policy == "base" else ExitPolicyRule(rule, policy)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ rules
@@ -1836,6 +1911,8 @@ def counts_md(res: dict, meta: dict) -> str:
 
 
 def run(args: argparse.Namespace) -> dict:
+    if getattr(args, "report_extra", False) and args.count_only:
+        raise Refused("report_extra_needs_pricing: --report-extra adds priced outputs and does nothing with --count-only")
     if not getattr(args, "no_screen_p", False):  # the DECLARE stake and B are checked before anything is listed, read or written
         screen_p_check(getattr(args, "declared_stake_sol", STAKE_SOL), getattr(args, "screen_p_draws", SCREEN_P_B))
     out = check_out_dir(args.out)
@@ -1859,10 +1936,12 @@ def run(args: argparse.Namespace) -> dict:
     before = set(sys.modules)
     rule = load_rule(args.rule, args.rule_kwargs)
     check_loaded_modules(before)
+    policy = getattr(args, "exit_policy", "base")
+    rule = apply_exit_policy(rule, policy)  # base: the same object, nothing changes
     vmap = VMap(vpaths) if vpaths else None
     Path(out).mkdir(parents=True, exist_ok=True)
     scr = Screen(rule, count_only=args.count_only, min_attempts_per_day=args.min_attempts_per_day, screen_p=not getattr(args, "no_screen_p", False),
-                 screen_p_draws=getattr(args, "screen_p_draws", SCREEN_P_B), declared_stake_sol=getattr(args, "declared_stake_sol", STAKE_SOL))
+                 screen_p_draws=getattr(args, "screen_p_draws", SCREEN_P_B), declared_stake_sol=getattr(args, "declared_stake_sol", STAKE_SOL), report_extra=bool(getattr(args, "report_extra", False)))
     t0 = time.time()
     names = []
     for bi, (b, kind, files) in enumerate(specs):
@@ -1880,6 +1959,8 @@ def run(args: argparse.Namespace) -> dict:
             "counters": dict(scr.counters), "wall_s": wall, "rows_pumpswap_per_s": scr.counters["rows_pumpswap"] / wall if wall else None, "rows_kept_per_s": scr.rows / wall if wall else None,
             "seconds": {"load_wait": scr.t_load, "rule": scr.t_rule, "price": scr.t_price}, "stack": scr.cfg[RENT_DECIDING].as_dict(), "workers": args.workers,
             "written_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    if policy != "base":  # a base run writes no new key
+        meta["exit_policy"] = policy
     meta["screen_p"] = {"enabled": bool(scr.screen_p and not args.count_only), "report_only": True, "B": scr.screen_p_B, "seed": SCREEN_P_SEED, "stake_sol": STAKE_SOL, "source": SCREEN_P_SOURCE}
     doc = {"meta": meta, "cells": cells}
     name = "counts" if args.count_only else "results"
@@ -1902,6 +1983,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--screen-p-draws", type=int, default=SCREEN_P_B, help=f"B for the EXP-028 screen p (report only), {SCREEN_P_B_MIN}..{SCREEN_P_B_MAX}; seed 1, a fresh rng per sub-cell")
     ap.add_argument("--declared-stake-sol", type=float, default=STAKE_SOL, help="the stake in the DECLARE; the screen p is defined at 0.25 SOL only and a priced run REFUSES any other")
     ap.add_argument("--no-screen-p", action="store_true", help="do not compute the screen p (the results are otherwise byte-identical)")
+    ap.add_argument("--exit-policy", dest="exit_policy", choices=EXIT_POLICIES, default="base", help="base = the rule's own exits (default, byte-identical to before); backrun20 = from 20 h after entry the first external buy print fires the exit (CE2)")
+    ap.add_argument("--report-extra", action="store_true", help="priced runs: add the per-cell `extra` key (0.75 SOL stake stats, slot-hours); off = no new key")
     args = ap.parse_args(argv)
     try:
         doc = run(args)
