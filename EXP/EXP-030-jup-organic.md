@@ -20,7 +20,7 @@ The step-1 report says the bar of 3 events/day was met on 10 of 10 complete UTC 
 
 - **In-sample design window** (exploration, never gate evidence): events with known_at in [D0, 2026-12-01T00:00:00Z), D0 = max(2026-11-21T00:00Z, first hour linked into the tapecopy + 6 h). The pricer reads no tape hour at or after 2026-12-02T00:00Z in design mode.
 - **Buffer, never priced:** known_at in [2026-12-01T00Z, 2026-12-03T00Z).
-- **Holdout:** known_at in [2026-12-03T00:00:00Z, 2026-12-13T00:00:00Z), with the outcome-blind extension by whole UTC days up to 2026-12-20T00:00:00Z if the picked cell has fewer than 100 events (NOT_DECIDABLE if still under 100 at the cap). Read once, picked cell only, at or after end + 25 h. The start-shift rule of ruling section 2.4 applies. Ledger row: [docs/HOLDOUT_LEDGER.md](../docs/HOLDOUT_LEDGER.md) "JUP-ORGANIC holdout".
+- **Holdout:** known_at in [2026-12-03T00:00:00Z, 2026-12-13T00:00:00Z), with the outcome-blind extension by whole UTC days up to 2026-12-20T00:00:00Z if the picked cell has fewer than 100 events (NOT_DECIDABLE if still under 100 at the cap). Read once, picked cell only, at or after end + 25 h. The start-shift rule of ruling section 2.4 applies, as fixed in the ledger row: any recorder at tool_sha256 1ab8bfa4 running at 2026-12-03T00Z counts (job #3463 does), its successor is chained after #3463, and a recorder gap inside the holdout is excluded and disclosed without moving the start. Ledger row: [docs/HOLDOUT_LEDGER.md](../docs/HOLDOUT_LEDGER.md) "JUP-ORGANIC holdout".
 
 ## Kill lines (ruling section 5, as written there)
 
