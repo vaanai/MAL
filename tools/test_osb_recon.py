@@ -217,7 +217,7 @@ def test_output_allow_list_and_stdout(tmp_path, capsys):
         assert s not in text
     res = load(out)
     allowed = {"order_id", "tid", "class", "reason", "entry_utc", "stake_sol", "no_rung", "entry_slip_pp", "landing_ms", "landing_k", "exit_reason_host", "exit_reason_live", "exit_reason_sim", "exit_dt_ms", "exit_coded",
-               "net_live_sol", "net_sim_sol", "net_live_pp", "net_sim_pp", "net_sim_press_sol", "fees_live_pp", "fees_model_pp", "rent_unreclaimed", "gap_in_hold", "blind_s", "no_sim_price"}
+               "net_live_sol", "net_sim_sol", "net_live_pp", "net_sim_pp", "net_sim_press_sol", "fees_live_pp", "fees_model_pp", "rent_unreclaimed", "gap_in_hold", "blind_s", "no_sim_price"} | set(R.SLIP_FIELDS)
     assert all(set(r) <= allowed for r in res["rows"])
     assert res["executor_unlisted"] == 1 and not any(r["reason"].startswith("executor:") for r in res["rows"])  # an unlisted word is never an explained reason
     assert "|" in (out / "recon.md").read_text()
@@ -1181,13 +1181,26 @@ def rows_of(res):
     return {(r.get("order_id") or r.get("tid")): r for r in res["rows"]}
 
 
+def strip_slip_keys(name, text):
+    """remove only the R1 additions: the row keys R.SLIP_FIELDS, the top-level slip_identity, and the one md line; re-serialise exactly as write_atomic's caller does"""
+    if name == "recon.md":
+        return "".join(ln for ln in text.splitlines(True) if not ln.startswith("- Slip identity"))
+    res = json.loads(text)
+    res.pop("slip_identity")
+    for r in res["rows"]:
+        for k in R.SLIP_FIELDS:
+            r.pop(k, None)
+    return json.dumps(res, indent=1, sort_keys=False) + "\n"
+
+
 def test_default_output_is_byte_identical_without_peer_book(tmp_path):
     specs, live = peer_fixture()
     rc, out = run_peer(tmp_path, specs, live, peer_id=None)
     assert rc == 0
     res = load(out)
     assert not any(k.startswith("peer") or k.startswith("host_") for k in res) and not any(k.startswith("peer") for r in res["rows"] for k in r)
-    got = {n: hashlib.sha256((out / n).read_bytes()).hexdigest() for n in ("recon.json", "recon.md")}
+    # QP-RULING-1202-stake-impact-ADD1 R1 added keys: with exactly those stripped, the bytes equal the pre-change golden
+    got = {n: hashlib.sha256(strip_slip_keys(n, (out / n).read_text()).encode()).hexdigest() for n in ("recon.json", "recon.md")}
     assert got == GOLDEN_NO_PEER
 
 
