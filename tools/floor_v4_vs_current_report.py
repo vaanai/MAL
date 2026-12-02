@@ -35,7 +35,7 @@ LAG_S = 1800  # a recon's extract as-of and window end must be at or after (day 
 CHECKPOINT_N = 30
 CHECKPOINT_UTC = "2026-12-12T00:00:00Z"
 GHOST_REASONS = ("unexplained", "feed_gap_mismatch")  # recon sim_only reasons no executor word explains: NOT the host-open ghosts of section 4
-EXIT_WORDS = ("tp_1.5x", "time_24h", "time_stop", "time_stop_backstop", "sl_backstop")  # recon EXIT_VOCAB
+EXIT_WORDS = ("tp_1.5x", "tp_1.3x", "time_24h", "time_stop", "time_stop_backstop", "sl_backstop")  # recon EXIT_VOCAB
 # recon sim_only reason words (fixed list); executor:<word> -> category. The drain mechanism: the wallet-wide STOP / halt file refuses with `stop_file`, the lane STOP
 # refuses with `lane_stop_file` (floor_lane_executor._lane_pre_buy). osb_recon's executor allow-list carries both words since this PR; a recon written by an older osb_recon shows a lane-STOP
 # drain refusal as `unexplained` (disclosed in section 4).

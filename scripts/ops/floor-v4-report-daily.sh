@@ -33,6 +33,8 @@ for K in 0 1 2; do
   BAD="$OUTDIR/FLOOR-v4-vs-current-$D-INCOMPLETE.md"
   "$PY" -B "$REPO/tools/floor_v4_vs_current_report.py" --day "$D" --out "$TMP" "$@"
   RC=$?
+  # rc 0 with nothing written (e.g. --help passed through) is not a report: treat it as a failure so a good file is never replaced by an empty one
+  if [ "$RC" -eq 0 ] && [ ! -s "$TMP" ]; then RC=4; fi
   # a tool that failed before it wrote anything (or an interpreter that did not start) still gets a reason in the file
   if [ "$RC" -ne 0 ] && [ ! -s "$TMP" ]; then
     printf '# FLOOR v4 vs current rule, %s: INCOMPLETE\n\nMISSING INPUT: the report tool exited %s before it wrote a report (interpreter missing, bad arguments or an uncaught error); see the job log for the one-line stderr reason. The wrapper wrote this text.\n\nNo number was invented. Paper only; not a gate read.\n' "$D" "$RC" > "$TMP"
