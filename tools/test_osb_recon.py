@@ -1295,3 +1295,64 @@ def test_peer_arguments_are_checked(tmp_path, capsys):
     assert R.main(base + ["--peer-book", "P", "--peer-manifest", str(pm), "--lt-twin-manifest", str(pm)], **kw) == 2
     err = capsys.readouterr().err
     assert "P_" not in err
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ live_arm, lane_stop_file, null peer trigger time, assumed-closed ghosts
+def test_live_arm_is_written_only_with_peer_book_or_live_arm(tmp_path, monkeypatch):
+    real = write_extract
+
+    def with_arm(d, rows):
+        ex = real(d, rows)
+        body = (ex / R.EXTRACT_NAME).read_bytes().split(b"\n", 1)
+        hdr = json.loads(body[0])
+        hdr["arm"] = "l1-floor-v4"
+        nb = (json.dumps(hdr) + "\n").encode() + body[1]
+        (ex / R.EXTRACT_NAME).write_bytes(nb)
+        (ex / R.META_NAME).write_text(json.dumps({"extract_sha256": hashlib.sha256(nb).hexdigest()}))
+        return ex
+    monkeypatch.setitem(globals(), "write_extract", with_arm)
+    specs, live = peer_fixture()
+    rc, out = run_peer(tmp_path / "a", specs, live, peer_id=None)
+    assert rc == 0 and "live_arm" not in load(out)
+    rc, out = run_peer(tmp_path / "b", specs, live, [("m1", 0, 1, 0)])
+    assert load(out)["live_arm"] == "l1-floor-v4"
+    rc, out = run_peer(tmp_path / "c", specs, live, peer_id=None, extra=["--live-arm", "l1-floor-v4"])
+    res = load(out)
+    assert res["live_arm"] == "l1-floor-v4" and "peer" not in res
+
+
+def test_lane_stop_file_is_an_executor_refusal_not_unexplained(tmp_path):
+    assert R.executor_code("lane_stop_file") == "executor:lane_stop_file" and R.executor_code("stop_file") == "executor:stop_file"
+    specs = [("w0", 0, 1, 0.1)]
+    live = [live_order("w0", 0, sent=False, refused_why="lane_stop_file", led_ok_buy=False)]
+    _, out = recon(tmp_path, specs, live)
+    res = load(out)
+    assert [r["reason"] for r in res["rows"]] == ["executor:lane_stop_file"] and res["executor_unlisted"] == 0
+
+
+def test_peer_entry_with_null_trigger_time_is_skipped_and_counted(tmp_path, monkeypatch):
+    specs, live = peer_fixture()
+    real = R.read_sim
+
+    def patched(*a, **k):
+        s = real(*a, **k)
+        if s["book_id"] == "P":
+            s["entries"][0]["trig_ms"] = None
+        return s
+    monkeypatch.setattr(R, "read_sim", patched)
+    rc, out = run_peer(tmp_path, specs, live, [("m1", 0, 7_000_000, 0), ("s1", 1, 1, 0)])
+    assert rc == 0
+    res = load(out)
+    assert res["peer"]["peer_skipped_no_time"] == 1 and res["peer"]["n_peer_entries_in_window"] == 1
+
+
+def test_ghost_without_host_exit_row_past_24h_is_assumed_closed_24h(tmp_path):
+    t_end = TB.END
+    g_old = live_order("g2", 2, sent=False, refused_why="wallet_floor", led_ok_buy=False, led_close_ev=None, has_host_exit=False, exit_ms=None, exit_reason=None, decision_ms=t_end - 30 * H)
+    g_exited = live_order("g3", 3, sent=False, refused_why="lane_full", led_ok_buy=False, led_close_ev=None, decision_ms=t_end - 5 * H, exit_ms=t_end - 4 * H)
+    rc, out = run_peer(tmp_path, [("m1", 0, 5_000_000, 0.10)], [g_old, g_exited], [])
+    res = load(out)
+    assert res["peer"]["n_ghost_assumed_closed_24h"] == 1
+    a = res["host_assumed_closed_ghosts"]
+    assert [g["order_id"] for g in a] == ["Lg2"] and a[0]["assumed_closed_24h"] is True and a[0]["assumed_closed_utc"] == R.utc(t_end - 30 * H + 86_400_000 + 1_900)
+    assert sum(h["ghost_open_assumed_24h"] for h in res["host_slot_hourly"]) >= 1
