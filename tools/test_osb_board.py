@@ -333,9 +333,12 @@ def test_without_follow_one_build_and_files_are_atomic(world):
 
 def test_nothing_in_existing_pricing_scripts_changed():
     """the twin PR changes osb_follow (gap_exclusion hold) and osb_board only: the v0 board code and the pnl reader are untouched (their own tests carry the byte-identical goldens)"""
-    import subprocess
-    r = subprocess.run(["git", "-C", str(ROOT), "diff", "--name-only", "origin/main", "--", "scripts/research/floor_forward_ab.py", "scripts/research/floor_nov_pnl.py"], capture_output=True, text=True)
-    assert r.returncode != 0 or r.stdout.strip() == ""
+    import hashlib
+    pins = {"floor_nov_pnl.py": "6bc585d6043ddc154546f354627f544c66eda5ed",  # PR #1544: adds the one landing.spot key (was 7b3dc651d1016938a3d60eefbd7cd8d31e790d65)
+            "floor_forward_ab.py": "1285305e36f9f625c87d559cf18a289ac7276555"}
+    for name, want in pins.items():
+        data = (ROOT / "scripts" / "research" / name).read_bytes()
+        assert hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == want, name  # git blob id, same as `git hash-object`
 
 
 # ------------------------------------------------------------------------------------------------ round 2 (QP B1-B3, reviewer B1-B5)
