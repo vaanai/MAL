@@ -448,3 +448,157 @@ def test_oid_rule_equals_the_recons():
     sys.path.insert(0, str(ROOT / "scripts" / "research"))
     import osb_recon as R
     assert X.OID_OK.pattern == R.OID_OK.pattern
+
+
+# ------------------------------------------------------------------------------------------ v4 switch (DEC-035 Am.16): --root, --state-dir, --bot-id
+GOLDEN_DEFAULT_EXTRACT_SHA256 = "29f2688d360c57ac920a19338150cfb5c968d13b979319ed2825d95e3ca9a591"  # sha256 of the extract body of the `world` fixture, taken from the pre-change script (HEAD 9d19f8ca)
+
+
+def test_defaults_are_the_old_constants():
+    assert (X.LIVE_ROOT, X.STATE_DIR, X.BOT_ID) == ("/var/lib/mal-live/floor-lane/decisions-root", "/var/lib/mal-live/floor-lane/state", "l1-floor-v2")
+    assert (X.BRIDGE_LOG, X.FILLS_LOG) == (X.STATE_DIR + "/bridge-log-live.jsonl", X.STATE_DIR + "/probe/fills.jsonl")
+    assert (X.V4_ROOT, X.V4_STATE_DIR, X.V4_BOT_ID) == ("/var/lib/mal-live/floor-lane/decisions-root-v4-b58c512e", "/var/lib/mal-live/floor-lane/state-v4-b58c512e", "l1-floor-v4")
+
+
+def test_default_args_extract_is_byte_identical_to_the_old_script(world):
+    _, argv, out = world
+    assert X.main(argv) == 0
+    assert hashlib.sha256((out / X.EXTRACT_NAME).read_bytes()).hexdigest() == GOLDEN_DEFAULT_EXTRACT_SHA256
+    assert load(out)[0][0]["arm"] == "l1-floor-v2"
+    out2 = out.parent / "near2"  # the explicit v2 spelling gives the same bytes
+    a2 = list(argv)
+    a2[a2.index("--out-dir") + 1] = str(out2)
+    assert X.main(a2 + ["--bot-id", "l1-floor-v2"]) == 0
+    assert (out2 / X.EXTRACT_NAME).read_bytes() == (out / X.EXTRACT_NAME).read_bytes()
+
+
+def test_state_dir_derives_bridge_and_fills(tmp_path, monkeypatch):
+    monkeypatch.setenv("OSB_EXTRACT_TEST", "1")
+    seen = {}
+    monkeypatch.setattr(X, "do_extract", lambda a, tm: seen.update(bridge=a.bridge_log, fills=a.fills_log, root=a.decision_root, bot=a.bot_id) or 0)
+    assert X.main(["extract", "--test-mode", "--root", str(tmp_path / "r"), "--state-dir", str(tmp_path / "st"), "--bot-id", "l1-floor-v4", "--ledger-root", str(tmp_path), "--out-dir", str(tmp_path / "o")]) == 0
+    assert seen == {"bridge": str(tmp_path / "st") + "/bridge-log-live.jsonl", "fills": str(tmp_path / "st") + "/probe/fills.jsonl", "root": str(tmp_path / "r"), "bot": "l1-floor-v4"}
+
+
+def _v4_world(tmp_path):
+    """v2 rows before T (host root, state, shared ledger) and v4 rows after T (new root, new state dir); T = S_MS + 3 h."""
+    t_sw = S_MS + 3 * 3_600_000
+    sw_hour = "2026-11-14T15"
+    assert X.ms_of_hour(sw_hour) == t_sw
+    v2d = tmp_path / "root-v2" / "decisions" / "l1-floor-v2"
+    v2d.mkdir(parents=True)
+    (v2d / (DAY + ".jsonl")).write_text(jl(host_rows()))
+    t = t_sw + 60_000
+    v4d = tmp_path / "root-v4" / "decisions" / "l1-floor-v4"
+    v4d.mkdir(parents=True)
+    (v4d / (DAY + ".jsonl")).write_text(jl([
+        {"kind": "start", "ms": t_sw + 1},
+        {"kind": "entry", "ms": t, "order_id": "v4o1", "pool": "V4POOL", "stake_sol": 0.1, "decision_slot": 900, "meta": {"mint": "V4MINT", "signal_slot": 895, "signal_t_recv_ms": t - 500}},
+    ]))
+    (tmp_path / "state-v2" / "probe").mkdir(parents=True)
+    (tmp_path / "state-v2" / "bridge-log-live.jsonl").write_text(jl(bridge_rows()))
+    (tmp_path / "state-v2" / "probe" / "fills.jsonl").write_text(jl(fills_rows()))
+    (tmp_path / "state-v4" / "probe").mkdir(parents=True)
+    (tmp_path / "state-v4" / "bridge-log-live.jsonl").write_text(jl([{"kind": "buy_sent", "ts_ms": t + 100, "mode": "live", "order_id": "v4o1", "mint": "V4MINT", "stake_lamports": 100_000_000, "decision_ms": t, "send_ms": t + 100, "decision_slot": 900}]))
+    (tmp_path / "state-v4" / "probe" / "fills.jsonl").write_text("")
+    led = tmp_path / "ledger"
+    led.mkdir()
+    (led / "lane-ledger.jsonl").write_text(jl(ledger_rows()))  # one shared lane ledger: its rows are all v2-era
+    return sw_hour, led
+
+
+def test_post_switch_run_reads_only_v4_paths_and_rows(tmp_path, monkeypatch):
+    monkeypatch.setenv("OSB_EXTRACT_TEST", "1")
+    sw_hour, led = _v4_world(tmp_path)
+    as_of = X.ms_of_hour(sw_hour) + 3_600_000
+    out4 = tmp_path / "o4"
+    assert X.main(["extract", "--test-mode", "--ledger-root", str(led), "--as-of-ms", str(as_of), "--root", str(tmp_path / "root-v4"), "--state-dir", str(tmp_path / "state-v4"),
+                   "--bot-id", "l1-floor-v4", "--since-hour", sw_hour, "--out-dir", str(out4)]) == 0
+    rows, meta = load(out4)
+    assert rows[0]["arm"] == "l1-floor-v4" and rows[0]["since_ms"] == X.ms_of_hour(sw_hour)
+    assert {r["order_id"] for r in rows if r["kind"] == "order"} == {"v4o1"}  # no v2 order, although the shared ledger still holds their rows
+    assert meta["stats"]["day_files_read"] == 1
+    out2 = tmp_path / "o2"  # the v2 paths with the old args still read the v2 rows only
+    assert X.main(["extract", "--test-mode", "--ledger-root", str(led), "--as-of-ms", str(AS_OF), "--root", str(tmp_path / "root-v2"), "--state-dir", str(tmp_path / "state-v2"),
+                   "--since-hour", SINCE, "--out-dir", str(out2)]) == 0
+    rows2, _ = load(out2)
+    assert rows2[0]["arm"] == "l1-floor-v2" and {r["order_id"] for r in rows2 if r["kind"] == "order"} == {"o1", "o2", "o3"}
+    with pytest.raises(SystemExit):  # the v4 arm under the v2 root finds no day file: a refusal, not a silent v2 read
+        X.main(["extract", "--test-mode", "--ledger-root", str(led), "--as-of-ms", str(as_of), "--root", str(tmp_path / "root-v2"), "--state-dir", str(tmp_path / "state-v4"),
+                "--bot-id", "l1-floor-v4", "--since-hour", sw_hour, "--out-dir", str(tmp_path / "o5")])
+
+
+def test_real_run_accepts_only_the_v2_or_the_v4_triple(tmp_path, monkeypatch):
+    cfg = tmp_path / "host.json"
+    monkeypatch.setattr(X, "CONFIG", str(tmp_path / "host-v2-rollback.json"))  # the v2 rollback config: must never matter for v4
+    monkeypatch.setattr(X, "V4_CONFIG", str(cfg))
+    seen = []
+    monkeypatch.setattr(X, "do_extract", lambda a, tm: seen.append((a.decision_root, a.bridge_log, a.fills_log, a.bot_id)) or 0)
+    monkeypatch.setattr(X, "plain", lambda p: p)
+    v4 = ["extract", "--root", X.V4_ROOT, "--state-dir", X.V4_STATE_DIR, "--bot-id", X.V4_BOT_ID]
+    cfg.write_text(json.dumps({"root": X.V4_ROOT}))
+    assert X.main(v4) == 0
+    assert seen == [(X.V4_ROOT, X.V4_STATE_DIR + "/bridge-log-live.jsonl", X.V4_STATE_DIR + "/probe/fills.jsonl", "l1-floor-v4")]
+    cfg.write_text(json.dumps({"root": X.LIVE_ROOT}))
+    with pytest.raises(SystemExit):
+        X.main(v4)  # the v4 host config still names the v2 root
+    (tmp_path / "host-v2-rollback.json").write_text(json.dumps({"root": X.LIVE_ROOT}))
+    assert X.main(["extract"]) == 0 and seen[-1][3] == "l1-floor-v2"  # defaults = v2, checked against CONFIG (host.json)
+    (tmp_path / "host-v2-rollback.json").write_text(json.dumps({"root": X.V4_ROOT}))
+    cfg.write_text(json.dumps({"root": X.V4_ROOT}))
+    with pytest.raises(SystemExit):
+        X.main(["extract"])  # v2 triple vs a config naming the v4 root: refused
+    assert X.main(v4) == 0  # v4 passes on its own config whatever host.json says
+    seen.pop()
+    for bad in (["--root", X.V4_ROOT], ["--state-dir", X.V4_STATE_DIR], ["--bot-id", X.V4_BOT_ID], ["--root", X.V4_ROOT, "--state-dir", X.V4_STATE_DIR],
+                ["--root", "/tmp/x", "--state-dir", "/tmp/y", "--bot-id", "z"], v4[1:] + ["--fills-log", "/tmp/f"]):
+        cfg.write_text(json.dumps({"root": X.V4_ROOT}))
+        with pytest.raises(SystemExit):
+            X.main(["extract"] + bad)
+    assert len(seen) == 2
+
+
+def test_v4_config_path_is_the_staged_file_and_v2_is_unchanged():
+    assert X.config_path("l1-floor-v2") == "/etc/mal-floor-lane/host.json" == X.CONFIG
+    assert X.config_path(X.V4_BOT_ID) == "/etc/mal-floor-lane/host-b58c512e-ssnl-v4-e1798848000000.json"
+
+
+def test_v4_never_writes_the_v2_near_or_far_dir(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path / "h"))
+    monkeypatch.delenv("SUDO_USER", raising=False)
+    assert X.near_dir("l1-floor-v2") == str(tmp_path / "h" / "mal-data" / "osb-live-extract")
+    assert X.near_dir(X.V4_BOT_ID) == str(tmp_path / "h" / "mal-data" / "osb-live-extract-v4")
+    assert X.far_dir("l1-floor-v2") == "/data2/mal/scratch/floor-open-sim/live-extract"
+    assert X.far_dir(X.V4_BOT_ID) == "/data2/mal/scratch/floor-open-sim/live-extract-v4"
+    sc4 = X.remote_script(X.EXTRACT_NAME, 10, "a" * 64, X.far_dir(X.V4_BOT_ID))
+    assert "live-extract-v4" in sc4 and "floor-open-sim/live-extract " not in sc4 and "floor-open-sim/live-extract/" not in sc4
+    sc2 = X.remote_script(X.EXTRACT_NAME, 10, "a" * 64)
+    assert "live-extract-v4" not in sc2 and X.remote_script(X.EXTRACT_NAME, 10, "a" * 64, None) == sc2
+
+
+def test_v4_extract_and_push_use_v4_dirs_only(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path / "h"))
+    monkeypatch.delenv("SUDO_USER", raising=False)
+    monkeypatch.setattr(X, "V4_CONFIG", str(tmp_path / "c.json"))
+    (tmp_path / "c.json").write_text(json.dumps({"root": X.V4_ROOT}))
+    seen = []
+    monkeypatch.setattr(X, "plain", lambda p: p)
+    def fake_extract(a, tm):
+        seen.append(("x", a.out_dir or X.near_dir(a.bot_id)))
+        return 0
+    monkeypatch.setattr(X, "do_extract", fake_extract)
+    v4 = ["--root", X.V4_ROOT, "--state-dir", X.V4_STATE_DIR, "--bot-id", X.V4_BOT_ID]
+    assert X.main(["extract"] + v4) == 0
+    assert seen == [("x", str(tmp_path / "h" / "mal-data" / "osb-live-extract-v4"))]
+    near = tmp_path / "h" / "mal-data" / "osb-live-extract-v4"
+    near.mkdir(parents=True)
+    for n in (X.EXTRACT_NAME, X.META_NAME):
+        (near / n).write_bytes(b"{}")
+        os.chmod(near / n, 0o600)
+    (near / X.META_NAME).write_text(json.dumps({"extract_sha256": hashlib.sha256(b"{}").hexdigest()}))
+    os.chmod(near / X.META_NAME, 0o600)
+    (near / X.EXTRACT_NAME).write_bytes(b"{}")
+    sent = []
+    assert X.main(["push"] + v4, send_fn=lambda n, b, s, far=None: sent.append((n, far))) == 0
+    assert sent == [(X.EXTRACT_NAME, X.V4_FAR_DIR), (X.META_NAME, X.V4_FAR_DIR)]
+    assert not (tmp_path / "h" / "mal-data" / "osb-live-extract").exists()  # the v2 near dir was never created
