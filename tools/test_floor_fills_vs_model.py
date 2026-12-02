@@ -315,3 +315,109 @@ def test_intent_on_open_mint_is_counted_and_fails():
     led.insert(0, intent("M00xxxxxxxx", "dropped", BASE - 5_000))  # still open when o00's intent arrives on the same mint
     s = T.build_report(led, dec, fil)["summary"]
     assert s["n_overwritten_open"] == 1 and s["verdict"] == "no" and any("overwrote" in c for c in s["verdict_failed_clauses"])
+
+
+# ------------------------------------------------------------------------------------------------ --dimensionless (QP-RULING-1202-stake-impact ADD1 R2)
+def _write_cli_fixture(tmp_path, specs):
+    root = tmp_path / "root"
+    led, dec, fil = make(specs)
+    (tmp_path / "lane").mkdir()
+    lp = tmp_path / "lane" / "ledger.jsonl"
+    lp.write_text("\n".join(json.dumps(r) for r in led) + "\n")
+    d = root / "decisions" / T.BOOK_BOT_ID
+    d.mkdir(parents=True)
+    (d / "2026-11-10.jsonl").write_text("\n".join(json.dumps(r) for r in dec) + "\n")
+    sd = tmp_path / "state"
+    (sd / "probe").mkdir(parents=True)
+    (sd / "probe" / "fills.jsonl").write_text("\n".join(json.dumps(r) for r in fil) + "\n")
+    cfg = tmp_path / "cfg.json"
+    cfg.write_text(json.dumps({"root": str(root), "state_dir": str(sd), "lane": {"ledger_path": str(lp)}}))
+    return cfg, led, dec, fil
+
+
+def test_dimensionless_has_no_forbidden_fields_or_values(tmp_path, capsys):
+    cfg, led, dec, fil = _write_cli_fixture(tmp_path, [(0.45, "tp_1.5x", 0.01), (-0.02, "time_24h", 0.03), (0.5, "tp_1.5x", 0.0)])
+    forbidden_names = ["mark0", "mark_send", "live_price", "model_price", "qe", "reserve", "mint", "signature", "slot", "sig", "mint_prefix", "tokens", "spend_lamports"]
+    live = S / (TOK_Q * 1000.0)
+    forbidden_values = {str(v) for v in (MARK, MARK_SEND, QE, BE, TOK_Q, int(TOK_Q), S, FEE_LAM, NET)}
+    forbidden_values |= {r["mint"] for r in led if "mint" in r} | {r["mint"][:6] for r in led if "mint" in r} | {str(f["signature"]) for f in fil}
+    forbidden_values |= {f"{MARK:.6g}", f"{MARK_SEND:.6g}", f"{live:.6g}"}
+    for extra in ([], ["--json"]):
+        assert T.main(["--config", str(cfg), "--dimensionless", *extra]) == 0
+        out = capsys.readouterr().out
+        low = out.lower()
+        for n in forbidden_names:
+            assert n.lower() not in low, n
+        for v in forbidden_values:
+            assert v and v not in out, v
+        assert "FILLS_MATCH_MODEL" not in out
+    assert T.main(["--config", str(cfg), "--dimensionless", "--json"]) == 0
+    j = json.loads(capsys.readouterr().out)
+    assert set(j) == {"trades", "counts"} and set(j["counts"]) == set(T.DIMENSIONLESS_COUNT_FIELDS)
+    for t in j["trades"]:
+        assert set(t) == set(T.DIMENSIONLESS_TRADE_FIELDS)
+    assert j["trades"][0]["entry_utc"] == "2026-11-10T01:00:00Z"
+    assert j["trades"][0]["stake_sol"] == pytest.approx(S / 1e9)
+    assert j["counts"]["n_closed"] == 3 and j["counts"]["n_impact_adjusted"] == 3
+
+
+def test_dimensionless_allowlist_refuses_extra_field():
+    bad = {"trades": [{**{k: None for k in T.DIMENSIONLESS_TRADE_FIELDS}, "mark0": 1.0}], "counts": {}}
+    with pytest.raises(T.ToolError):
+        T.render_dimensionless(bad)
+    with pytest.raises(T.ToolError):
+        T.render_dimensionless({"trades": [], "counts": {"mint": 1}})
+    with pytest.raises(T.ToolError):
+        T.render_dimensionless({"trades": [], "counts": {}, "extra": 1})
+
+
+def test_dimensionless_values_equal_old_mode_derived_values():
+    led, dec, fil = make([(0.45, "tp_1.5x", 0.01), (-0.02, "time_24h", 0.03)])
+    extras: list = []
+    rep = T.build_report(led, dec, fil, min_trades=2, collect=extras)
+    old = T.build_report(led, dec, fil, min_trades=2)
+    assert rep == old  # collecting extras does not touch the report
+    dr = T.dimensionless_report(rep, extras)
+    for t, r in zip(dr["trades"], old["trades"]):
+        assert t["entry_slip_pp"] == r["entry_slip_pp"] and t["fill_vs_quote_pp"] == r["fill_vs_quote_pp"] and t["impact_adjusted"] is r["impact_adjusted"]
+        assert t["ffm_impact_pp"] == pytest.approx(NET / QE * 100.0, rel=1e-6)
+        assert t["ffm_fee_ppm"] == pytest.approx(FEE_LAM * 1e6 / S, rel=1e-9)
+        assert t["run_up_send_pp"] == pytest.approx(0.0, abs=1e-4)  # the fixture's send-time spot equals mark0
+        assert r["model_price"] / r["mark0"] == pytest.approx((1 + t["ffm_impact_pp"] / 100) / (1 - t["ffm_fee_ppm"] / 1e6), rel=1e-9)
+    assert dr["trades"][0]["entry_slip_pp"] == pytest.approx(1.0, abs=0.05)
+
+
+def test_dimensionless_run_up_send_detects_drift():
+    led, dec, fil = make([(0.45, "tp_1.5x", 0.0)])
+    dec[0]["meta"]["mark0"] = MARK / 1.05  # the send-time pre-buy spot is 5% above the decision-print mark0
+    extras: list = []
+    T.build_report(led, dec, fil, min_trades=1, collect=extras)
+    assert extras[0]["run_up_send_pp"] == pytest.approx(5.0, abs=0.01)
+
+
+def test_dimensionless_unmeasured_trade_prints_dashes(tmp_path, capsys):
+    cfg, *_ = _write_cli_fixture(tmp_path, [(0.45, "tp_1.5x", 0.0)])
+    (tmp_path / "state" / "probe" / "fills.jsonl").unlink()
+    assert T.main(["--config", str(cfg), "--dimensionless"]) == 0
+    out = capsys.readouterr().out
+    assert "o00\t2026-11-10T01:00:00Z\t0.03\t-\t-\t-\t-\t-\t-" in out and "n_entry_measured=0" in out
+
+
+def test_default_output_byte_identical_to_main(tmp_path, capsys):
+    import importlib.util
+    import subprocess
+
+    old_src = subprocess.run(["git", "show", "origin/main:tools/floor_fills_vs_model.py"], capture_output=True, text=True)
+    if old_src.returncode != 0:
+        pytest.fail("origin/main:tools/floor_fills_vs_model.py not available")
+    p = tmp_path / "old_main_ffm.py"
+    p.write_text(old_src.stdout)
+    spec = importlib.util.spec_from_file_location("old_main_ffm", p)
+    old = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(old)
+    cfg, *_ = _write_cli_fixture(tmp_path, [(0.45, "tp_1.5x", 0.01), (-0.02, "time_24h", 0.03), (0.5, "tp_1.5x", 0.0)])
+    for argv in (["--config", str(cfg)], ["--config", str(cfg), "--json"], ["--config", str(cfg), "--day", "2026-11-10", "--json"]):
+        assert old.main(argv) == 0
+        a = capsys.readouterr().out
+        assert T.main(argv) == 0
+        assert capsys.readouterr().out == a and a
