@@ -81,7 +81,7 @@ FLAT_FAIL_ASSUMED = 0.15
 STAKE_TOL = 1e-6
 FILLED_TOKEN_SOURCES = ("meta", "ata_balance")
 STALE_MS = B.STALE_MS
-EXEC_EXACT = ("lane_full", "lane_daily_stop", "wallet_floor", "gap_hold", "stale_decision", "canary_expired", "stop_file")
+EXEC_EXACT = ("lane_full", "lane_daily_stop", "wallet_floor", "gap_hold", "stale_decision", "canary_expired", "stop_file", "lane_stop_file")  # lane_stop_file: the DEC-035 lane STOP refusal word (tools/floor_lane_executor.py _lane_pre_buy returns it when lane.stop_present())
 EXEC_PREFIX = ("a3_pause:", "lane_budget_", "latched:")
 NO_SIM_WORDS = ("gap_entry", "gap_exit", "missing_v", "other")  # the fixed no_sim_price list
 CODED_TP_GAP = "tp_in_sim_gap"
@@ -690,7 +690,7 @@ def peer_value(peer, e):
 
 
 def host_slot_view(ex_rows, win_from, win_to, as_of):
-    """-> (ghosts, hourly). A ghost is a host entry the executor never filled (no led_ok_buy: a refusal row, or no fill) whose host-open span [decision, host exit or decision + HOST_HOLD_MS) the host still counts;
+    """-> (ghosts, hourly, assumed). A ghost is a host entry the executor never filled (no led_ok_buy: a refusal row, or no fill) whose host-open span [decision, host exit or decision + HOST_HOLD_MS) the host still counts;
     `host_open_ghosts` lists those open at the extract's as-of instant. hourly: per UTC hour of the window, how many ghost spans and how many executor-filled spans (decision to close, or still open) overlap that hour."""
     spans = []
     for o in ex_rows:
@@ -703,22 +703,26 @@ def host_slot_view(ex_rows, win_from, win_to, as_of):
             end = next((x for x in (o.get("sell_landed_ms"), o.get("led_close_ms"), o.get("exit_ms")) if is_num(x)), None)
             spans.append(("filled", o, t0, end if end is not None else as_of))
         else:
-            end = o["exit_ms"] if (o.get("has_host_exit") and is_num(o.get("exit_ms"))) else t0 + HOST_HOLD_MS
-            spans.append(("ghost", o, t0, end))
-    ghosts = []
+            real_exit = bool(o.get("has_host_exit") and is_num(o.get("exit_ms")))
+            end = o["exit_ms"] if real_exit else t0 + HOST_HOLD_MS
+            spans.append(("ghost" if real_exit or end > as_of else "ghost_assumed", o, t0, end))
+    ghosts, assumed = [], []
     for kind, o, t0, end in spans:
+        if kind == "ghost_assumed":  # no host exit row: counted closed only because the 24 h hold has run out (assumed_closed_24h), not because the host said so
+            assumed.append({"order_id": o["order_id"], "entry_utc": utc(t0), "assumed_closed_utc": utc(end), "assumed_closed_24h": True})
         if kind == "ghost" and t0 <= as_of < end:
             why = o.get("refused_why")
             ghosts.append({"order_id": o["order_id"], "entry_utc": utc(t0), "host_open_until_utc": utc(end), "sent": bool(o.get("sent")),
                            "refused_why": None if not why else (executor_code(why) or "other"), "host_exit_row": bool(o.get("has_host_exit"))})
     ghosts.sort(key=lambda g: (g["entry_utc"], g["order_id"]))
+    assumed.sort(key=lambda g: (g["entry_utc"], g["order_id"]))
     hourly = []
     h = win_from - win_from % HOUR_MS
     while h < win_to:
-        ov = lambda k: sum(1 for kk, _o, a, b in spans if kk == k and a < h + HOUR_MS and b > h)
-        hourly.append({"hour_utc": utc(h), "ghost_open": ov("ghost"), "filled_open": ov("filled")})
+        ov = lambda *k: sum(1 for kk, _o, a, b in spans if kk in k and a < h + HOUR_MS and b > h)
+        hourly.append({"hour_utc": utc(h), "ghost_open": ov("ghost", "ghost_assumed"), "ghost_open_assumed_24h": ov("ghost_assumed"), "filled_open": ov("filled")})
         h += HOUR_MS
-    return ghosts, hourly
+    return ghosts, hourly, assumed
 
 
 def attach_peer(res, ex_rows, sim, peer, peer_arm):
@@ -732,7 +736,8 @@ def attach_peer(res, ex_rows, sim, peer, peer_arm):
     sim_by_pid = {e["order_id"]: e for e in sim["entries"]}
     cands = {}
     peer_in = []
-    for e in sorted((e for e in peer["entries"] if win_from <= e["trig_ms"] < win_to if is_num(e["trig_ms"])), key=lambda e: (e["ms"], e["order_id"])):
+    skipped_no_time = sum(1 for e in peer["entries"] if not (is_num(e.get("trig_ms")) and is_num(e.get("ms"))))  # a null trigger time cannot be keyed or placed in the window: skipped and counted
+    for e in sorted((e for e in peer["entries"] if is_num(e.get("trig_ms")) and is_num(e.get("ms")) and win_from <= e["trig_ms"] < win_to), key=lambda e: (e["ms"], e["order_id"])):
         peer_in.append(e)
         k = key_of(e["pool"], e["trig_slot"], e["trig_ms"])
         if k is not None:
@@ -788,12 +793,13 @@ def attach_peer(res, ex_rows, sim, peer, peer_arm):
             continue
         st, flat, press, xms = peer_value(peer, e)
         only.append({"tid": peer["tids"].get(e["order_id"]), "entry_utc": utc(e["ms"]), "exit_utc": None if xms is None else utc(xms), "state": st, "net_flat": flat, "net_press": press})
-    ghosts, hourly = host_slot_view(ex_rows, win_from, win_to, head["as_of_ms"])
+    ghosts, hourly, assumed = host_slot_view(ex_rows, win_from, win_to, head["as_of_ms"])
     res["peer"] = {"book_id": peer["book_id"], "arm": peer_arm, "rung_sol": MISSED_RUNG, "peer_end_utc": utc(peer["end_ms"]), "n_peer_entries_in_window": len(peer_in),
-                   "n_rows_joined": sum(1 for c in take.values()), "n_peer_only": len(only), "flag_counts": {w: counts[w] for w in PEER_FLAGS if counts[w]},
+                   "n_rows_joined": sum(1 for c in take.values()), "n_peer_only": len(only), "peer_skipped_no_time": skipped_no_time, "n_ghost_assumed_closed_24h": len(assumed), "flag_counts": {w: counts[w] for w in PEER_FLAGS if counts[w]},
                    "model": "paper (board flat 15% fail leg; press = pressure-fail leg); peer_dt_s = peer decision instant minus the row's, seconds"}
     res["peer_only"] = only
     res["host_open_ghosts"] = ghosts
+    res["host_assumed_closed_ghosts"] = assumed
     res["host_slot_hourly"] = hourly
     return res
 
@@ -1094,6 +1100,8 @@ def run(a, roots=None, out_roots=None, now_ms=None):
         raise Refusal("extract header arm is not the expected live arm")
     sim = read_sim(a.manifest, roots, a.twin_manifest, getattr(a, "arm", ARM))
     res = reconcile(ex_rows, ex_meta, sim, now)
+    if peer_id is not None or live_arm is not None:
+        res["live_arm"] = ex_rows[0].get("arm")  # the extract header's live arm (the bot id the extract was taken for); only with --peer-book or --live-arm, so default output is unchanged
     if peer_id is not None:
         peer_arm = getattr(a, "peer_arm", None) or ARM
         peer = read_sim(peer_manifest, roots, None, peer_arm)
