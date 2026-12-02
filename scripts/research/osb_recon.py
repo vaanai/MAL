@@ -369,7 +369,7 @@ def read_lt_twin(lt_path, a_manifest, roots=None, pin=None):
 
 def lt_sim(sim_a, twin):
     """book A's sim dict with the twin's positions (S1..S3 are computed against the twin's rows); decisions, exits and tids stay book A's (same decisions: the md5 condition)"""
-    return dict(sim_a, positions=twin["positions"], end_ms=min(sim_a["end_ms"], twin["end_ms"]), twin=None)
+    return dict(sim_a, positions=twin["positions"], end_ms=min(sim_a["end_ms"], twin["end_ms"]), twin=None, lt=True)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ core
@@ -401,12 +401,17 @@ SLIP_IDENTITY_REL = 1e-6
 def slip_fields(pos, stake_sol, lp, slip_pp):
     """QP-RULING-1202-stake-impact-ADD1 R1: the entry slip split into dimensionless terms, from A's landing state (the 0.25 row, else the 0.10 row, at BOARD_LAT_TAG, the same source sim_price uses).
     Returns tags, pp, ppm and one bool only; no price, reserve or state value. A term that cannot be derived is None (never a guess).
-      a_drift_pp        = (sim_price at stake -> 0 on the landing state / ref - 1) * 100; ref = the ledger's decision spot (landing `spot`). The zero-stake price keeps the pool fee, so this term holds run-up AND fee.
+      a_drift_pp        = (sim_price at stake -> 0 on the landing state / ref - 1) * 100; ref = the ledger's decision spot (landing `spot`, lamports per raw token) / 1000 = SOL per UI token. The zero-stake
+                        price keeps the pool fee, so this term holds run-up AND fee; it is never called run-up on its own. The run-up of QP ADD1 R4 is derived at the join from printed fields:
+                        runup_pp = ((1 + a_drift_pp / 100) * (1 - a_fee_ppm / 1e6) - 1) * 100.
       a_ref_vs_mark0_pp = (ref / mark0 - 1) * 100, mark0 = the A entry row's meta.mark0 (expected 0)
       a_impact_pp       = net / (Qe + net) * 100 at the live stake, net = stake * (1 - fee)
       a_fee_ppm         = tools.arena_stack.fee_ppm(Qe, Be)
       live_vs_ref_pp    = (live_price / ref - 1) * 100
-      slip_identity_ok  = entry_slip_pp equals ((1 + live_vs_ref) * (1 - impact) / (1 + drift) - 1) * 100 to within SLIP_IDENTITY_REL (relative, scale floored at 1 pp); None if any term is None"""
+      slip_identity_ok  = entry_slip_pp equals ((1 + live_vs_ref) * (1 - impact) / (1 + drift) - 1) * 100 to within SLIP_IDENTITY_REL (relative, scale floored at 1 pp); None if any term is None.
+                        This is ONLY a code-consistency check (sim_price against the R1 terms). It is not evidence about the market, and it cannot detect a scale error on `ref`
+                        (a common scale on ref cancels between live_vs_ref and drift). A failing row is a code finding.
+    The caller passes None terms for rows that are not book A's own: twin-priced rows and latency-twin mode (see pair_metrics)."""
     out = dict.fromkeys(SLIP_FIELDS)
     land = (pos or {}).get("landing") or {}
     status = (pos or {}).get("status") or {}
@@ -426,6 +431,7 @@ def slip_fields(pos, stake_sol, lp, slip_pp):
         out["a_impact_pp"] = net / (Qe + net) * 100.0
     p0 = Qe / (Be * 1000.0 * (1 - fee / 1e6))  # sim_price as the stake goes to 0
     ref, m0 = land.get("spot"), land.get("mark0")
+    ref = ref / 1000.0 if is_num(ref) else None  # the ledger's calc spot is lamports per raw token (Qe/Be scale); sim_price, live_price and mark0 are SOL per UI token; converted here, never written
     if is_num(ref) and ref > 0:
         out["a_drift_pp"] = (p0 / ref - 1.0) * 100.0
         if is_num(m0) and m0 > 0:
@@ -597,7 +603,8 @@ def pair_metrics(o, e, sim, spans, win_to, nr_spans=()):
     lp, sp = live_price(o), sim_price(pos, stake)
     if lp and sp and no_word is None:
         m["entry_slip_pp"] = (lp / sp - 1.0) * 100.0
-    m.update(slip_fields(pos, stake, lp, m["entry_slip_pp"]) if no_word is None else dict.fromkeys(SLIP_FIELDS))  # R1: new keys only, matched rows only
+    own = no_word is None and twin_pos is None and not sim.get("lt")  # R1 is book A's own 0.25 (else 0.10) row at calc 1p9: None on a twin-priced row and in latency-twin mode (lt_sim)
+    m.update(slip_fields(pos, stake, lp, m["entry_slip_pp"]) if own else dict.fromkeys(SLIP_FIELDS))  # R1: new keys only, matched rows only
     if is_num(o.get("landed_ms")) and is_num(o.get("decision_ms")):
         m["landing_ms"] = o["landed_ms"] - o["decision_ms"]
     if is_num(o.get("landed_slot")) and is_num(o.get("decision_slot")):
