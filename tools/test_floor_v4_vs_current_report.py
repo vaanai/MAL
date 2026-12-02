@@ -434,3 +434,22 @@ def test_wrapper_missing_interpreter_and_tool_failure_leave_a_reason(tmp_path):
     p, outdir = _wrap(tmp_path / "p2", [D1, "--switch-utc", "2026-12-0XT00:00:00Z"])
     files = list(outdir.iterdir())
     assert p.returncode == 2 and files and all("bad --day or --switch-utc" in f.read_text() for f in files)
+
+
+def test_wrapper_rc0_with_no_output_is_not_current(tmp_path):
+    # e.g. --help passed through, or any tool run that exits 0 without writing: never replaces a report with an empty file
+    outdir = tmp_path / "p1"
+    outdir.mkdir()
+    good = outdir / f"FLOOR-v4-vs-current-{D1}.md"
+    good.write_text("an earlier good report\n")
+    p, outdir = _wrap(tmp_path, [D1, "--recon", "x"], PY="/bin/true")
+    assert p.returncode == 4 and "CURRENT " + str(good) not in p.stdout
+    assert good.read_text() == "an earlier good report\n"
+    bad = [f for f in outdir.iterdir() if f.name.endswith("-INCOMPLETE.md")]
+    assert len(bad) == 3 and all(f.stat().st_size > 0 and "exited 4 before it wrote" in f.read_text() for f in bad)
+
+
+def test_v4_take_profit_word_is_a_fixed_word():
+    from scripts.research import osb_recon as REC
+    assert R.exit_word("tp_1.3x") == "tp_1.3x" and R.exit_word("tp_1.5x") == "tp_1.5x" and R.exit_word("tp_9x") == "other"
+    assert REC.xr("tp_1.3x") == "tp_1.3x" and REC.xr("tp_9x") == "other"
