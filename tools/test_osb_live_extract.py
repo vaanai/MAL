@@ -530,7 +530,8 @@ def test_post_switch_run_reads_only_v4_paths_and_rows(tmp_path, monkeypatch):
 
 def test_real_run_accepts_only_the_v2_or_the_v4_triple(tmp_path, monkeypatch):
     cfg = tmp_path / "host.json"
-    monkeypatch.setattr(X, "CONFIG", str(cfg))
+    monkeypatch.setattr(X, "CONFIG", str(tmp_path / "host-v2-rollback.json"))  # the v2 rollback config: must never matter for v4
+    monkeypatch.setattr(X, "V4_CONFIG", str(cfg))
     seen = []
     monkeypatch.setattr(X, "do_extract", lambda a, tm: seen.append((a.decision_root, a.bridge_log, a.fills_log, a.bot_id)) or 0)
     monkeypatch.setattr(X, "plain", lambda p: p)
@@ -540,11 +541,64 @@ def test_real_run_accepts_only_the_v2_or_the_v4_triple(tmp_path, monkeypatch):
     assert seen == [(X.V4_ROOT, X.V4_STATE_DIR + "/bridge-log-live.jsonl", X.V4_STATE_DIR + "/probe/fills.jsonl", "l1-floor-v4")]
     cfg.write_text(json.dumps({"root": X.LIVE_ROOT}))
     with pytest.raises(SystemExit):
-        X.main(v4)  # the host config still names the v2 root
-    assert X.main(["extract"]) == 0 and seen[-1][3] == "l1-floor-v2"  # defaults = v2
+        X.main(v4)  # the v4 host config still names the v2 root
+    (tmp_path / "host-v2-rollback.json").write_text(json.dumps({"root": X.LIVE_ROOT}))
+    assert X.main(["extract"]) == 0 and seen[-1][3] == "l1-floor-v2"  # defaults = v2, checked against CONFIG (host.json)
+    (tmp_path / "host-v2-rollback.json").write_text(json.dumps({"root": X.V4_ROOT}))
+    cfg.write_text(json.dumps({"root": X.V4_ROOT}))
+    with pytest.raises(SystemExit):
+        X.main(["extract"])  # v2 triple vs a config naming the v4 root: refused
+    assert X.main(v4) == 0  # v4 passes on its own config whatever host.json says
+    seen.pop()
     for bad in (["--root", X.V4_ROOT], ["--state-dir", X.V4_STATE_DIR], ["--bot-id", X.V4_BOT_ID], ["--root", X.V4_ROOT, "--state-dir", X.V4_STATE_DIR],
                 ["--root", "/tmp/x", "--state-dir", "/tmp/y", "--bot-id", "z"], v4[1:] + ["--fills-log", "/tmp/f"]):
         cfg.write_text(json.dumps({"root": X.V4_ROOT}))
         with pytest.raises(SystemExit):
             X.main(["extract"] + bad)
     assert len(seen) == 2
+
+
+def test_v4_config_path_is_the_staged_file_and_v2_is_unchanged():
+    assert X.config_path("l1-floor-v2") == "/etc/mal-floor-lane/host.json" == X.CONFIG
+    assert X.config_path(X.V4_BOT_ID) == "/etc/mal-floor-lane/host-b58c512e-ssnl-v4-e1798848000000.json"
+
+
+def test_v4_never_writes_the_v2_near_or_far_dir(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path / "h"))
+    monkeypatch.delenv("SUDO_USER", raising=False)
+    assert X.near_dir("l1-floor-v2") == str(tmp_path / "h" / "mal-data" / "osb-live-extract")
+    assert X.near_dir(X.V4_BOT_ID) == str(tmp_path / "h" / "mal-data" / "osb-live-extract-v4")
+    assert X.far_dir("l1-floor-v2") == "/data2/mal/scratch/floor-open-sim/live-extract"
+    assert X.far_dir(X.V4_BOT_ID) == "/data2/mal/scratch/floor-open-sim/live-extract-v4"
+    sc4 = X.remote_script(X.EXTRACT_NAME, 10, "a" * 64, X.far_dir(X.V4_BOT_ID))
+    assert "live-extract-v4" in sc4 and "floor-open-sim/live-extract " not in sc4 and "floor-open-sim/live-extract/" not in sc4
+    sc2 = X.remote_script(X.EXTRACT_NAME, 10, "a" * 64)
+    assert "live-extract-v4" not in sc2 and X.remote_script(X.EXTRACT_NAME, 10, "a" * 64, None) == sc2
+
+
+def test_v4_extract_and_push_use_v4_dirs_only(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path / "h"))
+    monkeypatch.delenv("SUDO_USER", raising=False)
+    monkeypatch.setattr(X, "V4_CONFIG", str(tmp_path / "c.json"))
+    (tmp_path / "c.json").write_text(json.dumps({"root": X.V4_ROOT}))
+    seen = []
+    monkeypatch.setattr(X, "plain", lambda p: p)
+    def fake_extract(a, tm):
+        seen.append(("x", a.out_dir or X.near_dir(a.bot_id)))
+        return 0
+    monkeypatch.setattr(X, "do_extract", fake_extract)
+    v4 = ["--root", X.V4_ROOT, "--state-dir", X.V4_STATE_DIR, "--bot-id", X.V4_BOT_ID]
+    assert X.main(["extract"] + v4) == 0
+    assert seen == [("x", str(tmp_path / "h" / "mal-data" / "osb-live-extract-v4"))]
+    near = tmp_path / "h" / "mal-data" / "osb-live-extract-v4"
+    near.mkdir(parents=True)
+    for n in (X.EXTRACT_NAME, X.META_NAME):
+        (near / n).write_bytes(b"{}")
+        os.chmod(near / n, 0o600)
+    (near / X.META_NAME).write_text(json.dumps({"extract_sha256": hashlib.sha256(b"{}").hexdigest()}))
+    os.chmod(near / X.META_NAME, 0o600)
+    (near / X.EXTRACT_NAME).write_bytes(b"{}")
+    sent = []
+    assert X.main(["push"] + v4, send_fn=lambda n, b, s, far=None: sent.append((n, far))) == 0
+    assert sent == [(X.EXTRACT_NAME, X.V4_FAR_DIR), (X.META_NAME, X.V4_FAR_DIR)]
+    assert not (tmp_path / "h" / "mal-data" / "osb-live-extract").exists()  # the v2 near dir was never created
