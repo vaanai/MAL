@@ -2898,7 +2898,7 @@ QP verification: `/data/mal/hunt-1008/ops/QP-RULING-1202-H-read.md`, "QP RULING 
 - **Drop-in order:** since Am.18 the live executor drop-in dir holds `zzzzzzzzzzzz-s075-b800-d3000-wf25.conf` (12 z). `zzzzzzzzzzzz-v4.conf` still sorts last ('-v' after '-s'). Erratum 2's "10 z / 11 z" reasoning is superseded. The GO keeps the DropInPaths check.
 - **STOP readers:** Erratum 1 (f)'s "not verified: which units read `/var/lib/mal-live/h5-lane/STOP`" stays open. The drain GO lists the units that read it, from a host read, before the STOP is written.
 
-**8. Sections 8, 9 and 10 of Amendment 16, current values and readings.**
+**6c. Sections 8, 9 and 10 of Amendment 16, current values and readings.**
 - **Section 8 (capital):**
   - The budget is 8.00 SOL (Am.18), not 5.00.
   - Slot rule: max open = floor(budget / (stake + 0.00386 SOL)) = 10 at 0.75 / 8.00. Realized gains add no headroom.
