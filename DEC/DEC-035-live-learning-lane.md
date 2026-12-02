@@ -2823,7 +2823,20 @@ C vs A:
 - (c) PASS.
 - (d) PASS.
 
+**osb-ce1 book replacement disclosure (QP-RULING-1127 C5; QP-RULING-1202-H-read condition C1)**
+
+Book job #2921 was cancelled by the manager at 2026-11-27T07:55:42Z (time-limit replacement: its MiScusi limit of 1,200,000 s would have ended it at about 2026-11-30T23:31:38Z, inside holdout H, and the 14-day cap allowed no extension past about 2026-12-01T02:10Z); successor job #3491 (same manifest, same code pin 457795f4, MemoryMax 14336 MB) replayed from start_hour, md5-by-hour verified through 2026-11-27T06 (247 hours, decision and ledger md5), re-processed hour 2026-11-27T07, and processed later hours with a delay; runs/0001 kept on record. The replacement was decided from job records only; no H row was read.
+- The QP-1125 Q3 disclosures (SEALS D7 feed gaps; the pool-creation burst) stay in force.
+- Filled values come from the LAB_STATE osb-ce1 row and the pre-record job #3490 (last stored hour 27T06, so the hour running at the cancel was 27T07).
+- QP did not re-verify the successor's md5 equality.
+- The capture's state log shows osb-ce1 "CATCHING UP" from 2026-11-27T08:34:00Z to 11:00:19Z (the replay) and running after that.
+
 **Caveats (disclosed, not criteria)**
+- **CE1's level is not robust (QP-RULING-1202-H-read section 5).**
+  - CE1 over H without its top 3 trades: flat −0.116169, press −0.083369. The top 3 trades are flat 0.1148, 0.0880 and 0.0878.
+  - (c) rests on 12-01: Σ CE1 without 12-01 is flat −0.123105, press −0.086433.
+  - The paired difference vs A is more robust than the level.
+  - CE1 was the best of 36 book rows, so winner's curse applies, and 6 days cannot remove it.
 - **Concentration.** Most of the CE1 − A gap is two days: 11-30 (+0.133) and 12-01 (+0.107).
   - Dropping the best difference day (11-30) leaves +0.157 flat, still > 0.
   - (b) is exactly at its bar.
@@ -2832,7 +2845,10 @@ C vs A:
 
 Section 2's `PENDING` field is filled by this subsection: **H = PASS for CE1**, one look, not repeated. This is not a gate read, and no book has cleared the promotion gate.
 
-QP verification: /data/mal/hunt-1008/ops/QP-RULING-1202-H-read.md (pending at the time of writing)
+QP verification: `/data/mal/hunt-1008/ops/QP-RULING-1202-H-read.md`, "QP RULING 1202-H-read: H PASS (CE1)".
+- QP recomputed every number independently from the captured copy, and none differs.
+- Its condition C1 (the C5 disclosure and the section 5 robustness lines) is met by the two blocks above.
+- QP erratum to its brief: at ef1fffec, `osb_board.py` is blob f1bb3a6b. The board that ran is 0343d90f (from ff00e565), which matches the pin.
 
 ### Install basis update (2026-12-02)
 
