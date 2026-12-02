@@ -804,8 +804,7 @@ def count_events(events, recs, d0_ms, end_ms, gaps, extra_exclude=()):
     curve_complete = [m for m in cand_recs if cand_recs[m].get("curve_complete") is True]
     n_mismatch = sum(1 for m in curve_complete if cand_recs[m].get("reason") in ("pool_bad_owner_or_size", "pool_not_wsol_pair_of_mint"))
     mismatch_frac = (n_mismatch / len(curve_complete)) if curve_complete else None
-    n_with_curve = sum(1 for r in cand_recs.values() if r.get("reason") != "no_curve" and r["status"] != "unresolved"
-                       or r["status"] == "unresolved" and r.get("curve_complete") is not None)
+    n_with_curve = sum(1 for r in cand_recs.values() if r.get("curve_complete") is not None)
     n_sig_cap = sum(1 for r in cand_recs.values() if r.get("reason") == "sig_page_cap")
     checks = {"pump_suffix_candidate_mints": len(pump), "no_curve_fraction_of_pump_suffix": no_curve_frac,
               "curve_complete_mints": len(curve_complete), "pool_mismatch_fraction_of_curve_complete": mismatch_frac,

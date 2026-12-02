@@ -1,5 +1,6 @@
 """Tests for jup_organic_resolve on synthetic data only. No network, no real recorder rows, no tape."""
 import base64
+import collections
 import json
 import os
 import sys
@@ -28,12 +29,12 @@ def cycle_rows(i, start, trend=(), tokens=None, valid=True, step=15 * MIN):
     fts = iso(s + 5000)
     for rank, m in enumerate(trend):
         rows.append({"mint": m, "ts": fts, "fetch_ts": fts, "source": "jupiter_list",
-                     "fields": {"list": "toptrending", "rank": rank}})
+                     "fields": {"list": "toptrending", "interval": "1h", "rank": rank}})
     for m, sc in (tokens or {}).items():
         f = {"found": False} if sc is None else {"found": True, "organicScore": sc}
         rows.append({"mint": m, "ts": fts, "fetch_ts": fts, "source": "jupiter_token", "fields": f})
     rows.append({"mint": None, "ts": iso(s + 9000), "source": "recorder", "fields": {
-        "kind": "cycle", "cycle_id": "%s#%d" % (iso(s), i), "start": iso(s),
+        "kind": "cycle", "cycle_id": "%s#%d" % (iso(s), i), "start": iso(s), "tool_sha256": J.TOOL_SHA256,
         "lists_ok": [True, True] if valid else [True, False], "capped": False,
         "errors": [] if valid else ["x"], "lists_sha256": "ab" if valid else None}})
     return rows
@@ -244,11 +245,12 @@ def test_no_price_field_is_read_from_recorder_rows():
     poison = {"usdPrice": 1.0, "liquidity": 5, "volume24h": 7, "priceChange": 2, "tags": ["x"], "holderCount": 9}
     rows = [
         {"mint": "A", "ts": iso(T0), "fetch_ts": iso(T0), "source": "jupiter_list",
-         "fields": Spy(dict({"list": "toptrending", "rank": 1, "organicScore": 3}, **poison))},
+         "fields": Spy(dict({"list": "toptrending", "interval": "1h", "rank": 1, "organicScore": 3}, **poison))},
         {"mint": "A", "ts": iso(T0), "fetch_ts": iso(T0), "source": "jupiter_token",
          "fields": Spy(dict({"found": True, "organicScore": 51.0}, **poison))},
         {"mint": None, "ts": iso(T0), "source": "recorder",
          "fields": Spy(dict({"kind": "cycle", "cycle_id": "c#1", "start": iso(T0), "lists_ok": [True, True],
+                             "tool_sha256": J.TOOL_SHA256, "interrupted": False,
                              "capped": False, "errors": [], "lists_sha256": "x"}, **poison))},
     ]
     parsed = [J.parse_row(r) for r in rows]
@@ -266,45 +268,54 @@ def test_resolution_record_has_no_price_or_reserve_keys():
     mint = "MintAAA"
     net.curve[derive.curve_pda(mint)] = (J.PUMP_PROGRAM, b"\x01")
     net.pool[derive.pool_pda(mint)] = (J.PUMPSWAP_PROGRAM, pool_blob(mint))
+    net.sigs["lp_" + mint] = [{"signature": "s", "blockTime": 1_700_000_000}]
     recs, _ = J.resolve_mints([mint], net, derive, {derive.pool_pda(mint): T0})
-    assert set(recs[mint]) == {"mint", "status", "reason", "curve_complete", "pool", "created_ms", "source", "agree"}
+    assert set(recs[mint]) == set(J.REC_KEYS)
+    assert not {"price", "reserve", "usdPrice", "liquidity"} & set(recs[mint])
 
 
 # ---------------------------------------------------------------- path refusals
 def test_path_refusals(tmp_path):
-    root = tmp_path / "tapecopy"
-    root.mkdir()
-    ok = root / "creations.jsonl"
+    out = tmp_path / "out"
+    tc = tmp_path / "out" / "tapecopy"
+    tc.mkdir(parents=True)
+    ok = out / "creations.jsonl"
     ok.write_text("")
-    assert J.tape_index_ok(str(ok), str(root)) is None
-    # a tape-* hour file under the root is refused by name
-    assert "tape-*" in J.tape_index_ok(str(root / "tape-2026-11-23T01.jsonl.zst"), str(root))
-    # outside the root
-    assert "not under an allowed root" in J.tape_index_ok(str(tmp_path / "other.jsonl"), str(root))
-    # hv7 and every item of the refuse list
+    assert J.tape_index_ok(str(ok), str(out), str(tc)) is None
+    # the index may not sit inside the tapecopy (closed-hour links only), and tape-* names are refused
+    assert "outside the tapecopy" in J.tape_index_ok(str(tc / "creations.jsonl"), str(out), str(tc))
+    assert "tape-*" in J.tape_index_ok(str(out / "tape-2026-11-23T01.jsonl.zst"), str(out), str(tc))
+    assert "not under an allowed root" in J.tape_index_ok(str(tmp_path / "other.jsonl"), str(out), str(tc))
+    R = "/data2/mal/scratch/jup-organic"
     for bad in ("/data2/mal/arena-tip-feed/hv7/tape-2026-11-23T01.jsonl.zst", "/var/lib/mal/sealed/x/creations.jsonl",
-                "/var/lib/mal-live/x", "/data2/mal/scratch/jup-organic/tapecopy/arena/tape/a.jsonl",
-                "/data2/mal/scratch/jup-organic/tapecopy/arena-mirror/a", "/data2/mal/scratch/jup-organic/tapecopy/meta-capture/a",
-                "/data2/mal/scratch/jup-organic/tapecopy/walk2/a", "/data2/mal/scratch/jup-organic/tapecopy/probe/a",
-                "/data2/mal/scratch/jup-organic/tapecopy/hv4/a", "/data2/mal/scratch/jup-organic/tapecopy/q50/a",
-                "/data2/mal/scratch/jup-organic/tapecopy/forward-1016/a", "/data2/mal/scratch/jup-organic/tapecopy/floor-cpmm/a",
-                "/data2/mal/scratch/jup-organic/tapecopy/floor-open-sim/a", "/data2/mal/scratch/jup-organic/tapecopy/osb-x/a",
-                "/data/mal/blocks/forward-1016/trades/x", "/data2/mal/arena-tip-feed/hv7"):
+                "/var/lib/mal-live/x", R + "/arena/tape/a.jsonl", R + "/arena-mirror/a", R + "/meta-capture/a",
+                R + "/walk2/a", R + "/probe/a", R + "/hv4/a", R + "/q50/a", R + "/forward-1016/a", R + "/floor-cpmm/a",
+                R + "/floor-open-sim/a", R + "/osb-x/a", R + "/tapecopy/tape-2026-11-23T01.jsonl.zst",
+                R + "/tapecopy/creations.jsonl", "/data/mal/blocks/forward-1016/trades/x", "/data2/mal/arena-tip-feed/hv7"):
         assert J.tape_index_ok(bad) is not None, bad
-    # the refuse list wins even when the path is under the allowed root string
-    assert J.refusal("/data2/mal/scratch/jup-organic/tapecopy/osb/a", (J.TAPECOPY_ROOT,)) is not None
+    assert J.tape_index_ok(R + "/step2a/creations.jsonl") is None
 
 
 def test_symlink_out_of_root_is_refused(tmp_path):
-    root = tmp_path / "tapecopy"
-    root.mkdir()
+    out = tmp_path / "out"
+    out.mkdir()
     outside = tmp_path / "elsewhere.jsonl"
     outside.write_text("")
-    link = root / "creations.jsonl"
+    link = out / "creations.jsonl"
     os.symlink(outside, link)
-    assert "not under an allowed root" in J.tape_index_ok(str(link), str(root))
+    assert "not under an allowed root" in J.tape_index_ok(str(link), str(out), str(out / "tapecopy"))
     with pytest.raises(SystemExit):
-        J.load_tape_index(str(link), str(root))
+        J.load_tape_index(str(link), str(out), str(out / "tapecopy"))
+
+
+def test_tape_index_sha_pin(tmp_path):
+    f = tmp_path / "creations.jsonl"
+    f.write_text(json.dumps({"pool": "P", "created_ms": 7}) + "\n" + json.dumps({"pool": "P", "created_ms": 5}) + "\n")
+    idx, sha = J.load_tape_index(str(f), str(tmp_path), str(tmp_path / "tc"))
+    assert idx == {"P": 5} and len(sha) == 64
+    assert J.load_tape_index(str(f), str(tmp_path), str(tmp_path / "tc"), sha256=sha)[0] == idx
+    with pytest.raises(SystemExit):
+        J.load_tape_index(str(f), str(tmp_path), str(tmp_path / "tc"), sha256="0" * 64)
 
 
 def test_signals_dir_refused_outside_root(tmp_path):
@@ -350,12 +361,15 @@ class FakeNet:
         self.pool = {}
         self.sigs = {}
         self.jup = {}
-        self.rpc_calls = {}
+        self.rpc_calls = collections.Counter()
+        self.rpc_retries = 0
+        self.rps = 4.0
+        self.fail_sigs = set()
         self.jup_log = []
         self.fail_curve = False
 
     def rpc(self, method, params):
-        self.rpc_calls[method] = self.rpc_calls.get(method, 0) + 1
+        self.rpc_calls[method] += 1
         if method == "getMultipleAccounts":
             keys, cfg = params
             if self.fail_curve and keys and keys[0].startswith("curve:"):
@@ -371,6 +385,10 @@ class FakeNet:
                 vals.append({"owner": owner, "data": [base64.b64encode(data).decode(), "base64"]})
             return {"value": vals, "slice": sl}
         if method == "getSignaturesForAddress":
+            if params[0] in self.fail_sigs:
+                raise RuntimeError("boom")
+            if callable(self.sigs.get(params[0])):
+                return self.sigs[params[0]](params[1])
             return self.sigs.get(params[0], [])
         raise AssertionError(method)
 
@@ -380,7 +398,7 @@ class FakeNet:
 
 
 def pool_blob(mint, quote=None):
-    return mint.encode().ljust(32, b"\0") + (quote or "WSOL").encode().ljust(32, b"\0")
+    return mint.encode().ljust(32, b"\0") + (quote or "WSOL").encode().ljust(32, b"\0") + ("lp_" + mint).encode().ljust(32, b"\0")
 
 
 def setup_grad(net, d, mint, complete=True, quote=None, pool_owner=None):
@@ -443,20 +461,20 @@ def test_jupiter_banned_below_95pct_agreement_falls_to_rpc():
     idx = {"pool:" + m: T0 for m in mints[:10]}
     for i, m in enumerate(mints):
         n.jup[m] = jtok(m, "pool:" + m, T0 + (10 * MIN if i < 2 else 0))  # 2 of 10 disagree: 80%
-        n.sigs["pool:" + m] = [{"signature": "s", "blockTime": 1_700_000_000}]
+        n.sigs["lp_" + m] = [{"signature": "s", "blockTime": 1_700_000_000}]
     recs, s = J.resolve_mints(mints, n, d, idx)
     assert s["jupiter_banned"] and s["agree_ok"] == 8 and s["agree_n"] == 10
     assert [recs[m]["agree"] for m in mints[:2]] == [False, False]
-    assert all(recs[m]["source"] == "rpc" and recs[m]["created_ms"] == 1_700_000_000_000 for m in mints[10:])
+    assert all(recs[m]["source"] == "rpc_lp" and recs[m]["created_ms"] == 1_700_000_000_000 for m in mints[10:])
 
 
 def test_no_overlap_cannot_show_95pct_so_jupiter_banned():
     n, d = FakeNet(), FakeDerive()
     setup_grad(n, d, "A")
     n.jup["A"] = jtok("A", "pool:A", T0)
-    n.sigs["pool:A"] = [{"signature": "s", "blockTime": 1_700_000_000}]
+    n.sigs["lp_A"] = [{"signature": "s", "blockTime": 1_700_000_000}]
     recs, s = J.resolve_mints(["A"], n, d, None)
-    assert s["jupiter_banned"] and recs["A"]["source"] == "rpc"
+    assert s["jupiter_banned"] and recs["A"]["source"] == "rpc_lp"
 
 
 def test_jupiter_graduated_pool_must_equal_our_pool():
@@ -467,17 +485,17 @@ def test_jupiter_graduated_pool_must_equal_our_pool():
     idx = {"pool:B": T0}
     n.jup["A"] = jtok("A", "pool:OTHER", T0)
     n.jup["B"] = jtok("B", "pool:B", T0)
-    n.sigs["pool:A"] = [{"signature": "s", "blockTime": 1_700_000_000}]
+    n.sigs["lp_A"] = [{"signature": "s", "blockTime": 1_700_000_000}]
     recs, s = J.resolve_mints(mints, n, d, idx)
-    assert recs["A"]["source"] == "rpc" and recs["B"]["source"] == "tape"
+    assert recs["A"]["source"] == "rpc_lp" and recs["B"]["source"] == "tape"
 
 
 def test_oldest_signature_paging_and_unresolved():
     n, d = FakeNet(), FakeDerive()
     setup_grad(n, d, "A")
     setup_grad(n, d, "B")
-    n.sigs["pool:A"] = []                                   # no signature: unresolved
-    n.sigs["pool:B"] = [{"signature": "s", "blockTime": None}]   # no block time: unresolved
+    n.sigs["lp_A"] = []                                   # no signature: unresolved
+    n.sigs["lp_B"] = [{"signature": "s", "blockTime": None}]   # no block time: unresolved
     recs, _ = J.resolve_mints(["A", "B"], n, d, None)
     assert recs["A"]["status"] == "unresolved" and recs["A"]["reason"] == "no_created_time"
     assert recs["B"]["status"] == "unresolved"
@@ -499,3 +517,280 @@ def test_real_derive_returns_base58_strings():
     c, p = d.curve_pda(J.WSOL), d.pool_pda(J.WSOL)
     assert isinstance(c, str) and isinstance(p, str) and c != p
     assert d.b58(bytes(32)) == "11111111111111111111111111111111"
+
+
+# ================================================================ changes for the c9639af7 verdicts
+class Clock:
+    def __init__(self):
+        self.t = 100.0
+        self.sleeps = []
+
+    def now(self):
+        return self.t
+
+    def sleep(self, s):
+        self.sleeps.append(s)
+        self.t += s
+
+
+class SendNet(J.Net):
+    """Net with a scripted transport (no HTTP)."""
+
+    def __init__(self, script, **kw):
+        self.clk = Clock()
+        super().__init__("http://invalid.example/never-used", sleep=self.clk.sleep, clock=self.clk.now, **kw)
+        self.script = list(script)
+        self.sent = 0
+
+    def _send(self, method, params):
+        self.sent += 1
+        r = self.script.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
+# reviewer (a): rate limit
+def test_rate_limit_spaces_calls_and_default_is_conservative():
+    assert J.RPS_DEFAULT <= 5
+    n = SendNet([1, 2, 3, 4], rps=4.0)
+    for _ in range(4):
+        n.rpc("getMultipleAccounts", [])
+    assert sum(n.clk.sleeps) >= 0.75 - 1e-9          # 4 calls at 4 rps
+    assert all(s <= 0.25 + 1e-9 for s in n.clk.sleeps)
+
+
+def test_rps_cap_refused_above_five():
+    with pytest.raises(SystemExit):
+        J.main(["resolve", "--out-dir", J.OUT_ROOT + "/x", "--rps", "6"])
+    with pytest.raises(ValueError):
+        J.Net("u", rps=0)
+
+
+# QP 1: retries with backoff
+def test_rpc_retries_with_backoff_then_succeeds_and_counts_attempts():
+    n = SendNet([RuntimeError("x"), RuntimeError("y"), {"ok": 1}], rps=100.0)
+    assert n.rpc("getSignaturesForAddress", []) == {"ok": 1}
+    assert n.rpc_calls["getSignaturesForAddress"] == 3 and n.rpc_retries == 2
+    assert [s for s in n.clk.sleeps if s >= 1] == [1, 2]
+
+
+def test_rpc_gives_up_after_bounded_tries_without_leaking_url():
+    n = SendNet([RuntimeError("x")] * J.RPC_TRIES, rps=100.0)
+    with pytest.raises(RuntimeError) as e:
+        n.rpc("getSignaturesForAddress", [])
+    assert n.sent == J.RPC_TRIES and "invalid.example" not in str(e.value)
+
+
+# QP 1: reasons and lp_mint age source
+def test_age_comes_from_lp_mint_not_the_pool():
+    n, d = FakeNet(), FakeDerive()
+    setup_grad(n, d, "A")
+    n.sigs["pool:A"] = [{"signature": "busy", "blockTime": 1}] * 5      # must never be queried
+    n.sigs["lp_A"] = [{"signature": "s", "blockTime": 1_700_000_000}]
+    recs, s = J.resolve_mints(["A"], n, d, None)
+    assert recs["A"]["lp_mint"] == "lp_A" and recs["A"]["source"] == "rpc_lp"
+    assert recs["A"]["created_ms"] == 1_700_000_000_000 and s["max_pages_per_mint"] == 1
+
+
+def test_sig_page_cap_and_rpc_error_are_separate_reasons():
+    n, d = FakeNet(), FakeDerive()
+    for m in ("CAP", "ERR", "OK"):
+        setup_grad(n, d, m)
+    page = [{"signature": "s%d" % i, "blockTime": 5} for i in range(1000)]
+    n.sigs["lp_CAP"] = lambda cfg: page
+    n.fail_sigs.add("lp_ERR")
+    n.sigs["lp_OK"] = [{"signature": "s", "blockTime": 9}]
+    recs, s = J.resolve_mints(["CAP", "ERR", "OK"], n, d, None)
+    assert (recs["CAP"]["status"], recs["CAP"]["reason"]) == ("unresolved", "sig_page_cap")
+    assert (recs["ERR"]["status"], recs["ERR"]["reason"]) == ("unresolved", "rpc_error")
+    assert recs["OK"]["status"] == "graduated"
+    assert s["max_pages_per_mint"] == J.SIG_PAGES_MAX
+    assert s["reason_histogram"]["unresolved"] == {"sig_page_cap": 1, "rpc_error": 1}
+
+
+def test_sig_page_cap_blocks_count_verdict_even_when_bar_passes():
+    d0, evs, recs = _days_with([4, 4, 4, 4], 4)
+    first = next(iter(recs))
+    recs[first] = dict(recs[first], status="unresolved", reason="sig_page_cap")
+    res = J.count_events(evs, recs, d0, d0 + 4 * DAY, [])
+    assert res["verdict"] == "BLOCKED_sig_page_cap_age_unknown" and res["resolver_checks"]["sig_page_cap_mints"] == 1
+
+
+# QP 2: reason block and resolver checks
+def test_wrong_layout_reads_as_blocked_not_k0():
+    d0 = J.day_start_ms("2026-11-23")
+    evs, recs = [], {}
+    for i in range(10):
+        m = "mint%dpump" % i
+        evs.append(ev(m, "E1d", d0 + (i + 1) * H))
+        recs[m] = {"status": "not_graduated", "reason": "no_curve", "mint": m, "curve_complete": None}
+    res = J.count_events(evs, recs, d0, d0 + DAY, [])      # zero final events: would be K0 if trusted
+    assert res["verdict"] == "BLOCKED_resolver_check_layout_or_seed"
+    assert res["reason_histogram"]["not_graduated"] == {"no_curve": 10}
+    assert res["resolver_checks"]["no_curve_fraction_of_pump_suffix"] == 1.0
+
+
+def test_pool_mismatch_over_5pct_of_curve_complete_blocks():
+    d0 = J.day_start_ms("2026-11-23")
+    evs, recs = [], {}
+    for i in range(20):
+        m = "m%d" % i
+        evs.append(ev(m, "E1d", d0 + (i + 1) * 600_000))
+        recs[m] = grad() if i else {"status": "not_graduated", "reason": "pool_not_wsol_pair_of_mint", "mint": m,
+                                    "curve_complete": True, "pool": "p"}
+    res = J.count_events(evs, recs, d0, d0 + DAY, [])
+    assert res["resolver_checks"]["pool_mismatch_fraction_of_curve_complete"] == 0.05
+    assert res["verdict"] != "BLOCKED_resolver_check_layout_or_seed"     # exactly 5% is not over
+    recs["m1"] = {"status": "not_graduated", "reason": "pool_bad_owner_or_size", "mint": "m1", "curve_complete": True}
+    assert J.count_events(evs, recs, d0, d0 + DAY, [])["verdict"] == "BLOCKED_resolver_check_layout_or_seed"
+
+
+def test_healthy_mix_still_reaches_k0():
+    d0 = J.day_start_ms("2026-11-23")
+    recs = {"A": grad(), "Bpump": {"status": "not_graduated", "reason": "curve_incomplete", "mint": "Bpump", "curve_complete": False}}
+    res = J.count_events([ev("A", "E1d", d0 + H), ev("Bpump", "E1d", d0 + H)], recs, d0, d0 + DAY, [])
+    assert res["verdict"] == "K0_KILL_median_below_3"
+
+
+# QP 3: tool_sha256
+def test_foreign_tool_sha_cycle_is_invalid_and_counted():
+    cs = [cycle_rows(i, T0) for i in range(4)] + [cycle_rows(4, T0, trend=["A"])]
+    cs[2][-1]["fields"]["tool_sha256"] = "0" * 64
+    d = J.Detector()
+    for rows in cs:
+        for r in rows:
+            p = J.parse_row(r)
+            if p:
+                d.feed(p)
+    assert d.events == [] and d.stats["cycles_bad_tool_sha256"] == 1
+    h = cycle_rows(0, T0)[-1]
+    del h["fields"]["tool_sha256"]                    # a missing sha is foreign too
+    assert J.parse_row(h)["bad_tool"] is True and J.parse_row(h)["valid"] is False
+
+
+def test_interrupted_cycles_are_counted():
+    rows = cycle_rows(0, T0)
+    rows[-1]["fields"]["interrupted"] = True
+    d = J.Detector()
+    d.feed(J.parse_row(rows[-1]))
+    assert d.stats["cycles_interrupted"] == 1
+
+
+# QP 4: fetch_ts only
+def test_row_without_fetch_ts_is_refused_not_timed_by_ts():
+    r = {"mint": "A", "ts": iso(T0), "source": "jupiter_token", "fields": {"found": True, "organicScore": 60.0}}
+    assert J.parse_row(r) == {"source": "refused", "why": "no_fetch_ts"}
+    row = cycle_rows(1, T0, tokens={"A": 60.0})
+    del row[0]["fetch_ts"]
+    d = J.Detector()
+    for rows in (cycle_rows(0, T0, tokens={"A": 40.0}), row):
+        for x in rows:
+            p = J.parse_row(x)
+            if p:
+                d.feed(p)
+    assert d.events == [] and d.stats["rows_refused_no_fetch_ts"] == 1
+
+
+# QP 5: interval 1h
+def test_list_row_not_1h_is_refused():
+    r = {"mint": "A", "ts": iso(T0), "fetch_ts": iso(T0), "source": "jupiter_list",
+         "fields": {"list": "toptrending", "interval": "6h", "rank": 1}}
+    assert J.parse_row(r) == {"source": "refused", "why": "list_interval_not_1h"}
+    del r["fields"]["interval"]
+    assert J.parse_row(r)["why"] == "list_interval_not_1h"
+    r["fields"]["interval"] = "1h"
+    assert J.parse_row(r)["list"] == "toptrending"
+
+
+# QP 6: holdout files
+def test_signals_files_from_holdout_day_are_not_opened(tmp_path):
+    d = tmp_path / "out"
+    d.mkdir()
+    (d / "signals-20261202.jsonl").write_text("\n".join(json.dumps(r) for r in cycle_rows(0, T0, trend=["A"])) + "\n")
+    bad = d / "signals-20261203.jsonl"
+    bad.write_text("not json\n")
+    os.chmod(bad, 0)                      # opening it would raise PermissionError (unless root)
+    (d / "signals-20261204.jsonl").write_text("x\n")
+    st = collections.Counter()
+    try:
+        got = list(J.iter_rows(str(d), roots=(str(tmp_path),), stats=st))
+    finally:
+        os.chmod(bad, 0o644)
+    assert [r["source"] for r in got] == ["jupiter_list", "recorder"]
+    assert st["files_skipped_holdout_day"] == 2
+
+
+# reviewer (b): cache
+def test_cache_makes_rerun_free_and_unresolved_are_retried(tmp_path):
+    out = str(tmp_path)
+    n, d = FakeNet(), FakeDerive()
+    setup_grad(n, d, "A")
+    setup_grad(n, d, "B")
+    n.sigs["lp_A"] = [{"signature": "s", "blockTime": 1_700_000_000}]
+    n.fail_sigs.add("lp_B")
+    write, fh = J.cache_writer(out)
+    recs, s1 = J.resolve_mints(["A", "B", "N"], n, d, None, cache=J.load_cache(out), on_record=write)
+    fh.close()
+    cache = J.load_cache(out)
+    assert set(cache) == {"A", "B", "N"} and cache["B"]["status"] == "unresolved"
+    assert s1["n_new"] == 3 and s1["reused_from_cache"] == 0
+    n2 = FakeNet()                                   # rerun: A and N cost nothing; B (unresolved) is retried
+    n2.curve, n2.pool = n.curve, n.pool
+    n2.sigs["lp_B"] = [{"signature": "s", "blockTime": 1_700_000_001}]
+    recs2, s2 = J.resolve_mints(["A", "B", "N"], n2, d, None, cache=cache)
+    assert s2["reused_from_cache"] == 2 and s2["n_new"] == 1
+    assert recs2["B"]["status"] == "graduated" and recs2["A"] == cache["A"]
+    assert n2.rpc_calls["getMultipleAccounts"] == 2               # curve + pool batches for B only
+    n3 = FakeNet()                                   # everything resolved: zero RPC calls
+    recs3, s3 = J.resolve_mints(["A", "B", "N"], n3, d, None, cache=recs2)
+    assert sum(n3.rpc_calls.values()) == 0 and s3["credits_est_total_this_run"] == 0 and s3["reused_from_cache"] == 3
+
+
+def test_cache_holds_only_graduation_and_age_keys(tmp_path):
+    n, d = FakeNet(), FakeDerive()
+    setup_grad(n, d, "A")
+    n.sigs["lp_A"] = [{"signature": "s", "blockTime": 5}]
+    write, fh = J.cache_writer(str(tmp_path))
+    J.resolve_mints(["A"], n, d, None, on_record=write)
+    fh.close()
+    for line in (tmp_path / "cache.jsonl").read_text().splitlines():
+        assert set(json.loads(line)) == set(J.REC_KEYS)
+    (tmp_path / "cache.jsonl").write_text('{"mint":"Z","price":1}\nnot json\n')
+    assert J.load_cache(str(tmp_path)) == {}
+
+
+# reviewer (c): credits
+def test_credit_estimate_per_mint_and_total():
+    n, d = FakeNet(), FakeDerive()
+    setup_grad(n, d, "A")
+    setup_grad(n, d, "B")
+    n.sigs["lp_A"] = [{"signature": "s", "blockTime": 5}]
+    n.sigs["lp_B"] = [{"signature": "s", "blockTime": 5}]
+    recs, s = J.resolve_mints(["A", "B"], n, d, None)
+    # 2 getMultipleAccounts (curve, pool) shared by 2 mints = 1.0 each, plus 1 getSignaturesForAddress each
+    assert recs["A"]["credits_est"] == 2.0 and recs["B"]["credits_est"] == 2.0
+    assert s["credits_est_total_this_run"] == 4 and s["credits_est_per_new_mint_max"] == 2.0
+    assert s["rps_cap"] == 4.0 and "Helius" in s["credits_assumption"]
+    assert sum(r["credits_est"] for r in recs.values()) == s["credits_est_total_this_run"]
+
+
+def test_manifest_carries_reason_histogram_and_credits(tmp_path):
+    n, d = FakeNet(), FakeDerive()
+    setup_grad(n, d, "A")
+    n.sigs["lp_A"] = [{"signature": "s", "blockTime": 5}]
+    recs, s = J.resolve_mints(["A", "NONE"], n, d, None)
+    out = J.write_resolutions(recs, s, str(tmp_path))
+    man = json.loads((tmp_path / "manifest.json").read_text())
+    assert man["reason_histogram"] == {"graduated": {"ok": 1}, "not_graduated": {"no_curve": 1}}
+    assert man["credits_est_total_this_run"] == out["credits_est_total_this_run"]
+
+
+def test_info_agreement_between_lp_age_and_jupiter_is_disclosed():
+    n, d = FakeNet(), FakeDerive()
+    setup_grad(n, d, "A")
+    n.jup["A"] = jtok("A", "pool:A", 1_700_000_050_000)
+    n.sigs["lp_A"] = [{"signature": "s", "blockTime": 1_700_000_000}]
+    recs, s = J.resolve_mints(["A"], n, d, None)
+    assert s["jupiter_banned"] and recs["A"]["source"] == "rpc_lp"
+    assert s["rpc_vs_jupiter_info"] == {"both": 1, "agree": 1}
