@@ -2860,7 +2860,11 @@ QP verification: `/data/mal/hunt-1008/ops/QP-RULING-1202-H-read.md`, "QP RULING 
 
 **2. The install tree.**
 - The v4 install tree is `b58c512e7aaeb2dac3c35a494274d1bfa0f07d74`, the same tree as the live executor. It contains the v4 rule code.
-- Check run for this record: `git diff 7ab40363a9f2ef46a7fbd114a41d6f7a17168eb7 b58c512e7aaeb2dac3c35a494274d1bfa0f07d74 -- tools/floor_lane_host.py tools/arena_rule_l1_v4.py` is **empty**. The host code and the v4 rule code at `b58c512e` are therefore byte-identical to `7ab40363`, and the section 7 host legs carry (leg (iii) stays spent). The md5 legs (i)/(ii) and the canary leg for the executor at `b58c512e` are not claimed here: Erratum 1 (f) and Erratum 2 (b) already require them at the real install head before the GO, and that remains owed at the exact install head.
+- Check run for this record: `git diff 7ab40363a9f2ef46a7fbd114a41d6f7a17168eb7 b58c512e7aaeb2dac3c35a494274d1bfa0f07d74 -- tools/floor_lane_host.py tools/arena_rule_l1_v4.py` is **empty**. The host code and the v4 rule code at `b58c512e` are therefore byte-identical to `7ab40363`, and the section 7 host legs carry (leg (iii) stays spent). **md5 legs at the install head `b58c512e`: done 2026-12-02 (synthetic fixtures only, as Erratum 1 (f) and Erratum 2 (b) require before the GO).**
+- Legs (i)/(ii), `equiv_v2_v3.py`: manager job #3736 (head `b58c512e7aaeb2dac3c35a494274d1bfa0f07d74`, dirty 0). rc 0, md5 `72d36014bc21820149f39acb99348b95`, IDENTICAL to section 7 and to the committed `result_head.json`. Output and summary are in `/data/mal/hunt-1008/ops/manager24/v4-stage/md5-b58c512e/`.
+- Canary leg, `equiv_canary.py`: manager job #3735 at the same ref. rc 0, md5 `2f591f6e5d3a777860d385461640e999`, IDENTICAL to the committed `result_head.json`.
+  - #3735's kept log tail shows only this line. Its legs (i)/(ii) line fell outside the tail, so #3736 re-ran those legs with file output.
+- Leg (iii) stays spent: the host and v4 rule code diff is empty (above).
 
 **3. The host.**
 - A new host config per `stage-v4.sh`, derived from `host-aa05923f-ssnl.json` (sha256 `dc833d79d388729e1c32f34e7a12f1d7b77abb73ccd9206a995969497316c975`), with only these keys changed: `rule_id` `l1-floor-v4`, `tp` 1.3, `q_star_lamports` 1000000000, `root` (new), `ledger_root` and `registry` (both inside the new root), `clock_start_ms` and `end_ms`. The script asserts that no other key differs.
@@ -2886,7 +2890,7 @@ QP verification: `/data/mal/hunt-1008/ops/QP-RULING-1202-H-read.md`, "QP RULING 
 - **Baseline period, replacing the 0.40 and 0.60 "v2 live realized per complete day" reading:** the v2 side of the comparison is the v2 live realized SOL per complete day over the **7 complete days before the drain start** (the instant of the lane STOP in point 4), at the live stake of those days (0.75 where the stake was 0.75). The inputs are the manager's hourly counts and the lane's daily counts, named as such; they are not records. The regime-confound disclosure of section 5 stands: the check is a brake, not a test.
 - The v2 revert config is the live config in point 1 (tree `b58c512e`, `s075-b800-d3000-wf25`) with its old `state_dir` and old host root, plus the Am.15 host config for the host end; it replaces section 5's s040-b500 and Erratum 1 (f)'s s060 text.
 
-**7. Not measured.** Live v4 performance (no v4 order has been sent); the impact of the vault and TP at stake 0.75 (the H table is at 0.25 and its size caveat applies); the refuse-all length and the host RSS on a new root with the seed (the plan's section 4 and section 7 are code readings); the md5 legs of the executor at `b58c512e`. No book has cleared the promotion gate. Nothing here says FLOOR or l1-floor-v4 makes money.
+**7. Not measured.** Live v4 performance (no v4 order has been sent); the impact of the vault and TP at stake 0.75 (the H table is at 0.25 and its size caveat applies); the refuse-all length and the host RSS on a new root with the seed (the plan's section 4 and section 7 are code readings); no live v4 fill. No book has cleared the promotion gate. Nothing here says FLOOR or l1-floor-v4 makes money.
 
 ## Amendment 17 (2026-11-30): floor-lane-1 executor steps of 2026-11-29 and 2026-11-30 (record), and the entry-drift guard ON at 3000 bps
 
