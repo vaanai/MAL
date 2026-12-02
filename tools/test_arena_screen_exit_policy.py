@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import copy
+import hashlib
+import importlib.util
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -178,3 +181,63 @@ def test_block_edge_exclusion_is_decided_on_the_base_exit_in_both_cells(tape, mo
     bk = go(S.apply_exit_policy(ScriptRule(script), "backrun20"))
     assert bk.counters["exit_fire_events"] == 1  # it did fire before the edge ...
     assert bk.counters["excluded_block_edge"] == 1 and not bk.acc[0]  # ... and is excluded all the same, as base
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the pinned v4 tpfix rule file (DECLARE v2)
+PORT = Path("/data/mal/hunt-1008/ops/reports/2026-12-02/ce2/l1_rule_v4_tpfix.py")
+PORT_SHA = "f890ec2071ac91952ac2bf3d4606681406cc9dacfe8e1ab7d6474a80ed79df7a"
+
+
+@pytest.fixture()
+def tpfix(monkeypatch):
+    """Load the pinned port (it patches S._price_exit at import), then hand the patched function to this test only."""
+    if not PORT.exists():
+        pytest.skip("pinned CE2 rule file not on this host")
+    assert hashlib.sha256(PORT.read_bytes()).hexdigest() == PORT_SHA
+    orig = S._price_exit
+    spec = importlib.util.spec_from_file_location("ce2_l1_rule_v4_tpfix", PORT)
+    mod = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(mod)
+        fixed = S._price_exit
+    finally:
+        S._price_exit = orig
+    assert fixed is not orig
+    monkeypatch.setattr(S, "_price_exit", fixed)
+    return mod
+
+
+def streamed(a, spec, sd, cuts):
+    """The kit's own streaming: a position run over the rows so far at the end of each hour (slot < cut), until it is decided; then the rest at once (a gap / the block end)."""
+    pp = S.post_price(a)
+    pos = S._Pos(spec, sd, RATE, SPS)
+    for c in cuts:
+        m = int(np.searchsorted(a["sl"], c, "left"))
+        if m == 0:
+            continue
+        sub = {k: v[:m] for k, v in a.items()}
+        if pos.run(sub, pp[:m], c - 1):
+            return pos.xs, pos.why
+    pos.run(a, pp, 2**62)
+    return pos.xs, pos.why
+
+
+def test_v4_tpfix_rule_constants(tpfix):
+    r = tpfix.L1Rule()
+    assert tpfix.Q_STAR == 1.0e9 and r.spec.tp == 1.3 and r.spec.hold_s == 86400.0 and r.name == "l1_floor_v4_kitport"
+
+
+@pytest.mark.parametrize("sd", [BR_SD, BR_H - 3, 3 * BR_H - 2, 10 * BR_H + 500])
+@pytest.mark.parametrize("pool", ["tp_early", "tp_after20", "buy_after20", "tp_then_buy", "quiet"])
+def test_v4_tpfix_batch_and_streaming_exits_agree(tpfix, sd, pool):
+    """The post-buy-mark TP must give the same exit decision whether the kit sees the whole pool (resolve_exit) or the rows hour by hour (Screen / _Pos): entries within a few slots of an hour end
+    (landing print not yet arrived) included, with and without the backrun20 predicate."""
+    big, buys = {"tp_early": ([sd + 4000], []), "tp_after20": ([sd + int(21 * BR_H) + 1], []), "buy_after20": ([], [sd + int(20.3 * BR_H) + 1]),
+                 "tp_then_buy": ([sd + int(22 * BR_H) + 1], [sd + int(20.3 * BR_H) + 1]), "quiet": ([], [])}[pool]
+    a = br_pool(buys=buys, big=big, n_slots=sd + 25 * BR_H)
+    cuts = list(range(BR_H, sd + 25 * BR_H, BR_H))
+    spec = S.ExitSpec(24 * 3600, tp=1.3, exit_fire=S.backrun_fire)  # the event path is the one the kit streams hour by hour (the base path is priced on the whole pool)
+    assert streamed(a, spec, sd, cuts) == S.resolve_exit(a, S.post_price(a), sd, spec, RATE, SPS)[:2]
+    base = S.resolve_exit(a, S.post_price(a), sd, S.ExitSpec(24 * 3600, tp=1.3), RATE, SPS)
+    if pool in ("tp_early", "tp_after20"):
+        assert base[1] == 1  # the post-buy-mark tp is reached by the 43% buy
