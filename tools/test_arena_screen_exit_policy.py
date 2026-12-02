@@ -6,6 +6,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -206,11 +207,14 @@ PORT_SHA = "f890ec2071ac91952ac2bf3d4606681406cc9dacfe8e1ab7d6474a80ed79df7a"
 @pytest.fixture()
 def tpfix(monkeypatch):
     """Load the pinned port (it patches S._price_exit at import), then hand the patched function to this test only."""
-    if not PORT.exists():
+    mutant = os.environ.get("CE2_TPFIX_MUTANT")  # mutation check only: a temp copy of the rule file (e.g. with the landing guard removed), loaded instead of the pinned file, sha not checked
+    path = Path(mutant) if mutant else PORT
+    if not path.exists():
         pytest.skip("pinned CE2 rule file not on this host")
-    assert hashlib.sha256(PORT.read_bytes()).hexdigest() == PORT_SHA
+    if not mutant:
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == PORT_SHA
     orig = S._price_exit
-    spec = importlib.util.spec_from_file_location("ce2_l1_rule_v4_tpfix", PORT)
+    spec = importlib.util.spec_from_file_location("ce2_l1_rule_v4_tpfix", path)
     mod = importlib.util.module_from_spec(spec)
     try:
         spec.loader.exec_module(mod)
@@ -235,6 +239,33 @@ def streamed(a, spec, sd, cuts):
             return pos.xs, pos.why
     pos.run(a, pp, 2**62)
     return pos.xs, pos.why
+
+
+def moving_reserve_pool(sd=8990):
+    """A pool whose reserves MOVE between the decision and the landing print (the guard's case). The first hour (slots < 9000) ends with R (slot sd+7, +43% pump) then X (sd+9, dump back);
+    in the next hour Y (sd+11) pumps again and the landing print L (sd+13) sees the pumped reserves. Rows: (slot, is_buy, sol, tokens, q_pre, b_pre)."""
+    rows = [(8000, False, 1e8, 1e9, 20e9, 1e14), (sd + 7, True, 1e8, 3e13, 20e9, 1e14), (sd + 9, False, 1e8, 3e13, 20.099e9, 0.7e14),
+            (sd + 11, True, 1e8, 3e13, 19.998e9, 1e14), (sd + 13, False, 1e8, 1e9, 20.097e9, 0.7e14)]
+    rows += [(s, False, 1e8, 1e9, 20e9, 1e14) for s in range(10000, sd + 25 * BR_H, 1000)]
+    c = list(zip(*rows))
+    return {"sl": np.array(c[0], np.int64), "ib": np.array(c[1], bool), "so": np.array(c[2], float), "tk": np.array(c[3], float), "q": np.array(c[4], float), "b": np.array(c[5], float),
+            "v": np.full(len(rows), float(V))}
+
+
+def test_v4_tpfix_landing_guard_streaming_equals_batch_on_moving_reserves(tpfix):
+    """With the guard, the kit's hour-by-hour exit equals the whole-pool exit although the reserves move between the last row of hour 1 and the landing print in hour 2. Without it, the streamed
+    run marks the position from the last row seen (the dumped, low state), takes R as a TP on that mark and finalizes it, while the real mark (the landing print's pumped reserves) does not
+    reach the TP: streamed != batch. The post-buy-mark and the kit-default TP reference reach different exits on this pool."""
+    sd = 8990
+    a = moving_reserve_pool(sd)
+    pp = S.post_price(a)
+    cuts = list(range(BR_H, sd + 25 * BR_H, BR_H))
+    spec = S.ExitSpec(24 * 3600, tp=1.3, exit_fire=S.backrun_fire)
+    batch = S.resolve_exit(a, pp, sd, spec, RATE, SPS)[:2]
+    assert batch == (sd + 216000, 0)  # real mark: no TP, no buy after hour 20: the 24 h cap
+    assert streamed(a, spec, sd, cuts) == batch
+    default = tpfix._orig(a, pp, sd, S.ExitSpec(24 * 3600, tp=1.3), RATE, SPS)  # the kit's default reference (the pre-decision price)
+    assert default[:2] == (sd + 7, 1) and default[:2] != batch
 
 
 def test_v4_tpfix_rule_constants(tpfix):
