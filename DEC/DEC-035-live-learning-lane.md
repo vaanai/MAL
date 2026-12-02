@@ -2775,6 +2775,65 @@ Written 2026-11-30 (`date -u` 2026-11-30T23:5xZ). Outcome-blind: no H row, board
 
 No book has cleared the promotion gate. floor-lane-1 has not cleared the promotion gate. Nothing here says FLOOR makes money.
 
+### H fresh-day holdout read (2026-12-02)
+
+Source: `/data/mal/hunt-1008/ops/manager24/v4-stage/H-READ-1202.md`, copied here with its numbers verbatim. Read by manager24 at 2026-12-02T02:1xZ from the captured copy only (one look, as declared).
+
+**Result: H PASSES for CE1 (osb-ce1 vs osb-a), all of (a)-(d), under both the flat and the pressure leg. For C (osb-c vs osb-a), H FAILS on (b) (3 of 6 days); C was only the fallback.**
+
+This is a paper read on a SIM OFF board (recon FAIL), below decision-grade (QP-RULING-1126 Q2). It is not a gate read. No book has cleared the promotion gate. Nothing here says CE1/v4 makes money live.
+
+Rules: QP-RULING-1126-floor-wider-rule-path Q2 "H" (criteria (a)-(d)), with the capture instant replaced by QP-RULING-1127-ce1-successor-H-capture R1-R9.
+
+**Capture (job #3492, osb_h_capture at ef1fffec, PR #1511; sealed job: no job_status, read from its out-dir only)**
+- Out-dir `/data/mal/hunt-1008/ops/holdout-H-1202/`, written 2026-12-02T02:06Z.
+- Both pairs were captured from ONE build: generated_utc **2026-12-02T02:05:53Z** (previous logged build 02:00:49Z, which did not yet qualify), captured_utc 02:06:00Z.
+- board_json `board-H-2026-12-02T020553Z.json` sha256 `91e5db3b83e531b2b8d3efc5fdabaf522add75de7e79a7623959c9783c436141` (re-hashed at the read: same).
+- board_md `board-H-2026-12-02T020553Z.md` sha256 `fa7f0960ec5a95fe2eef7f6c56551c79e2856508091a291a0c298a2b7b851ef8`.
+- board_version: `osb_board.py=0343d90f… floor_nov_pnl.py=7b3dc651… floor_forward_ab.py=1285305e… osb_follow.py=3340a534…`. All four blobs equal the expected pin, so R6 is satisfied and the rows may be read.
+- Book states at the capture (R5, (d)):
+  - osb-ce1: running, today_day 2026-12-01, last_hour 2026-12-02T01.
+  - osb-a: running, today_day 2026-12-01, last_hour 2026-12-02T01.
+  - osb-c: running, today_day 2026-12-01, last_hour 2026-12-02T01.
+
+**Rows (per_day of the 0.25 SOL row of each book; complete days, none partial, none in-sample)**
+
+| Day | A n | A flat | A press | CE1 n | CE1 flat | CE1 press | C n | C flat | C press |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 11-26 | 1 | +0.116612 | +0.107871 | 2 | +0.145011 | +0.133468 | 1 | +0.116612 | +0.107871 |
+| 11-27 | 10 | -0.132125 | -0.120651 | 11 | -0.139060 | -0.127298 | 11 | -0.140272 | -0.128370 |
+| 11-28 | 6 | -0.079926 | -0.072839 | 7 | -0.014642 | -0.011291 | 8 | +0.032680 | +0.032683 |
+| 11-29 | 6 | -0.093080 | -0.080879 | 6 | -0.129573 | -0.114094 | 6 | -0.129573 | -0.114094 |
+| 11-30 | 19 | -0.117430 | -0.093463 | 23 | +0.015159 | +0.032782 | 22 | +0.030424 | +0.046619 |
+| 12-01 | 7 | +0.190274 | +0.174913 | 8 | +0.297558 | +0.275772 | 8 | +0.216106 | +0.198029 |
+| **Σ** | 49 | **-0.115674** | **-0.085046** | 57 | **+0.174453** | **+0.189339** | 56 | **+0.125977** | **+0.142738** |
+
+**Criteria**
+
+CE1 vs A:
+- (a) Σ CE1 − Σ A: flat **+0.290127**, press **+0.274385**. Both > 0, so PASS.
+- (b) days CE1 − A > 0: **4 of 6** (flat; press also 4). PASS, at the bar exactly.
+  - Per-day differences, flat: +0.0284, −0.0069, +0.0653, −0.0365, +0.1326, +0.1073.
+- (c) Σ CE1: flat **+0.174453**, press **+0.189339**. Both > 0, so PASS.
+- (d) both running through 12-01, no STALE. PASS.
+
+C vs A:
+- (a) flat +0.241651, press +0.227784. PASS.
+- (b) **3 of 6**. FAIL (11-26 difference is exactly 0.0000).
+- (c) PASS.
+- (d) PASS.
+
+**Caveats (disclosed, not criteria)**
+- **Concentration.** Most of the CE1 − A gap is two days: 11-30 (+0.133) and 12-01 (+0.107).
+  - Dropping the best difference day (11-30) leaves +0.157 flat, still > 0.
+  - (b) is exactly at its bar.
+- **Size.** The CE1 edge over A is about +0.048 SOL/day at 0.25 over 6 days. Scaling it linearly to the live 0.75 is an extrapolation: impact at size is not measured, and the vault and TP change the hold mix.
+- **Board status.** The board is SIM OFF: recon FAIL H2 (11-29: 9 unexplained executor-unlisted sim entries). QP-1126 Q2 says the sim is pessimistic on levels, and the paired difference is less exposed but not protected (TP 1.3 depends on the price path).
+
+Section 2's `PENDING` field is filled by this subsection: **H = PASS for CE1**, one look, not repeated. This is not a gate read, and no book has cleared the promotion gate.
+
+QP verification: /data/mal/hunt-1008/ops/QP-RULING-1202-H-read.md (pending at the time of writing)
+
 ## Amendment 17 (2026-11-30): floor-lane-1 executor steps of 2026-11-29 and 2026-11-30 (record), and the entry-drift guard ON at 3000 bps
 
 **Status.** Items A and B are records of two installs made before this text was written (see B for exactly what the owner said and what was installed). Item C authorises one executor config key, `max_entry_drift_bps` 3000, only after QP OK and REVIEWER APPROVE on this PR at its exact head and a Helm install. Item D authorises nothing. Written 2026-11-30T18:2xZ (`date -u` 18:21:16Z) by manager24 at main `b58c512e7aaeb2dac3c35a494274d1bfa0f07d74`. Amendment 16 is the open DRAFT on PR #1509, so this is Amendment 17. No book has cleared the promotion gate. Nothing here says FLOOR makes money.
