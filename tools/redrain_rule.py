@@ -276,9 +276,8 @@ def _kit_price_exit():
     return getattr(cur, "_redrain_orig", cur)
 
 
-def _price_exit_mark(a, pp, sd, spec, rate, sps):
-    orig = _kit_price_exit()
-    if getattr(spec, "cell", None) not in CELLS or spec.tp is None:
+def _price_exit_mark(a, pp, sd, spec, rate, sps, orig=None):
+    if getattr(spec, "cell", None) not in CELLS or getattr(spec, "tp", None) is None:
         return orig(a, pp, sd, spec, rate, sps)
     sl = a["sl"]
     floor_slot, xs, clamped = S._exit_clock(spec, sd, rate, sps)
@@ -312,12 +311,16 @@ def _price_exit_mark(a, pp, sd, spec, rate, sps):
 
 def install():
     """Patch the kit's `_price_exit` (idempotent). `python -m tools.arena_screen` runs the kit as __main__, a second module object: patch it too."""
-    orig = _kit_price_exit()
-    _price_exit_mark._redrain_orig = orig
-    S._price_exit = _price_exit_mark
+    orig = _kit_price_exit()  # resolved once, here: the unpatched kit function is bound into the patch, never looked up at call time
+
+    def patched(a, pp, sd, spec, rate, sps):
+        return _price_exit_mark(a, pp, sd, spec, rate, sps, orig)
+
+    patched._redrain_orig = orig
+    S._price_exit = patched
     m = sys.modules.get("__main__")
     if m is not None and hasattr(m, "_price_exit") and hasattr(m, "resolve_exit"):
-        m._price_exit = _price_exit_mark
+        m._price_exit = patched
 
 
 install()
