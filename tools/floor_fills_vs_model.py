@@ -226,7 +226,8 @@ def derive_qe(spend: float, fee_lam: float, tok_q: float | None, mark_send: floa
     return r * net / (1.0 - r) if 0 < r < 1 else None
 
 
-def entry_check(buy: dict[str, Any] | None, mark0: float | None) -> dict[str, Any]:
+def entry_check(buy: dict[str, Any] | None, mark0: float | None, extras: dict[str, Any] | None = None) -> dict[str, Any]:
+    """`extras`, if given, is filled with the --dimensionless terms (dimensionless values only). It never reaches the default report."""
     out: dict[str, Any] = {"live_price": None, "model_price": None, "entry_slip_pp": None, "impact_adjusted": None, "fill_vs_quote_pp": None, "entry_note": None}
     if buy is None:
         out["entry_note"] = "no_fills_row"
@@ -251,12 +252,22 @@ def entry_check(buy: dict[str, Any] | None, mark0: float | None) -> dict[str, An
     impact = 1.0 + net / qe if qe else 1.0
     out["impact_adjusted"] = qe is not None
     out["model_price"] = mark0 * impact / (1.0 - fee_lam / spend)
+    if extras is not None:
+        extras["ffm_fee_ppm"] = fee_lam * 1e6 / spend
+        if qe:
+            extras["ffm_impact_pp"] = net / qe * 100.0
+            ms = _num(buy.get("mark_send"))
+            # constant product: the post-buy spot is the pre-buy spot x (1 + net/Qe)^2, so the pre-buy (send-time) spot is mark_send / (1 + net/Qe)^2.
+            # Only the ratio to mark0 leaves this function.
+            if ms and ms > 0:
+                extras["run_up_send_pp"] = (ms / (1.0 + net / qe) ** 2 / mark0 - 1.0) * 100.0
     out["entry_slip_pp"] = (out["live_price"] / out["model_price"] - 1.0) * 100.0
     return out
 
 
 def build_report(ledger_rows: Sequence[dict[str, Any]], decision_rows: Sequence[dict[str, Any]], fills_rows: Sequence[dict[str, Any]] | None, *, since_ms: int | None = None,
-                 until_ms: int | None = None, min_trades: int = MIN_TRADES) -> dict[str, Any]:
+                 until_ms: int | None = None, min_trades: int = MIN_TRADES, collect: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """`collect`, if a list, receives one dict of --dimensionless extras per trade row, in row order. Default None: the report is unchanged."""
     fold = fold_trades(ledger_rows)
     dec = index_decisions(decision_rows)
 
@@ -288,7 +299,10 @@ def build_report(ledger_rows: Sequence[dict[str, Any]], decision_rows: Sequence[
         row["mark0"] = mark0
         buy, bkey = find_buy(t, fills_rows or []) if (t["ok_buy"] and fills_rows is not None) else (None, None)
         row["buy_match_key"] = bkey
-        row.update(entry_check(buy, mark0) if t["ok_buy"] else {"live_price": None, "model_price": None, "entry_slip_pp": None, "impact_adjusted": None, "fill_vs_quote_pp": None,
+        ex: dict[str, Any] | None = {} if collect is not None else None
+        if collect is not None:
+            collect.append(ex)
+        row.update(entry_check(buy, mark0, ex) if t["ok_buy"] else {"live_price": None, "model_price": None, "entry_slip_pp": None, "impact_adjusted": None, "fill_vs_quote_pp": None,
                                                                  "entry_note": "not_filled"})
         row["flag_a"] = bool(live is not None and live < FLAG_A_RET)
         row["flag_b"] = bool(live is not None and reason == "tp_1.5x" and live < FLAG_B_RET)
@@ -368,6 +382,46 @@ def render_text(rep: dict[str, Any]) -> str:
     return "\n".join(L)
 
 
+# --------------------------------------------------------------------------------------------------------------------------------- dimensionless output (QP-RULING-1202-stake-impact ADD1 R2)
+# Per trade only these fields; never a price, reserve, mint (or prefix), signature or slot. The allowlist is enforced at print time.
+DIMENSIONLESS_TRADE_FIELDS = ("order_id", "entry_utc", "stake_sol", "entry_slip_pp", "fill_vs_quote_pp", "impact_adjusted", "ffm_impact_pp", "ffm_fee_ppm", "run_up_send_pp")
+DIMENSIONLESS_COUNT_FIELDS = ("n_closed", "n_matched", "n_open", "n_entry_measured", "n_impact_adjusted", "n_unparseable_lines")
+
+
+def _utc_s(ms: Any) -> str | None:
+    if not isinstance(ms, int):
+        return None
+    return datetime.fromtimestamp(ms // 1000, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def dimensionless_report(rep: dict[str, Any], extras: Sequence[dict[str, Any]], n_unparseable: int = 0) -> dict[str, Any]:
+    trades = []
+    for r, ex in zip(rep["trades"], extras):
+        stake = r["stake_lamports"]
+        trades.append({"order_id": r["order_id"], "entry_utc": _utc_s(r["entry_ts_ms"]), "stake_sol": stake / 1e9 if stake else None, "entry_slip_pp": r["entry_slip_pp"],
+                       "fill_vs_quote_pp": r["fill_vs_quote_pp"], "impact_adjusted": r["impact_adjusted"], "ffm_impact_pp": ex.get("ffm_impact_pp"),
+                       "ffm_fee_ppm": ex.get("ffm_fee_ppm"), "run_up_send_pp": ex.get("run_up_send_pp")})
+    s = rep["summary"]
+    counts = {"n_closed": s["n_closed"], "n_matched": s["n_matched"], "n_open": s["n_open"], "n_entry_measured": s["n_entry_measured"],
+              "n_impact_adjusted": sum(1 for t in trades if t["impact_adjusted"] is True), "n_unparseable_lines": n_unparseable}
+    return {"trades": trades, "counts": counts}
+
+
+def render_dimensionless(dr: dict[str, Any], as_json: bool = False) -> str:
+    for t in dr["trades"]:
+        if set(t) - set(DIMENSIONLESS_TRADE_FIELDS):
+            raise ToolError(f"field not allowed in --dimensionless output: {sorted(set(t) - set(DIMENSIONLESS_TRADE_FIELDS))}")
+    if set(dr["counts"]) - set(DIMENSIONLESS_COUNT_FIELDS) or set(dr) - {"trades", "counts"}:
+        raise ToolError("count field not allowed in --dimensionless output")
+    if as_json:
+        return json.dumps(dr, sort_keys=True, indent=1)
+    L = ["\t".join(DIMENSIONLESS_TRADE_FIELDS)]
+    for t in dr["trades"]:
+        L.append("\t".join("-" if t[k] is None else (f"{t[k]:.6g}" if isinstance(t[k], float) else str(t[k])) for k in DIMENSIONLESS_TRADE_FIELDS))
+    L.append("counts " + " ".join(f"{k}={dr['counts'][k]}" for k in DIMENSIONLESS_COUNT_FIELDS))
+    return "\n".join(L)
+
+
 # --------------------------------------------------------------------------------------------------------------------------------- CLI
 def parse_instant(v: str) -> int:
     try:
@@ -414,6 +468,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--until", help="send_intent instant < (ISO or epoch ms)")
     ap.add_argument("--min-trades", type=int, default=MIN_TRADES)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--dimensionless", action="store_true",
+                    help="print per trade only order_id, entry UTC (seconds), stake_sol and dimensionless pp/ppm terms, plus counts (no price, reserve, mint, signature, slot; no verdict)")
     a = ap.parse_args(argv)
     try:
         root, ledger, fills_path = load_inputs(a)
@@ -430,6 +486,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (ToolError, OSError, ValueError) as exc:
         print(f"floor_fills_vs_model: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
+    if a.dimensionless:
+        extras: list[dict[str, Any]] = []
+        rep = build_report(lrows, drows, frows, since_ms=since, until_ms=until, min_trades=a.min_trades, collect=extras)
+        try:
+            print(render_dimensionless(dimensionless_report(rep, extras, lbad + dbad + fbad), a.json))
+        except ToolError as exc:
+            print(f"floor_fills_vs_model: ToolError: {exc}", file=sys.stderr)
+            return 2
+        return 0
     rep = build_report(lrows, drows, frows, since_ms=since, until_ms=until, min_trades=a.min_trades)
     rep["inputs"] = {"ledger_rows": len(lrows), "decision_rows": len(drows), "fills_rows": None if frows is None else len(frows),
                      "unparseable_lines": {"ledger": lbad, "decisions": dbad, "fills": fbad}}
