@@ -373,7 +373,9 @@ def test_pick_rule_is_mechanical(tmp_path):
     out = tmp_path / "pick.json"
     rec, sha = P.write_pick(str(rp), str(out), out_root=str(tmp_path))
     assert sha == P.pick_digest(str(out)) and rec["cell"] == "b|E1d|H1h"
-    assert P.load_pick(str(out), sha, out_root=str(tmp_path))["cell"] == "b|E1d|H1h"          # the PICK lock accepts what pick wrote
+    assert rec["k2"]["kill"]                                                          # a bare report has no O3 and no +60 s leg: K2 kills it
+    with pytest.raises(P.Refused):
+        P.load_pick(str(out), sha, out_root=str(tmp_path))                            # and the PICK lock then refuses the holdout
 
 
 def test_gate_statistics():
@@ -428,3 +430,221 @@ def test_creations_index_cli_refuses_late_ceiling_without_pick(tmp_path):
     assert "REFUSED" in str(ex.value)
     with pytest.raises(SystemExit):
         CI.main(["--tapecopy", "/data2/mal/arena-tip-feed/hv7", "--out-dir", J.OUT_ROOT + "/z"])
+
+
+# ================================================================ fee schedule by block time
+B1 = ms("2026-11-20T19:27:54Z") // 1000
+B2 = ms("2026-11-25T21:08:54Z") // 1000
+
+
+def sched_extra(*extras):
+    """default schedule with extra_bps per segment"""
+    s = P.default_schedule()
+    for g, x in zip(s, extras):
+        g["extra_bps"] = float(x)
+    return s
+
+
+def test_default_schedule_segments_and_boundaries():
+    s = P.default_schedule()
+    assert [g["from_ms"] for g in s] == [0, B1 * 1000, B2 * 1000] and P.check_schedule(s) is s
+    # both sides of each change; the boundary instant itself belongs to the new segment
+    assert P.segment_at(s, B1 - 1)["name"].startswith("pre") and P.segment_at(s, B1)["name"].startswith("fees_redeploy")
+    assert P.segment_at(s, B2 - 1)["name"].startswith("fees_redeploy") and P.segment_at(s, B2)["name"].startswith("fee_config")
+    # the repo evidences no rate change at either instant (F5 triples, W1 watch): every default table is the lab's, extra 0
+    assert all(g["tiers"] == [list(t) for t in A.FEE_TIERS] and g["extra_bps"] == 0 for g in s)
+    assert P.schedule_sha256(s) == P.schedule_sha256(P.default_schedule())
+
+
+def test_schedule_validation_refuses_bad_tables():
+    s = P.default_schedule()
+    s[1]["from_ms"] = 0
+    with pytest.raises(P.Refused):
+        P.check_schedule(s)
+    s = P.default_schedule()
+    s[0]["tiers"] = [[5, 12_500]]
+    with pytest.raises(P.Refused):
+        P.check_schedule(s)
+    with pytest.raises(P.Refused):
+        P.check_schedule([])
+
+
+def test_leg_fees_routes_exactly_two_calls_and_restores():
+    orig = A.fee_ppm
+    s = sched_extra(0, 0, 0)
+    a, b = dict(s[0], extra_bps=10.0), dict(s[0], extra_bps=70.0)
+    with P.leg_fees(a, b) as n:
+        A.round_trip(0.25e9, 22.6e9, 1e15, 2.26e-5, 22.6e9, 1e15, send=SEND)
+    assert n["i"] == 2 and A.fee_ppm is orig
+    with pytest.raises(RuntimeError):
+        with P.leg_fees(a, b):
+            A.fee_ppm(1.0, 1.0)
+            A.fee_ppm(1.0, 1.0)
+            A.fee_ppm(1.0, 1.0)
+    assert A.fee_ppm is orig
+    with pytest.raises(RuntimeError):                   # fewer than two calls is also an error
+        with P.leg_fees(a, b):
+            pass
+    # the segment fee is the arena_stack fee plus extra_bps * 100 ppm
+    assert float(P.fee_ppm_seg(a, 22.6e9, 1e15)) == float(A.fee_ppm(22.6e9, 1e15)) + 1000.0
+
+
+def boundary_world(b, span=3 * 3600):
+    return series(flat_prints(b - span, b + span))
+
+
+@pytest.mark.parametrize("boundary", [B1, B2])
+def test_fee_in_force_at_each_legs_block_time(boundary):
+    ps = boundary_world(boundary)
+    new_only = P.default_schedule()
+    idx = 1 if boundary == B1 else 2
+    new_only[idx]["extra_bps"] = 100.0
+    base = sched_extra(0, 0, 0)
+    before, after = (boundary - 20) * 1000, boundary * 1000            # decision instants: entry 6.9 s later
+    run = lambda known, sch: P.simulate(ps, known, CELL_TIME, 0.25, 0, SEND, schedule=sch)     # noqa: E731
+    # both legs before the change: schedule change after the legs does not matter
+    b_base, b_new = run(before - 7200_000, base), run(before - 7200_000, new_only)
+    assert b_base["fee_seg_in"] == b_base["fee_seg_out"] and b_base["pnl"] == b_new["pnl"]
+    # entry before, exit after: only the sell leg pays the new fee
+    x_base, x_new = run(before, base), run(before, new_only)
+    assert x_base["fee_seg_in"] != x_base["fee_seg_out"] and x_new["pnl"] < x_base["pnl"]
+    # both legs after: both legs pay it, so it costs more than the one leg
+    a_base, a_new = run(after + 120_000, base), run(after + 120_000, new_only)
+    assert a_new["fee_seg_in"] == a_new["fee_seg_out"] == new_only[idx]["name"]
+    assert (a_base["pnl"] - a_new["pnl"]) > (x_base["pnl"] - x_new["pnl"]) > 0
+
+
+def test_schedule_in_report_and_cli_flag(tmp_path):
+    root = tmp_path / "tapecopy"
+    write_hours(root, flat_prints(T0, END6))
+    recs = {"M1": {"mint": "M1", "status": "graduated", "pool": POOL, "created_ms": KNOWN - 3 * 86400_000}}
+    ev = [{"type": "E1d", "mint": "M1", "known_ms": KNOWN}]
+    sch = sched_extra(0, 25, 0)
+    rep = P.price_run(ev, recs, str(root), ms("2026-11-23T00:00:00Z"), ms("2026-12-01T00:00:00Z"), schedule=sch)
+    assert rep["fee_schedule_sha256"] == P.schedule_sha256(sch) != P.schedule_sha256(P.default_schedule())
+    assert rep["cells"]["b|E1d|H1h"]["fee_segment_of_entry"] == {sch[1]["name"]: 1}
+    rep0 = P.price_run(ev, recs, str(root), ms("2026-11-23T00:00:00Z"), ms("2026-12-01T00:00:00Z"))
+    assert rep["cells"]["b|E1d|H1h"]["stake0.25_d0"]["flat"]["mean"] < rep0["cells"]["b|E1d|H1h"]["stake0.25_d0"]["flat"]["mean"]
+    f = tmp_path / "sch.json"
+    f.write_text(json.dumps(sch))
+    assert P.load_schedule(str(f)) == sch
+
+
+# ================================================================ FLOOR overlap O1-O3 and K2
+from tools import arena_rule_l1 as L1  # noqa: E402
+
+
+def floor_world(trigger=True, start_h=50):
+    """pool aged 3 days; coarse prints (10 min) then fine prints (10 s) in the last 3 h before KNOWN; base reserve +40% from KNOWN-8h (the FLOOR r6 < 0.80 test)"""
+    k = KNOWN // 1000
+    rows = []
+    for bt in range(k - start_h * 3600, k - 3 * 3600, 600):
+        b = int(1.4e15) if (trigger and bt >= k - 8 * 3600) else 10**15
+        rows.append(trade(bt, side="buy" if (bt // 600) % 2 else "sell", q=300_000_000, b=b, sol=20_000_000))
+    for bt in range(k - 3 * 3600, k + 6 * 3600, 10):
+        rows.append(trade(bt, side="buy" if (bt // 10) % 2 else "sell", q=300_000_000, b=int(1.4e15) if trigger else 10**15, sol=10_000_000))
+    return rows
+
+
+def test_floor_trigger_is_the_l1_rule():
+    created = KNOWN - 3 * 86400_000
+    ps = series(floor_world(True))
+    trig = P.floor_triggers(ps, created)
+    assert trig and all(not ps.p[k]["buy"] for k in trig)                     # sells only
+    first = ps.bt[trig[0]]
+    assert first >= KNOWN // 1000 - 8 * 3600                                  # not before the 6 h price drop shows
+    assert P.floor_triggers(series(floor_world(False)), created) == []         # r6 stays 1.0: _floor_option refuses
+    assert P.floor_triggers(ps, KNOWN - 3 * 3600 * 1000) == []                # age < 24 h
+    assert P.floor_triggers(ps, KNOWN - 300 * 3600 * 1000) == []              # age > 200 h
+    outband = series([dict(r, virtual_quote_reserves=16_000_000_000) for r in floor_world(True)])
+    assert P.floor_triggers(outband, created) == []                           # V outside [V_LO, V_HI]
+    big = series([dict(r, quote_reserve=900_000_000) for r in floor_world(True)])
+    assert P.floor_triggers(big, created) == []                               # qpost above Q_STAR 0.5 SOL
+
+
+def test_floor_constants_come_from_arena_rule_l1():
+    assert P.FLOOR_CELL["tp"] == L1.TP == 1.5 and P.FLOOR_CELL["hold_s"] == L1.HOLD_S == 86400.0
+    assert P.FLOOR_ENTRY_LEG_S == pytest.approx(L1.FEED_D * P.SLOT_S + L1.LAT_DECIDING)
+
+
+def test_overlaps_interval_logic():
+    pos = [(1000, 5000), (9000, None)]
+    assert P.overlaps(pos, 4000, 6000) and not P.overlaps(pos, 5000, 8000) and P.overlaps(pos, 20000, 30000) and not P.overlaps([], 0, 1)
+
+
+def run_floor(tmp_path, trigger, start_h=50, **kw):
+    root = tmp_path / "tapecopy"
+    write_hours(root, floor_world(trigger, start_h))
+    recs = {"M1": {"mint": "M1", "status": "graduated", "pool": POOL, "created_ms": KNOWN - 3 * 86400_000}}
+    return P.price_run([{"type": "E1d", "mint": "M1", "known_ms": KNOWN}], recs, str(root), ms("2026-11-23T00:00:00Z"), ms("2026-12-01T00:00:00Z"), **kw)
+
+
+def test_o1_o2_when_floor_position_is_open(tmp_path):
+    rep = run_floor(tmp_path, True)
+    cid = "a|E1d|FLOORv2_TP1.5_24h"
+    assert rep["event_counts"]["variant_a"] == 1 and "floor_history_short" not in rep["event_counts"]
+    ov = rep["cells"][cid]["floor_overlap"]
+    assert ov["o1_share"] == 1.0 and ov["o2_share"] == 1.0 and ov["floor_filter"] and not ov["additive"] and ov["o3"] == {"n": 0}
+    assert ov["n_history_short"] == 0
+
+
+def test_o2_zero_when_no_floor_trigger(tmp_path):
+    rep = run_floor(tmp_path, False)
+    ov = rep["cells"]["a|E1d|FLOORv2_TP1.5_24h"]["floor_overlap"]
+    assert ov["o1_share"] == 0.0 and ov["o2_share"] == 0.0 and ov["o3"]["n"] == 1 and not ov["floor_filter"]
+
+
+def test_floor_history_short_is_counted_not_guessed(tmp_path):
+    rep = run_floor(tmp_path, True, start_h=10)
+    ov = rep["cells"]["a|E1d|FLOORv2_TP1.5_24h"]["floor_overlap"]
+    assert rep["event_counts"]["floor_history_short"] == 1 and ov["n_history_short"] == 1 and ov["o2_share"] is None and not ov["additive"]
+
+
+def test_overlap_report_additive_rule():
+    mk = lambda o2, pnl: {"day": "2026-11-25", "pnl": pnl, "filled": True, "ssb": 1.0, "nearby": 1e8, "o1": o2, "o2": o2}    # noqa: E731
+    rows = [mk(False, 5e7)] * 8 + [mk(True, 5e7)] * 2                 # o2 20%, non-overlap mean positive
+    ov = P.overlap_report(rows, {"2026-11-25"}, SEND)
+    assert ov["o2_share"] == 0.2 and ov["additive"] and not ov["floor_filter"] and ov["o3"]["n"] == 8
+    rows = [mk(False, 5e7)] * 6 + [mk(True, 5e7)] * 4                 # o2 40%: neither additive nor filter
+    ov = P.overlap_report(rows, {"2026-11-25"}, SEND)
+    assert not ov["additive"] and not ov["floor_filter"]
+    rows = [mk(False, 5e7)] * 4 + [mk(True, 5e7)] * 6                 # o2 60%: a FLOOR filter, leaves this path
+    assert P.overlap_report(rows, {"2026-11-25"}, SEND)["floor_filter"]
+    rows = [mk(False, -5e7)] * 9 + [mk(True, 5e7)]                    # o2 10% but the non-overlap subset loses
+    assert not P.overlap_report(rows, {"2026-11-25"}, SEND)["additive"]
+
+
+def good_leg(mean=0.01):
+    return {"n": 40, "mean": mean, "ex_top3_total": 0.1, "majority_days_positive": True}
+
+
+def k2_report(**over):
+    c = {"stake0.25_d0": {"n": 40, "flat": good_leg(), "press": good_leg()}, "stake0.25_d60": {"n": 40, "flat": good_leg(), "press": good_leg()},
+         "floor_overlap": {"o3": {"n": 20, "flat": good_leg(), "press": good_leg()}, "o2_share": 0.1, "additive": True, "floor_filter": False}}
+    c.update(over)
+    return {"mode": "design", "cells": {"c": c}}
+
+
+def test_k2_passes_and_each_clause_kills():
+    assert not P.k2_check(k2_report(), "c")["kill"]
+    bad = lambda **kw: P.k2_check(k2_report(**kw), "c")                     # noqa: E731
+    assert any("every cell" in r for r in bad(**{"stake0.25_d0": {"n": 40, "flat": good_leg(), "press": good_leg(-0.01)}})["reasons"])
+    x = {"stake0.25_d0": {"n": 40, "flat": dict(good_leg(), ex_top3_total=-0.1), "press": good_leg()}, "stake0.25_d60": {"n": 40, "flat": good_leg(), "press": good_leg()}}
+    assert any("flat ex-top-3" in r for r in bad(**x)["reasons"])
+    x = {"stake0.25_d0": {"n": 40, "flat": good_leg(), "press": dict(good_leg(), majority_days_positive=False)}}
+    assert any("press majority" in r for r in bad(**x)["reasons"])
+    assert any("+60 s" in r for r in bad(**{"stake0.25_d60": {"n": 40, "flat": good_leg(-0.01), "press": good_leg()}})["reasons"])
+    assert any("O3" in r for r in bad(**{"floor_overlap": {"o3": {"n": 0}, "o2_share": 0.1}})["reasons"])
+
+
+def test_pick_with_passing_k2_is_loadable_and_write_pick_records_k2(tmp_path):
+    rep = k2_report()
+    rep["cells"] = {"b|E1d|H1h": rep["cells"]["c"]}
+    for leg in ("flat", "press"):
+        rep["cells"]["b|E1d|H1h"]["stake0.25_d0"][leg]["ci_lo"] = 0.002
+    rp = tmp_path / "report.json"
+    rp.write_text(json.dumps(rep))
+    out = tmp_path / "pick.json"
+    rec, sha = P.write_pick(str(rp), str(out), out_root=str(tmp_path))
+    assert rec["k2"]["kill"] is False
+    assert P.load_pick(str(out), sha, out_root=str(tmp_path))["cell"] == "b|E1d|H1h"
