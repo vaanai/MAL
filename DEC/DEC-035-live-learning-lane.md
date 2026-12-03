@@ -3155,10 +3155,10 @@ Helm's scope note in the same file: the yes covers the v4 switch at the live siz
 - `S4` = **2026-12-03T16:44:11.441Z**, the lane STOP removal: the first instant a v4 entry was possible. The am10 V4 section and the hourly V4 counts start here.
 - T_switch 2026-12-03T15:00Z (GO §4, PAUSE-WRITTEN, DRAIN-OK) was the drain-check instant only. It is **not** S.
 - Why S and not S4 or T_switch: with S4, the v4 executor's `lane_stop_file` rows would fall into the pre-switch part under the v2 arm. With T_switch, the v2 executor's rows from 15:00Z to 15:12:42Z would fall into the v4 part.
-- **Bias of the dead stretch [S, S4)**, 46 m 42.441 s with no entry possible, disclosed:
-  - it lowers the size of any since-S per-day figure;
-  - the test 2 lines that are not signal-matched count osb-ce1 paper entries that live could not take.
-  Both lean toward a step-back, the conservative direction.
+- **Effect of the dead stretch [S, S4)**, 46 m 42.441 s with no entry possible, disclosed:
+  - it changes the size of any since-S per-day reference figure (the direction depends on its sign; the binding test-1 numerator excludes 12-03);
+  - the report's not-signal-matched live-vs-osb-ce1 line counts osb-ce1 paper entries that live could not take;
+  - none of the three step-back tests is changed by it (test 2 is matched-set; test 3 is paper vs paper over the same tape).
 
 **Step-back tests in force at the checkpoint (30 closed v4 live trades or 2026-12-12T00:00:00Z, whichever is first).** GO §1(a), verbatim, binding (ADDENDUM-1: "All three tests stay in force as written in the GO"). Step back to the current rule if ANY of these holds:
 1. "Am.16's own test: live v4 SOL per complete day is below the current rule's live SOL per complete day over the 7 complete days before the drain start."
@@ -3168,7 +3168,7 @@ Helm's scope note in the same file: the yes covers the v4 switch at the live siz
 
 Mid-window there is no automatic switch; Helm relays the daily file to Vaan, who can order an earlier switch-back (a drain plus a restart). HELM-REPLY-1202-1 §3a: the GO "may tighten this, but may not weaken it without Vaan's fresh word".
 
-**Baseline for test 1 (Install basis update point 6).** The v2 live realized SOL over the 7 complete days before the drain start (2026-11-25 to 2026-12-01; lane daily report files on fast-0, `floor-lane-1 … realized … after all fees`): +0.277007594, +0.438158220, +0.105420008, +0.046559094, +0.030113037, +0.200062543, +0.962866797; total 2.060187293 SOL, **0.294312470 SOL per day**. The stake over those days was 0.40 to 0.75 (Am.14, Am.17 A/B), so the baseline mixes stakes; it is stated as recorded, not rescaled. The day 2026-12-01 is 46.74 % of the total (top-day concentration). Disclosure only, with the registered baseline unchanged: without 12-01 the total is 1.097320496 SOL, 0.156760071 SOL per day.
+**Baseline for test 1 (Install basis update point 6).** The v2 live realized SOL over the 7 complete days before the drain start (2026-11-25 to 2026-12-01; lane daily report files on fast-0, `floor-lane-1 … realized … after all fees`): +0.277007594, +0.438158220, +0.105420008, +0.046559094, +0.030113037, +0.200062543, +0.962866797; total 2.060187293 SOL, **0.294312470 SOL per day**. The stake over those days was 0.40 to 0.75 (Am.14, Am.17 A/B), so the baseline mixes stakes; it is stated as recorded, not rescaled. The day 2026-12-01 is 46.74 % of the total (top-day concentration). Disclosure only, with the registered baseline unchanged: without 12-01 the total is 1.097320496 SOL, 0.156760071 SOL per day (÷ 7, 12-01 as zero; ÷ 6 = 0.182886749).
 
 **Manager follow-ups done, 2026-12-03.**
 - Health watch: the drain watch #3797 ended exit 3 at 15:12:52Z on the host stop (by design). Successor seg17 **#3846** (`ops/manager23/floor-watch.sh` sha256 `79ebb88d…`, host 29442, executor 51793, 23 h).
