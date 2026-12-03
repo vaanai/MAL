@@ -555,7 +555,8 @@ class FloorLaneBridge(F.FloorBridge):
     """FloorBridge plus the lane. With a DRY config it adds nothing (no ledger is read or written). With a live config the shared lane ledger is read under its lock before every send."""
 
     def __init__(self, cfg: B.Config, port: B.OrderPort, lane_cfg: H.LaneConfig, *, now_ms: Callable[[], int] | None = None, live_ok_path: str | Path = LIVE_OK_DEFAULT,
-                 tier_path: Path = B.TIER_PATH, root_checks: bool = True, close_blocked: Callable[[str], bool | None] | None = None, dry_replay_caps: bool = False, a3_record_file: str = "", bot_lock: Any = None, a3_floor_flag_list: bool = False, expected_q_star: int | None = None, expected_tp: float | None = None, fallback_stakes: Sequence[int] = ()) -> None:
+                 tier_path: Path = B.TIER_PATH, root_checks: bool = True, close_blocked: Callable[[str], bool | None] | None = None, dry_replay_caps: bool = False, a3_record_file: str = "", bot_lock: Any = None, a3_floor_flag_list: bool = False, expected_q_star: int | None = None, expected_tp: float | None = None, fallback_stakes: Sequence[int] = (),
+                 first_send_seed: int | None = None, first_send_restore: bool = False) -> None:
         self.lane_cfg = lane_cfg
         self._fallback_stakes: tuple[int, ...] = tuple(int(x) for x in fallback_stakes)
         self._fb_pick: int | None = None  # set by floor_problem during ONE handle_entry, applied to that order in _presend_refusal, cleared in handle_entry's finally
@@ -576,7 +577,8 @@ class FloorLaneBridge(F.FloorBridge):
             self.lane = FloorLaneLedger(lane_cfg)
             self._lane_bot_lock = bot_lock if bot_lock is not None else take_bot_lock(self.lane)
         try:
-            super().__init__(cfg, port, now_ms=now_ms, live_ok_path=Path(live_ok_path), tier_path=tier_path, root_checks=root_checks, close_blocked=close_blocked, dry_replay_caps=dry_replay_caps, expected_q_star=expected_q_star, expected_tp=expected_tp)
+            super().__init__(cfg, port, now_ms=now_ms, live_ok_path=Path(live_ok_path), tier_path=tier_path, root_checks=root_checks, close_blocked=close_blocked, dry_replay_caps=dry_replay_caps, expected_q_star=expected_q_star, expected_tp=expected_tp,
+                             first_send_seed=first_send_seed, first_send_restore=first_send_restore)
         except BaseException:
             self.release_lane_lock()
             raise
@@ -994,8 +996,9 @@ def run(raw: Mapping[str, Any], *, live_flag: bool, once: bool = False, root_che
     if live_flag and isinstance(port, FloorLanePort):
         port.max_entry_drift_bps = parse_max_entry_drift_bps(raw)  # already validated by make_config; None = guard off
     fb = parse_fallback_stakes(raw)  # already validated by make_config; () = off
-    br = FloorLaneBridge(cfg, port, lane, now_ms=now_ms, live_ok_path=live_ok, root_checks=root_checks, a3_record_file=a3_file, bot_lock=lock, a3_floor_flag_list=a3_fl, expected_q_star=F.expected_q_star(raw), expected_tp=F.expected_tp(raw), fallback_stakes=fb)
-    print(f"floor_lane_executor mode={cfg.mode} lane_bot={LANE_BOT_ID} book={cfg.bot_id} stake={cfg.stake_lamports} rpc_rps={rpc_rps} presend_batch={str(parse_presend_batch(raw)).lower()} canary_max_ms={cfg.canary_max_ms} max_entry_drift_bps={parse_max_entry_drift_bps(raw) or 'off'} fallback_stakes={','.join(str(x) for x in fb) or 'off'}", flush=True)
+    br = FloorLaneBridge(cfg, port, lane, now_ms=now_ms, live_ok_path=live_ok, root_checks=root_checks, a3_record_file=a3_file, bot_lock=lock, a3_floor_flag_list=a3_fl, expected_q_star=F.expected_q_star(raw), expected_tp=F.expected_tp(raw), fallback_stakes=fb,
+                         first_send_seed=F.first_send_seed(raw)[0], first_send_restore=F.first_send_seed(raw)[1])
+    print(f"floor_lane_executor mode={cfg.mode} lane_bot={LANE_BOT_ID} book={cfg.bot_id} stake={cfg.stake_lamports} rpc_rps={rpc_rps} presend_batch={str(parse_presend_batch(raw)).lower()} canary_max_ms={cfg.canary_max_ms} max_entry_drift_bps={parse_max_entry_drift_bps(raw) or 'off'} fallback_stakes={','.join(str(x) for x in fb) or 'off'}{br.first_send_start_fields()}", flush=True)
     kw = {"sleep": sleep} if sleep is not None else {}
     br.run(once=once, **kw)
     return 0
