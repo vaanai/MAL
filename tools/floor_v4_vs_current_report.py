@@ -605,18 +605,25 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
         v4_per_day = sl.get("total", 0.0) / span_days
         t1_from = parse_iso(TEST1_FROM_UTC)
         n_days = int((d1 - t1_from) // DAY_MS) if d1 > t1_from else 0
+        PROXY = "- test 1 PROXY (recon-matched closed live rows; NOT the binding numerator)"
         if n_days <= 0:
-            w("- test 1 binding: NO COMPLETE DAY yet (from 2026-12-04T00:00Z); not computable")
+            w("- test 1 PROXY: NO COMPLETE DAY yet (from 2026-12-04T00Z); not computable. The binding numerator is the lane daily report realized SOL after all fees (floor-lane-1 ... realized).")
+        elif rwin_from > t1_from:
+            w("- test 1 proxy: not computable (recon window starts %s, after 2026-12-04T00Z)" % iso(rwin_from))
         else:
-            bt = stats(window_rows(live, t1_from, d1, False))
+            lw1 = [t for t in window_rows(live, t1_from, d1, False) if t["entry_ms"] >= switch_ms]
+            bt = stats(lw1)
             btot = bt.get("total") or 0.0
             bper = btot / n_days
-            if args.baseline_sol_per_day is None:
-                w("- test 1 binding (complete UTC days from %s to %s, booked on the exit day): n_days %d; live v4 total %s SOL (n %d); per day %s SOL/day; baseline MISSING (--baseline-sol-per-day not given)" % (
-                    TEST1_FROM_UTC, iso(d1), n_days, f6(btot), bt["n"], f6(bper)))
-            else:
-                w("- test 1 binding (complete UTC days from %s to %s, booked on the exit day): n_days %d; live v4 total %s SOL (n %d); per day %s SOL/day; baseline %s SOL/day; difference %s" % (
-                    TEST1_FROM_UTC, iso(d1), n_days, f6(btot), bt["n"], f6(bper), f6(args.baseline_sol_per_day), f6(bper - args.baseline_sol_per_day)))
+            n_nonet = sum(1 for t in live if t["entry_ms"] >= switch_ms and t["entry_ms"] < d1 and t["status"] == "closed_no_net")
+            n_noexit = sum(1 for t in live if t["entry_ms"] >= switch_ms and t["entry_ms"] < d1 and t.get("exit_missing"))
+            n_liveonly = sum(1 for r in recon_rows if r.get("class") == "live_only" and switch_ms <= parse_iso(r["entry_utc"]) < d1)
+            n_notland = sum(1 for r in recon_rows if "buy_not_landed" in str(r.get("reason") or "") and switch_ms <= parse_iso(r["entry_utc"]) < d1)
+            base_txt = ("baseline %s SOL/day; difference %s" % (f6(args.baseline_sol_per_day), f6(bper - args.baseline_sol_per_day))) if args.baseline_sol_per_day is not None else "baseline MISSING (--baseline-sol-per-day not given)"
+            w("%s: complete UTC days %s to %s, exit-day booking, only trades entered at or after --switch-utc: n_days %d; live v4 total %s SOL (n %d); per day %s SOL/day; %s. "
+              "The binding numerator is the lane daily report realized SOL after all fees for complete UTC days from 2026-12-04; the checkpoint read uses the lane report for the day BEFORE the checkpoint day, and the lane report controls on any difference. "
+              "The proxy leaves out (counted, entries at or after the switch, before %s): closed rows dropped for a missing ledger net %d; closed rows dropped for a missing exit instant %d; live_only rows %d; buy_not_landed rows %d (failed-buy costs, writeoffs and unmatched fee rows are not in recon). "
+              "Leaving out costs can only raise the proxy." % (PROXY, TEST1_FROM_UTC, iso(d1), n_days, f6(btot), bt["n"], f6(bper), base_txt, iso(d1), n_nonet, n_noexit, n_liveonly, n_notland))
         if args.baseline_sol_per_day is None:
             w("- test 1 reference (includes the switch day, total since switch / fractional days; not the binding test): live v4 %s SOL/day over %.3f days; baseline MISSING (--baseline-sol-per-day not given)" % (f6(v4_per_day), span_days))
             rc_code = 3
