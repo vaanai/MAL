@@ -127,6 +127,23 @@ def expected_q_star(d: Mapping[str, Any]) -> int | None:
     return q
 
 
+def first_send_seed(d: Mapping[str, Any]) -> tuple[int | None, bool]:
+    """Optional config `first_send_ms_seed` (int ms, > 0): the approved canary-clock start. With it, a state file that lacks first_send_ms is seeded from it at startup, before any send attempt.
+    A state whose first_send_ms is LATER than the seed refuses to start unless config `first_send_ms_restore` is true (then it is moved back to the seed, logged). A state EARLIER than the seed
+    always refuses (the clock is never extended). `first_send_ms_restore` without a seed is refused. Absent keys = (None, False): behaviour unchanged."""
+    seed = d.get("first_send_ms_seed")
+    restore = d.get("first_send_ms_restore", False)
+    if not isinstance(restore, bool):
+        raise ValueError("config first_send_ms_restore must be true or false")
+    if seed is None:
+        if restore or "first_send_ms_restore" in d:
+            raise ValueError("first_send_ms_restore needs first_send_ms_seed (remove the key)")
+        return None, False
+    if isinstance(seed, bool) or not isinstance(seed, int) or seed <= 0:
+        raise ValueError(f"config first_send_ms_seed must be a positive int in milliseconds (got {seed!r})")
+    return seed, restore
+
+
 def make_config(d: Mapping[str, Any]) -> B.Config:
     """The bridge Config for FLOOR. Fail closed: any pin that does not hold raises ValueError. Caps are min(config, C0); the hold is the rule's."""
     if LIVE_BUILT is False and d.get("mode", B.DRY) != B.DRY:
@@ -138,6 +155,7 @@ def make_config(d: Mapping[str, Any]) -> B.Config:
         raise ValueError(f"bot_id must be {rule_id}")
     expected_q_star(d)
     expected_tp(d)
+    first_send_seed(d)
     sha = d.get("frozen_sha")
     if sha != FROZEN_SHA:
         raise ValueError("frozen_sha must be FLOOR's frozen sha")
@@ -187,7 +205,12 @@ class FloorBridge(B.Bridge):
 
     def __init__(self, cfg: B.Config, port: B.OrderPort, *, now_ms: Callable[[], int] | None = None, dry_replay_caps: bool = False,
                  live_ok_path: Path = B.LIVE_OK_PATH, tier_path: Path = B.TIER_PATH, root_checks: bool = True,
-                 close_blocked: Callable[[str], bool | None] | None = None, expected_q_star: int | None = None, expected_tp: float | None = None) -> None:
+                 close_blocked: Callable[[str], bool | None] | None = None, expected_q_star: int | None = None, expected_tp: float | None = None,
+                 first_send_seed: int | None = None, first_send_restore: bool = False) -> None:
+        if first_send_seed is not None and (isinstance(first_send_seed, bool) or not isinstance(first_send_seed, int) or first_send_seed <= 0):
+            raise SystemExit("floor executor start refused: first_send_ms_seed")
+        if first_send_restore and first_send_seed is None:
+            raise SystemExit("floor executor start refused: first_send_ms_restore without seed")
         if cfg.bot_id not in RULE_IDS or cfg.max_hold_ms != HOLD_MS or cfg.frozen_sha != FROZEN_SHA:
             raise SystemExit("floor executor start refused: book pin")
         if expected_q_star is not None and (cfg.bot_id not in (RULE_V3, RULE_V4) or isinstance(expected_q_star, bool) or expected_q_star not in Q_STAR_ALLOWED
@@ -205,7 +228,37 @@ class FloorBridge(B.Bridge):
         self.fs = self._load_fs()
         if self.expected_tp is not None and self.fs.get("tp") not in (None, self.expected_tp):
             raise SystemExit("floor executor start refused: expected_tp")  # same state_dir, other TP: open positions would lose their take-profit sell
+        # The canary clock (first_send_ms) is settled BEFORE the parent can save or any row can be handled. Without a seed nothing here runs (source "fresh" or "state" is only a label).
+        self.first_send_seed = first_send_seed
+        have = self.fs.get("first_send_ms")
+        self.first_send_source = "fresh" if have is None else "state"
+        seed_write = False
+        if first_send_seed is not None:
+            if have is None:
+                self.fs["first_send_ms"] = first_send_seed
+                self.first_send_source, seed_write = "seeded", True
+            elif isinstance(have, bool) or not isinstance(have, int):
+                raise SystemExit("floor executor start refused: first_send_ms_state_invalid")
+            elif have < first_send_seed:
+                raise SystemExit("floor executor start refused: first_send_ms_seed_later_than_state")  # never extend the canary clock
+            elif have > first_send_seed:
+                if not first_send_restore:
+                    raise SystemExit("floor executor start refused: first_send_ms_state_differs_from_seed")
+                self.first_send_restored_from = have
+                self.fs["first_send_ms"] = first_send_seed
+                self.first_send_source, seed_write = "restored", True
         super().__init__(cfg, port, now_ms=now_ms, live_ok_path=live_ok_path, tier_path=tier_path, root_checks=root_checks, close_blocked=close_blocked)
+        if seed_write:
+            B._atomic_write(self.fs_path, self.fs)  # before any send attempt
+        if first_send_seed is not None:
+            self._log("first_send_seed", source=self.first_send_source, first_send_ms=self.fs["first_send_ms"], seed_ms=first_send_seed,
+                      **({"replaced_ms": self.first_send_restored_from} if self.first_send_source == "restored" else {}))
+
+    def first_send_start_fields(self) -> str:
+        """Start-line text for the journal; empty without the seed key, so the line is byte-identical to before."""
+        if self.first_send_seed is None:
+            return ""
+        return f" first_send_ms_source={self.first_send_source} first_send_ms={self.fs['first_send_ms']}"
 
     def _start_guard(self, cfg: B.Config, port: B.OrderPort) -> None:
         """This dry executor never takes a live config or port. The lane subclass (tools/floor_lane_executor.py) replaces this one method; nothing else here changes."""
@@ -452,8 +505,9 @@ def main(argv: list[str] | None = None) -> int:
         print(canon(res))
         return 0 if res["equal"] else 1
     cfg = make_config(raw)
-    br = FloorBridge(cfg, B.DryPort(cfg.dry_balance_lamports), expected_q_star=expected_q_star(raw), expected_tp=expected_tp(raw))
-    print(f"floor_arena_executor mode=dry bot={cfg.bot_id} stake={cfg.stake_lamports} canary_max_ms={cfg.canary_max_ms}", flush=True)
+    br = FloorBridge(cfg, B.DryPort(cfg.dry_balance_lamports), expected_q_star=expected_q_star(raw), expected_tp=expected_tp(raw),
+                     first_send_seed=first_send_seed(raw)[0], first_send_restore=first_send_seed(raw)[1])
+    print(f"floor_arena_executor mode=dry bot={cfg.bot_id} stake={cfg.stake_lamports} canary_max_ms={cfg.canary_max_ms}{br.first_send_start_fields()}", flush=True)
     br.run(once=a.once)
     return 0
 
