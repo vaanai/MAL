@@ -31,6 +31,7 @@ import argparse
 import hashlib
 import json
 import sys
+import time
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
@@ -211,6 +212,10 @@ class FloorBridge(B.Bridge):
             raise SystemExit("floor executor start refused: first_send_ms_seed")
         if first_send_restore and first_send_seed is None:
             raise SystemExit("floor executor start refused: first_send_ms_restore without seed")
+        if first_send_seed is not None and first_send_seed > (now_ms or (lambda: int(time.time() * 1000)))():
+            raise SystemExit("floor executor start refused: first_send_ms_seed_in_future")  # a future seed would lengthen the canary window
+        if first_send_seed is not None and first_send_seed > (now_ms or (lambda: int(time.time() * 1000)))():
+            raise SystemExit("floor executor start refused: first_send_ms_seed_in_future")  # a future seed would lengthen the canary window
         if cfg.bot_id not in RULE_IDS or cfg.max_hold_ms != HOLD_MS or cfg.frozen_sha != FROZEN_SHA:
             raise SystemExit("floor executor start refused: book pin")
         if expected_q_star is not None and (cfg.bot_id not in (RULE_V3, RULE_V4) or isinstance(expected_q_star, bool) or expected_q_star not in Q_STAR_ALLOWED
