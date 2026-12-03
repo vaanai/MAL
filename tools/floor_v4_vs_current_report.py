@@ -34,6 +34,7 @@ PAPER_STAKE = 0.25
 LAG_S = 1800  # a recon's extract as-of and window end must be at or after (day end + this)
 CHECKPOINT_N = 30
 CHECKPOINT_UTC = "2026-12-12T00:00:00Z"
+TEST1_FROM_UTC = "2026-12-04T00:00:00Z"  # DEC-035 Am.16 step-back test 1: first complete v4 UTC day (2026-12-03 is partial and excluded)
 GHOST_REASONS = ("unexplained", "feed_gap_mismatch")  # recon sim_only reasons no executor word explains: NOT the host-open ghosts of section 4
 EXIT_WORDS = ("tp_1.5x", "tp_1.3x", "time_24h", "time_stop", "time_stop_backstop", "sl_backstop")  # recon EXIT_VOCAB
 # recon sim_only reason words (fixed list); executor:<word> -> category. The drain mechanism: the wallet-wide STOP / halt file refuses with `stop_file`, the lane STOP
@@ -602,17 +603,37 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
     span_days = max((d1 - since) / DAY_MS, 1e-9)
     if post:
         v4_per_day = sl.get("total", 0.0) / span_days
+        t1_from = parse_iso(TEST1_FROM_UTC)
+        n_days = int((d1 - t1_from) // DAY_MS) if d1 > t1_from else 0
+        if n_days <= 0:
+            w("- test 1 binding: NO COMPLETE DAY yet (from 2026-12-04T00:00Z); not computable")
+        else:
+            bt = stats(window_rows(live, t1_from, d1, False))
+            btot = bt.get("total") or 0.0
+            bper = btot / n_days
+            if args.baseline_sol_per_day is None:
+                w("- test 1 binding (complete UTC days from %s to %s, booked on the exit day): n_days %d; live v4 total %s SOL (n %d); per day %s SOL/day; baseline MISSING (--baseline-sol-per-day not given)" % (
+                    TEST1_FROM_UTC, iso(d1), n_days, f6(btot), bt["n"], f6(bper)))
+            else:
+                w("- test 1 binding (complete UTC days from %s to %s, booked on the exit day): n_days %d; live v4 total %s SOL (n %d); per day %s SOL/day; baseline %s SOL/day; difference %s" % (
+                    TEST1_FROM_UTC, iso(d1), n_days, f6(btot), bt["n"], f6(bper), f6(args.baseline_sol_per_day), f6(bper - args.baseline_sol_per_day)))
         if args.baseline_sol_per_day is None:
-            w("- test 1 (live v4 SOL/day vs the v2 7-complete-day baseline before the drain start): live v4 %s SOL/day over %.3f days; baseline MISSING (--baseline-sol-per-day not given)" % (f6(v4_per_day), span_days))
+            w("- test 1 reference (includes the switch day, total since switch / fractional days; not the binding test): live v4 %s SOL/day over %.3f days; baseline MISSING (--baseline-sol-per-day not given)" % (f6(v4_per_day), span_days))
             rc_code = 3
         else:
-            w("- test 1 (live v4 SOL/day vs the v2 7-complete-day baseline before the drain start): live v4 %s SOL/day over %.3f days; baseline %s SOL/day; difference %s" % (
+            w("- test 1 reference (includes the switch day, total since switch / fractional days; not the binding test): live v4 %s SOL/day over %.3f days; baseline %s SOL/day; difference %s" % (
                 f6(v4_per_day), span_days, f6(args.baseline_sol_per_day), f6(v4_per_day - args.baseline_sol_per_day)))
     else:
         w("- test 1: n/a pre-switch (baseline given: %s)" % (f6(args.baseline_sol_per_day) if args.baseline_sol_per_day is not None else "not given"))
     la, a3 = sl.get("total"), sm.get("total")
-    w("- test 2 (live %s vs %s, same window, NOT signal-matched): live %s SOL (n %d); %s 0.25 %s SOL (n %d), x3 %s SOL (linear). Signal-matched version: the matched-set line above (n %d; main side: recon rung %d, board rung (exact stake) %d, interpolated %d, linear fallback %d; peer side: board rung (exact stake) %d, interpolated %d, linear fallback %d; live minus main sim %s)." % (
-        "v4" if post else "v2", main_id, f6(la), sl["n"], main_id, f6(a3), sm["n"], f6(a3 * 3 if a3 is not None else None), nm, cmm["recon"], cmm["rung"], cmm["interp"], cmm["fallback"], cpp["rung"], cpp["interp"], cpp["fallback"], f6(ml - mm)))
+    if post:
+        w("- test 2 binding (%s, the peer book, on the matched same-signal set vs live v4; cumulative since the switch): n %d; live v4 total %s SOL; %s at the live stake %s SOL; live minus peer at live stake %s SOL (positive = live v4 ahead; test 2 trips when the peer is ahead, i.e. this is negative)." % (
+            peer_id, nm, f6(ml), peer_id, f6(mp), f6(ml - mp if ml is not None and mp is not None else None)))
+        w("- reference, not test 2 (live %s vs %s, same window, NOT signal-matched): live %s SOL (n %d); %s 0.25 %s SOL (n %d), x3 %s SOL (linear). Matched-set line above (main side: recon rung %d, board rung (exact stake) %d, interpolated %d, linear fallback %d; peer side: board rung (exact stake) %d, interpolated %d, linear fallback %d; live minus main sim %s)." % (
+            "v4", main_id, f6(la), sl["n"], main_id, f6(a3), sm["n"], f6(a3 * 3 if a3 is not None else None), cmm["recon"], cmm["rung"], cmm["interp"], cmm["fallback"], cpp["rung"], cpp["interp"], cpp["fallback"], f6(ml - mm)))
+    else:
+        w("- test 2 (live %s vs %s, same window, NOT signal-matched): live %s SOL (n %d); %s 0.25 %s SOL (n %d), x3 %s SOL (linear). Signal-matched version: the matched-set line above (n %d; main side: recon rung %d, board rung (exact stake) %d, interpolated %d, linear fallback %d; peer side: board rung (exact stake) %d, interpolated %d, linear fallback %d; live minus main sim %s)." % (
+            "v4" if post else "v2", main_id, f6(la), sl["n"], main_id, f6(a3), sm["n"], f6(a3 * 3 if a3 is not None else None), nm, cmm["recon"], cmm["rung"], cmm["interp"], cmm["fallback"], cpp["rung"], cpp["interp"], cpp["fallback"], f6(ml - mm)))
     ct, at = sp.get("total"), sm.get("total")
     w("- test 3 (%s vs %s, same window, not signal-matched, 0.25 row): %s %s SOL (n %d); %s %s SOL (n %d); difference %s" % (
         peer_id, main_id, peer_id, f6(ct), sp["n"], main_id, f6(at), sm["n"], f6(ct - at if ct is not None and at is not None else None)))
