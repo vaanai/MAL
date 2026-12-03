@@ -3104,3 +3104,60 @@ Written 2026-12-01T05:5xZ (`date -u`) by manager24. Records only.
 **Rollback (no ask needed).** Remove `zzzzzzzzzzzz-s075-b800-d3000-wf25.conf`, daemon-reload, restart. That returns to `d9d9f85d` (floor 0.75, budget 7.00).
 
 **Not measured.** The Am.18 table is an illustration, not an outcome. The one post-install buy above is a landing check only: it shows the lower floor admits an entry. No fill quality, return, P&L or refusal-rate figure after the install is claimed here. floor-lane-1 has not cleared the promotion gate.
+
+## Amendment 16 install record (2026-12-03): floor-lane-1 on l1-floor-v4
+
+Written 2026-12-03T16:5xZ (`date -u`) by manager24. Records only. No profit claim; floor-lane-1 has not cleared the promotion gate, and nothing here says l1-floor-v4 makes money.
+
+**Owner's word (the Install basis update point 5 precondition, met).** Vaan in Helm chat t877u, 2026-12-01 7:29 PM PST, quoted verbatim by Helm in `HELM-REPLY-1202-1-owner-word.md` (sha256 `fb7262f938edb5d9c3f7f22e29ff1cecb3908322829dca077af842d72a422568`), answering "Switch FLOOR to v4 and keep it running to Jan 2?":
+
+> Yes to both, but make sure we're tracking the other along side it so we can switch if it turns out to be doing better. We need to get really meticulous with FLOOR, tracking this, everything else, ones we miss, etc.
+
+Helm's scope note in the same file: the yes covers the v4 switch at the live size and limits (stake 0.75, daily stop 1.50, budget 8.00, wallet floor 0.25, `max_entry_drift_bps` 3000, fallback stakes off) and the host end 2027-01-02, with the Nov 27 terms (automatic revert waived; step-back at 30 v4 trades or 2026-12-12 stays). It does not cover any change to stake, daily stop, budget, wallet floor, max_open, the drift guard, funding, keys, `first_send_ms` or the executor `end_ms`.
+
+**Ask and pause.**
+- GO: `HELM-ASK-1202-2-GO-v4-switch.md` (sha256 `aa7a2bbe07b89e03b7815aea43cbf9bff6763d66b358c4cf6f5e52b4eb690b37`) with ADDENDUM-1 and ADDENDUM-2.
+- Lane STOP `/var/lib/mal-live/h5-lane/STOP` written by manager job #3751: WRITE_AT 2026-12-02T14:45:00.432Z (file mtime 14:45:00.624971221Z), posted in `HELM-ASK-1202-2-PAUSE-WRITTEN.md` (sha256 `d30b4e4e70019d8d0efe7c9fdfbf3b119f08e181efda3b0378104f65968a8abb`). The wallet-wide STOP and HALT were not touched.
+- Drain: the 8 v2 positions open at the STOP all closed by their own exits; the last `sell_landed` was 2026-12-03T09:03:55.530Z. Read-only check at T_switch (jobs #3836 and #3837, 2026-12-03T15:01:04Z): ledger open 0, bridge `buy_landed` 124 = `sell_landed` 124 in the Am.14 window, rows after the STOP only `entry_refused` 9 (all `lane_stop_file`), `sell_sent` 8 and `sell_landed` 8, no buy. Posted in `HELM-ASK-1202-2-DRAIN-OK.md` 2026-12-03T15:02:35Z (sha256 `be9a1722f05fa3f954888e1b5de4ea2abf21e5ba45b4b6ec697ea420d78eb3e9`).
+
+**Install (Helm, `HELM-REPLY-1202-2-GO-done.md`, sha256 `a6de2c1832edb28125db842010a91c8923f6108e2a9866f81190f5c261720276`).**
+- Executor stop 2026-12-03T15:12:42Z; host stop 15:12:42 to 15:12:43Z.
+- Host start 15:13:05Z with `zz-v4-first.conf` (`--since-hour 2026-11-24T12`). Table rebuild 55,651,435 rows; `lane_start` 15:52:04Z, resumed open=0. Host PID 3750092 → **29442**; config `/etc/mal-floor-lane/host-b58c512e-ssnl-v4-e1798848000000.json` sha256 `eb5b14fc4b149541aeb15b25ce5cd308ddd2fdfb6947654cdd2842dd213fa679`; host `end_ms` 1798848000000 (2027-01-02T00:00:00Z).
+- Executor start 15:57:29Z, after the host rebuild. Executor PID 2612055 → **51793**; config `/etc/mal-floor-lane/live-b58c512e7aaeb2dac3c35a494274d1bfa0f07d74-s075-b800-d3000-wf25-v4.json` sha256 `3a2881434c6494b9e423ec24781d970f75089a428e373bcb52bec718c8687e52`; drop-in `zzzzzzzzzzzz-v4.conf` (sha256 `a431afffc00da5964b5e18d8e88a50fe50cdef665c3397f1ee13e858dfdb755c`), last in DropInPaths. Executor `end_ms` 1798675200000 and `first_send_ms` unchanged.
+- Journal start line: `floor_lane_executor mode=live lane_bot=floor-lane-1 book=l1-floor-v4 stake=750000000 rpc_rps=4.0 presend_batch=false canary_max_ms=3456000000 max_entry_drift_bps=3000 fallback_stakes=off`. No `startup_refused`.
+- About 15:58:12Z the host drop-in `zz-v4-first.conf` was swapped for the steady `zz-v4.conf` (sha256 `db8e7163e0d99e3ab217a9748ded795bb882923d9d180c6ed823ceb571832fe0`) with `daemon-reload` and no restart. The running host keeps `--since-hour` from its first start; the next host start uses the steady file.
+- **Host memory flag (Helm):** MemoryPeak during the `--since-hour` rebuild was 11.04 GiB (11,852,128,256 B), about 0.96 GiB under the 12 GiB `MemoryMax` (runtime `50-MemoryMax.conf`, still applied). Steady memory after the rebuild was 5.05 GiB; memory.events max/oom/oom_kill 0. Any future first start with `--since-hour` should expect this peak. Helm is pre-approved to raise the cap to 14-16 GiB without a restart if steady use nears 11 GiB.
+- The seed copy took about 19.9 GB of `/` during the rebuild (`/` 47.2 % → 37.3 % free at 15:43Z; job #3841), released after it (47.2 % free at 16:43Z).
+- Helm's note: the install helper was interrupted after the swap step and before the reply; Helm re-verified live at 16:00-16:03Z. No fresh drop-in folder backup dated 20261203 exists; the `.bak-20261130b/c` backups remain.
+
+**Manager verification (read-only, jobs #3843 and #3844, 2026-12-03T16:43:39Z).**
+- Executor 51793 active, WorkingDirectory `/usr/local/lib/mal-floor-lane-executor/b58c512e7aaeb2dac3c35a494274d1bfa0f07d74`, running config sha256 `3a288143…` (= Helm), last drop-in `zzzzzzzzzzzz-v4.conf` (sha256 `a431afff…`), start line exactly as above, no `startup_refused`.
+- Executor config keys: root `/var/lib/mal-live/floor-lane/decisions-root-v4-b58c512e`, `state_dir` `/var/lib/mal-live/floor-lane/state-v4-b58c512e`, `lane.stop_path` `/var/lib/mal-live/h5-lane/STOP`, stake 750000000, budget 8000000000, daily 1500000000, `wallet_floor_lamports` 250000000, `max_entry_drift_bps` 3000, `expected_q_star_lamports` 1000000000, `expected_tp` 1.3.
+- New `floor-state-live.json`: `tp` 1.3, `q_star_lamports` 1000000000, no `q_star_mismatch` / `tp_mismatch` key.
+- Host 29442 active, WorkingDirectory `/usr/local/lib/mal-floor-lane-host-trees/b58c512e7aaeb2dac3c35a494274d1bfa0f07d74`, config sha256 `eb5b14fc…` (= Helm), drop-ins `50-MemoryMax.conf`, `runtime.conf`, `zz-v4.conf` (sha256 `db8e7163…`), MemoryCurrent 5.44 GB of 12 GiB, `lane/checkpoint.json` fresh at 16:43:04Z.
+- LIVE_OK `/etc/mal-arena-live/floor-lane-1/LIVE_OK` present (unchanged since 2026-11-08T14:19:42Z); `/var/lib/mal-live/STOP` and HALT absent.
+
+**Lane STOP removed (manager job #3845):** RM_AT **2026-12-03T16:44:11.441Z**, rc 0, absent after. New entries were stopped for 25 h 59 m 11 s (2026-12-02T14:45:00.432Z to 2026-12-03T16:44:11.441Z). During the stop the paper book logged 9 `lane_stop_file` refusals (recon missed tracker; paper at 0.25, not live P&L).
+
+**First v4 signal.** The hourly test job #3850 (16:51Z) shows 12-03 sends 1, landed 0, failed 1: the first v4 signal after the STOP removal was refused by the entry-drift guard (`entry_refused` why `entry_drift`, `buy_port_refused` label `entry_drift`), not by an RPC word.
+
+**Switch instant for the reports.** `S` = **2026-12-03T15:57:29Z**, the v4 executor start. No v4 entry was possible before the STOP removal at 16:44:11.441Z; refusals in between carry `lane_stop_file`.
+
+**Baseline for the step-back (Install basis update point 6).** The v2 live realized SOL over the 7 complete days before the drain start (2026-11-25 to 2026-12-01; lane daily report files on fast-0, `floor-lane-1 … realized … after all fees`): +0.277007594, +0.438158220, +0.105420008, +0.046559094, +0.030113037, +0.200062543, +0.962866797; total 2.060187293 SOL, **0.294312470 SOL per day**. The stake over those days was 0.40 to 0.75 (Am.14, Am.17 A/B), so the baseline mixes stakes; it is stated as recorded, not rescaled. The day 2026-12-01 is 47 % of the total (top-day concentration).
+
+**Manager follow-ups done, 2026-12-03.**
+- Health watch: the drain watch #3797 ended exit 3 at 15:12:52Z on the host stop (by design). Successor seg17 **#3846** (`ops/manager23/floor-watch.sh` sha256 `79ebb88d…`, host 29442, executor 51793, 23 h).
+- Hourly monitoring: `ops/manager23/hourly.sh` now runs `lane_daily_report` with the v4 config; `ops/manager23/am10-measure.sh` gained a V4 section (v4 bridge log, refusal words and counted RPC-error rows since the STOP removal); the `hourly-submit.sh` output filter passes the V4 lines. Backups `*.bak-1203-prev4`.
+- The §5 daily lane report loop #3698 (old wf25 config) was cancelled while sleeping; successor **#3853** runs the same loop on the v4 config to 2026-12-15T00:30Z.
+- The v4 live extract loop **#3848** (fast-0, main `6652deb8`; root `decisions-root-v4-b58c512e`, state `state-v4-b58c512e`, arm `l1-floor-v4`, since 2026-12-03T15) runs hourly at :15. Its first pass, 16:45:58Z, refused: `a required source is missing: fills_log` (no v4 fill yet). It retries every hour. The v2 extract loop #3518 keeps running.
+- The v4 recon (`recon/hourly-v4`, book CE1, peer osb-a), the v2 recon restart at main, the report loop restart with `--switch-utc` and the missed-tracker repoint wait for this record to merge (QP condition C2 on PR #1532, below).
+
+**Amendment 17 record line (PR #1532, QP condition C2).** PR #1532 (merge `9e698db9`) added `committed_loss_stop` and `entry_drift` to `osb_recon`'s executor refusal words (EXEC_EXACT) and the report labels. The words were added **post hoc** on 2026-12-02, after recon H2 FAILed on exactly these rows (11-29: 9, 12-01: 2; executor-unlisted 11). That FAIL is never restated as a PASS. The pre-change recon is kept at `ops/manager24/recon-keep-pre1532/recon-20261202T0619Z.json` (sha256 `189556f6…`).
+- From the first recon run at a commit that includes `9e698db9`, the Amendment 17 C text "**Recon H2 while the guard is ON**" is superseded: recon labels `entry_drift` rows itself, and they no longer count as `unexplained`.
+- From then on, recon's `executor_unlisted` no longer contains `entry_drift`. The `floor_drift_join` weekly cross-check therefore reads differently from the earlier weeks: a lower recon count is expected and is not a reconciliation.
+- If H2 then reads INSUFFICIENT and the board drops the SIM OFF mark, the wording is "NOT COMPARABLE: not decision-grade (S1-S4 n 0; last measured S1/S2/S4 FAIL at n 20, window to 11-27T05Z)", never "SIM OFF lifted" or "sim matches live" (QP condition C3). No stake, budget or rule step rests on it.
+- The 9 `committed_loss_stop` refusals of 11-29 stay a capacity signal in the manager's budget reads (QP condition C4).
+
+**Rollback (no emergency path; GO section 6).** Drain v4 first (lane STOP, zero open). Then stop the executor and the host; move `zzzzzzzzzzzz-v4.conf` and `zz-v4*.conf` out of the drop-in dirs; install the Am.15 host drop-in `zz-host-end-0102.conf`; `daemon-reload`; start the host, then the executor. The executor returns on `…-s075-b800-d3000-wf25.json` (`ff6c0d0a`), the old `state_dir` and the old root. If the v2 host was down for more than about 6 h, its cheap restart refuses every pool for about 24 h.
+
+**Not measured.** Live v4 performance: no v4 order has landed at this record. The impact of the 1.0 SOL vault and TP 1.3x at stake 0.75. The refuse-all length on the new root. Whether the shadow book's same-signal comparison and the daily report cover every class Vaan named; that is checked at the first complete v4 day's report.
