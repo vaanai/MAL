@@ -651,7 +651,7 @@ def test_proxy_late_recon_window_is_not_computable(tmp_path):
     base = write(tmp_path, b, rec)
     rc, t = run(tmp_path, base, ["--switch-utc", STEP_SWITCH, "--baseline-sol-per-day", "0.25"], day="2026-12-06")
     ln = [l for l in t.splitlines() if l.startswith("- test 1 PROXY")]
-    assert ln == ["- test 1 PROXY: not computable (recon window starts 2026-12-05T00:00:00Z, after 2026-12-04T00Z)"]
+    assert ln == ["- test 1 PROXY: not computable (recon window starts 2026-12-05T00:00:00Z, after the switch 2026-12-03T16:44:11Z)"]
     assert not [l for l in t.splitlines() if l.startswith("- test 1 proxy")]
 
 
@@ -695,7 +695,7 @@ def test_since_switch_figures_refused_when_recon_window_starts_after_switch(tmp_
     assert not [l for l in lines if l.startswith("| ") and "Cumulative" in l]
     assert any(l.startswith("- v4 live closed trades: not computable") for l in lines)
     assert "- test 1 reference (total since switch): not computable (recon window starts 2026-12-05T00:00:00Z, after the switch %s)" % sw in lines
-    assert any(l.startswith("- test 3") and "not computable" in l for l in lines)
+    assert any(l.startswith("- test 3 (osb-a vs osb-ce1") and "not computable" not in l and "difference" in l for l in lines)
     assert rc == 0
     rc, t = run(tmp_path, base, ["--switch-utc", STEP_SWITCH], day="2026-12-06")
     assert rc == 3
@@ -705,3 +705,16 @@ def test_since_switch_figures_computed_when_recon_window_covers_switch(tmp_path)
     rc, t = _step(tmp_path, ["2026-12-04"], "2026-12-04")
     assert "- test 2: not computable" not in t and "Cumulative since switch: not computable" not in t
     assert any(l.startswith("- test 2 binding") for l in t.splitlines())
+
+
+def test_proxy_refused_when_recon_window_starts_after_switch_before_1204(tmp_path):
+    b, rec = stepback_fixture(["2026-12-04"])
+    rec["window"]["from_utc"] = "2026-12-03T20:00:00Z"
+    b["books"][1]["rows"][0]["trades"].append(ptrade("osb-ce1", 9, "2026-12-03T18:00:00Z", "2026-12-04T06:00:00Z", 0.06))
+    base = write(tmp_path, b, rec)
+    rc, t = run(tmp_path, base, ["--switch-utc", STEP_SWITCH, "--baseline-sol-per-day", "0.25"], day="2026-12-05")
+    lines = t.splitlines()
+    ln = [l for l in lines if l.startswith("- test 1 PROXY")]
+    assert len(ln) == 1 and "not computable (recon window starts 2026-12-03T20:00:00Z, after the switch 2026-12-03T16:44:11Z)" in ln[0]
+    assert "live v4 total" not in ln[0]
+    assert any(l.startswith("- test 3 (osb-a vs osb-ce1") and "not computable" not in l for l in lines)

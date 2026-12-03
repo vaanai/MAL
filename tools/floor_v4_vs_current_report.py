@@ -619,8 +619,8 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
         PROXY = "- test 1 PROXY (recon-matched closed live rows; NOT the binding numerator)"
         if n_days <= 0:
             w("- test 1 PROXY: NO COMPLETE DAY yet (from 2026-12-04T00Z); not computable. The binding numerator is the lane daily report realized SOL after all fees (floor-lane-1 ... realized).")
-        elif rwin_from > t1_from:
-            w("- test 1 PROXY: not computable (recon window starts %s, after 2026-12-04T00Z)" % iso(rwin_from))
+        elif since_refused or rwin_from > t1_from:
+            w("- test 1 PROXY: not computable (recon window starts %s, after %s)" % (iso(rwin_from), "the switch %s" % iso(since) if since_refused else "2026-12-04T00Z"))
         else:
             lw1 = [t for t in window_rows(live, t1_from, d1, False) if t["entry_ms"] >= switch_ms]
             bt = stats(lw1)
@@ -660,11 +660,8 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
         w("- test 2 (live %s vs %s, same window, NOT signal-matched): live %s SOL (n %d); %s 0.25 %s SOL (n %d), x3 %s SOL (linear). Signal-matched version: the matched-set line above (n %d; main side: recon rung %d, board rung (exact stake) %d, interpolated %d, linear fallback %d; peer side: board rung (exact stake) %d, interpolated %d, linear fallback %d; live minus main sim %s)." % (
             "v4" if post else "v2", main_id, f6(la), sl["n"], main_id, f6(a3), sm["n"], f6(a3 * 3 if a3 is not None else None), nm, cmm["recon"], cmm["rung"], cmm["interp"], cmm["fallback"], cpp["rung"], cpp["interp"], cpp["fallback"], f6(ml - mm)))
     ct, at = sp.get("total"), sm.get("total")
-    if since_refused:
-        w("- test 3 (%s vs %s, cumulative since the switch): not computable (recon window starts %s, after the switch %s)" % (peer_id, main_id, iso(rwin_from), iso(since)))
-    else:
-        w("- test 3 (%s vs %s, same window, not signal-matched, 0.25 row): %s %s SOL (n %d); %s %s SOL (n %d); difference %s" % (
-            peer_id, main_id, peer_id, f6(ct), sp["n"], main_id, f6(at), sm["n"], f6(ct - at if ct is not None and at is not None else None)))
+    w("- test 3 (%s vs %s, same window, not signal-matched, 0.25 row): %s %s SOL (n %d); %s %s SOL (n %d); difference %s" % (
+        peer_id, main_id, peer_id, f6(ct), sp["n"], main_id, f6(at), sm["n"], f6(ct - at if ct is not None and at is not None else None)))
     w("")
     w("Not read: the osb live extract, exit-time order books, impact at live size (the x3 rows are linear), anything on a live dir or the wallet. %s" % BANNER)
     if nested:
