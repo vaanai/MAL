@@ -564,3 +564,117 @@ def test_ghost_table_shows_real_refusal_label_not_double_prefix(fx):
     assert R.ghost_word("executor:committed_loss_stop") == R.reason_word("executor:committed_loss_stop")[0]
     assert R.ghost_word("executor:entry_drift") == R.reason_word("executor:entry_drift")[0]
     assert "| executor:other |" in row["gw4"] and R.ghost_word(None) == "-"
+
+
+# ---- step-back lines (DEC-035 Am.16 install record): test 1 binding, test 2 on the peer matched set
+PRE_GOLDEN_MD5 = {"nobase": "ed2162d6fe591aa46c6af38e1cbee1e4", "base": "46b0772b0e5e578b64215e458d935e64"}
+
+
+def _norm(t, tmp):
+    return t.replace(str(tmp), "<TMP>")
+
+
+def test_pre_switch_output_is_unchanged_golden(tmp_path):
+    import hashlib
+    b, rr = fixture_pre()
+    base = write(tmp_path, b, recon(rr))
+    got = {}
+    for k, extra in (("nobase", []), ("base", ["--baseline-sol-per-day", "0.25"])):
+        rc, t = run(tmp_path, base, extra)
+        assert rc == 0
+        got[k] = hashlib.md5(_norm(t, tmp_path).encode()).hexdigest()
+        assert not [l for l in t.splitlines() if l.startswith(("- test 1 PROXY", "- reference, not test 2"))]
+        assert any(l.startswith("- test 2 (live v2 vs osb-a, same window, NOT signal-matched)") for l in t.splitlines())
+    assert got == PRE_GOLDEN_MD5
+
+
+def stepback_fixture(live_days):
+    """v4 live trades closing on the given exit days; each live net +0.10, peer osb-a +0.02 (0.25 row), sim +0.05."""
+    c, a, rr = [], [], []
+    for i, d in enumerate(live_days):
+        e, x = "%sT10:00:00Z" % d, "%sT12:00:00Z" % d
+        c.append(ptrade("osb-ce1", i + 1, e, x, 0.06))
+        a.append(ptrade("osb-a", i + 1, e, x, 0.02))
+        rr.append(mrow("v%d" % i, "osb-ce1-%05d" % (i + 1), "%sT10:00:03Z" % d, 0.10, "osb-a-%05d" % (i + 1), 0.0, "ok", 0.02, stake=0.25, sim_net=0.05, exit_dt_ms=1000))
+    return board(a, c), recon(rr, book="osb-ce1", arm="l1-floor-v4", peer="osb-a", as_of="2026-12-07T03:00:00Z", to_utc="2026-12-07T02:00:00Z")
+
+
+STEP_SWITCH = "2026-12-03T16:44:11Z"
+
+
+def _step(tmp_path, days, day, extra=("--baseline-sol-per-day", "0.25"), switch=STEP_SWITCH):
+    b, rec = stepback_fixture(days)
+    rec["window"]["from_utc"] = "2026-12-03T00:00:00Z"
+    base = write(tmp_path, b, rec)
+    return run(tmp_path, base, ["--switch-utc", switch, *extra], day=day)
+
+
+def test_test1_binding_no_complete_day_yet(tmp_path):
+    rc, t = _step(tmp_path, ["2026-12-03"], "2026-12-03", switch="2026-12-03T00:00:00Z")  # not a split day: the recon covers the whole day
+    assert rc == 0
+    assert "test 1 PROXY: NO COMPLETE DAY yet (from 2026-12-04T00Z); not computable" in t
+    assert not [l for l in t.splitlines() if l.startswith("- test 1 PROXY (recon")]
+    assert any(l.startswith("- test 1 reference (includes the switch day") for l in t.splitlines())
+
+
+def test_test1_binding_one_complete_day_excludes_switch_day(tmp_path):
+    rc, t = _step(tmp_path, ["2026-12-03", "2026-12-04"], "2026-12-04")
+    assert rc == 0
+    ln = [l for l in t.splitlines() if l.startswith("- test 1 PROXY")][0]
+    assert "n_days 1;" in ln and "NOT the binding numerator" in ln and "lane daily report" in ln and "BEFORE the checkpoint day" in ln and "can only raise the proxy" in ln and "live v4 total +0.100000 SOL (n 1)" in ln and "per day +0.100000 SOL/day" in ln and "baseline +0.250000" in ln and "difference -0.150000" in ln
+    ref = [l for l in t.splitlines() if l.startswith("- test 1 reference")][0]
+    assert "includes the switch day" in ref
+
+
+def test_test1_binding_two_days_and_missing_baseline(tmp_path):
+    rc, t = _step(tmp_path, ["2026-12-03", "2026-12-04", "2026-12-05"], "2026-12-05")
+    ln = [l for l in t.splitlines() if l.startswith("- test 1 PROXY")][0]
+    assert "n_days 2;" in ln and "total +0.200000 SOL (n 2)" in ln and "per day +0.100000" in ln
+    rc, t = _step(tmp_path, ["2026-12-04"], "2026-12-04", extra=())
+    assert rc == 3 and "baseline MISSING" in [l for l in t.splitlines() if l.startswith("- test 1 PROXY")][0]
+
+
+def test_test2_names_peer_and_prints_matched_set_figures(tmp_path):
+    rc, t = _step(tmp_path, ["2026-12-04"], "2026-12-04")
+    ln = [l for l in t.splitlines() if l.startswith("- test 2 binding")][0]
+    assert "osb-a, the peer book" in ln and "n 1;" in ln and "live v4 total +0.100000 SOL" in ln
+    # peer 0.02 at 0.25 and live stake 0.25 -> +0.020000; live minus peer +0.080000
+    assert "osb-a at the live stake +0.020000 SOL" in ln and "live minus peer at live stake +0.080000" in ln
+    ref = [l for l in t.splitlines() if l.startswith("- reference, not test 2")][0]
+    assert "live v4 vs osb-ce1" in ref and "NOT signal-matched" in ref
+    assert "live v4 vs osb-ce1 (main)" not in t
+
+
+def test_proxy_late_recon_window_is_not_computable(tmp_path):
+    b, rec = stepback_fixture(["2026-12-05", "2026-12-06"])
+    rec["window"]["from_utc"] = "2026-12-05T00:00:00Z"
+    base = write(tmp_path, b, rec)
+    rc, t = run(tmp_path, base, ["--switch-utc", STEP_SWITCH, "--baseline-sol-per-day", "0.25"], day="2026-12-06")
+    ln = [l for l in t.splitlines() if l.startswith("- test 1 proxy")]
+    assert ln == ["- test 1 proxy: not computable (recon window starts 2026-12-05T00:00:00Z, after 2026-12-04T00Z)"]
+    assert not [l for l in t.splitlines() if l.startswith("- test 1 PROXY")]
+
+
+def test_proxy_counts_dropped_no_net_row(tmp_path):
+    b, rec = stepback_fixture(["2026-12-04", "2026-12-05"])
+    rec["window"]["from_utc"] = "2026-12-03T00:00:00Z"
+    for r in rec["rows"]:
+        if r["order_id"] == "v1":
+            r["net_live_sol"] = None
+    base = write(tmp_path, b, rec)
+    rc, t = run(tmp_path, base, ["--switch-utc", STEP_SWITCH, "--baseline-sol-per-day", "0.25"], day="2026-12-05")
+    ln = [l for l in t.splitlines() if l.startswith("- test 1 PROXY (")][0]
+    assert "(n 1)" in ln and "missing ledger net 1;" in ln and "missing exit instant 0;" in ln and "live_only rows 0" in ln
+
+
+def test_proxy_excludes_pre_switch_entry_exiting_after_1204(tmp_path):
+    b, rec = stepback_fixture(["2026-12-04"])
+    rec["window"]["from_utc"] = "2026-12-03T00:00:00Z"
+    # a v2-era row entered before the switch whose board exit and recon exit land on 12-04
+    b["books"][1]["rows"][0]["trades"].append(ptrade("osb-ce1", 9, "2026-12-03T09:00:00Z", "2026-12-04T03:00:00Z", 0.06))
+    b["books"][0]["rows"][0]["trades"].append(ptrade("osb-a", 9, "2026-12-03T09:00:00Z", "2026-12-04T03:00:00Z", 0.02))
+    rec["rows"].append(mrow("old", "osb-ce1-00009", "2026-12-03T09:00:03Z", 0.30, "osb-a-00009", 0.0, "ok", 0.02, stake=0.25, exit_dt_ms=1000))
+    base = write(tmp_path, b, rec)
+    rc, t = run(tmp_path, base, ["--switch-utc", STEP_SWITCH, "--baseline-sol-per-day", "0.25"], day="2026-12-04")
+    ln = [l for l in t.splitlines() if l.startswith("- test 1 PROXY (")][0]
+    assert "total +0.100000 SOL (n 1)" in ln
