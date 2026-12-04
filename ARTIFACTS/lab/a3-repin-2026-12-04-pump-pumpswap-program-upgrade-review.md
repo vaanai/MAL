@@ -6,7 +6,7 @@ Standard: `/data/mal/hunt-1008/ops/QP-RULING-1204-a3-repin-dual.md` (sha256 456b
 
 ## Verdict
 
-**STAGE 1: NOT CLEAN (items 1 to 4 below).** Everything else is MET or SHORT within the ruling's (S) allowances. All numbers are from `program-upgrade-1204/out/*.json`; the fetch ran 2026-12-04T21:00:56Z to 21:13:02Z (>= 21:00Z, as the rule requires); `s02` pins read at slot 477523506 (2026-12-04T21:23:51Z), after the last sample block (477516099).
+**Superseded by the ADD1 section below the bars table.** Original builder verdict: STAGE 1: NOT CLEAN (items 1 to 4 below). Everything else is MET or SHORT within the ruling's (S) allowances. All numbers are from `program-upgrade-1204/out/*.json`; the fetch ran 2026-12-04T21:00:56Z to 21:13:02Z (>= 21:00Z, as the rule requires); `s02` pins read at slot 477523506 (2026-12-04T21:23:51Z), after the last sample block (477516099).
 
 1. **T4 NOT MET: pump Global `block0_tax_bps` = 100, must be 0.** `s37` read the Global account at finalized slot 477523382 (offset 1096, same offset as the 1128 review, which read 0 at slot 474898618): `block0_tax_bps` 100, `min_configurable_creator_fee_bps` 30, len 1104 = IDL size, sha256 bc556ef5.... The IDL is unchanged and no program write explains it, so this is a config change by the pump admin after the 1128 read. Event-level evidence in A: `TradeEvent` block0_fee field nonzero 0 of 3033. It is not shown here whether a 100 bps block-0 tax touches FLOOR (aged PumpSwap pools). **To QP.**
 2. **T4 also: `quote_transfer_fee` nonzero on 17 of 3033 pump TradeEvents in A** (`s39`). Not traced further by this builder (the 17 coincides in count with item 4's 17 token-quoted events; not verified to be the same events). To QP.
@@ -96,7 +96,8 @@ Log `/data/mal/hunt-1008/ops/manager24/keyless-sim-1204b-job3917.txt` (sha256 21
 | Parity, 0 unexplained non-decode | N5 143 (137 cap-explained; 6 = `boost_buy_and_burn` BuyEvent, pre 3, plus 1 multi-hop tx post-only, `s21`); N2 14 and N4 14 = the pump_fees lines of item 4; 1128 had the same classes (N1 CPI-only 10 not seen now) | MET (as 1128, item 4 scope) |
 | C3' PumpSwap prefix parity, every event type | 0 inequalities in `fields_compared` Buy 4480, Sell 4317, Trade 3033; types in P absent from A1: ExtendAccountEvent (named, not failed); SweepPoolFeeEvent only post | MET |
 | Trailing counts | see disclosures above | MET |
-| 8-byte field 0 (WSOL-only) | 0 nonzero of 4,223 | MET (disclosure above) |
+| 8-byte field 0 (WSOL-only) | 0 nonzero of 4,223; other quote 17 nonzero (Prewe… quote) | MET on WSOL/native, disclosed on other quote (ADD1 item 2; partition made post hoc, after the count was seen) |
+| pump TradeEvent `quote_transfer_fee` (ADD1 item 2) | nonzero 17 of 3033, ALL on other-quote curves (other quote nonzero 17, zero 497); WSOL/native 0 of 2,519 (`s46_quote_transfer_fee_by_quote_post.json`, manager trace derived from s39; partition post hoc) | MET on WSOL/native, disclosed on other quote |
 | Reserves / virtual reserves (s11 first-print V) | post median 0, max 17584505332; pre median 0, max 17584506093 | MET |
 | Token-2022 + WSOL mint owner | base mints Token-2022 (TokenzQd..., extensions 18, 19) post and pre, quote WSOL owner TokenkegQ (`s08`, `s41`) | MET |
 | (c1) successful WSOL shapes | post buy_exact_quote_in len25/26 accounts 545, len24/26 771; sell 24/24 885; pre 391 / 336 / 610; PDA positions equal executor 653 of 660 (buy), 556 of 571 (sell) on new pools (`s18`, `s38`) | MET (>= 20 + 20), variants disclosed |
@@ -109,8 +110,9 @@ Log `/data/mal/hunt-1008/ops/manager24/keyless-sim-1204b-job3917.txt` (sha256 21
 | N3 failed share, NEW vs OLD pools | sell NEW 0.2994 (ex-slip 0.1969) vs OLD 0.3418 (0.3366); buy NEW 0.1417 (0.0449) vs OLD 0.1037 (0.0553); per hour in `s38` | MET (as numbers) |
 | N4 >= 20 mints | 67 new-binary pools (one mint per pool; 179 distinct pools in the swap sample, `s38`) | MET |
 | T1, T2, T3 | docs unchanged; IDL sha equal pins; no diff | MET |
-| T4 | block0_tax_bps 100 | NOT MET |
-| T6 CPI program set | listed in `s39` (cpi_programs_under_pump_top_level_ix); not compared to 1128 by this builder | reported |
+| T4 | block0_tax_bps 100 (Global sha256 bc556ef5…, slot 477523382; W1 read 0 through 2026-12-04T07:30:01Z, so T_tax undated, conservative 2026-12-04T07:30:01Z); TradeEvent block0_fee nonzero 0 of 3033 | NOT MET as written; resolved as a disclosed regime change under QP-RULING-1128 W1 by QP-RULING-1204 ADD1 item 1 (not a FLOOR-resume blocker; stage-2 adds dating, tax counts, F5 on newer blocks, Global re-read; W1 FAIL at 12-05T07:30Z = notebook entry, no FLOOR stop; W1 rebaseline PR due 12-07T00:00Z) |
+| T6 CPI program set, post vs pre (ADD1) | the same 8 programs post and pre, none new: System 1762/1831, pump 1271/638, ATokenGP 285/307, MAyhSm 15/35, Tokenkeg 659/405, TokenzQd 2676/1812, pAMMBay6 122/130, pfeeUxB6 346/171 (`s39` post vs `s39_tax_fields_cpi_pre.json`, manager run over cached P, offline). Top-level pump ix seen post and not in P: `sweep_protocol_fee` 125, `claim_cashback` 1, `distribute_creator_fees` 4 (IDL unchanged, so existing instructions; none on a create or migrate path) | MET (no QP referral) |
+| (c3) >= 12 aged 24-200 h pre-deploy WSOL pools re-read on the new binary (ADD1 item 3) | manager job #3919 at b58c512e (script `keyless-sim/s16c_c3_pool_reread.py` sha256 048c2b021af8b42f887879ff703c32b92981051c65e9cf0a570ef9838951aeb4; log `keyless-sim/c3-reread-1204-job3919.txt` sha256 e87515598588a3cb81ddc607762ab90b6035ae9efee381d0eb352ce2bcca271d, run_utc 2026-12-04T21:29:34Z, public RPC): 29 distinct pools (one per key of the discovered-pool map), ages 24.1-180.7 h, every one read_slot > 477469970, owner PumpSwap, len 301, disc f19a6d0411b16dbc, is_mayhem_mode False, parse ok, base mint = discovered mint, quote WSOL, canonical pool = address: 29 of 29 all true; 0 mayhem; lane open positions excluded by in-process mint digest (6 loaded, 0 met). The builder's earlier s11 re-read (24 pools about 20 days old) stays as a disclosure | MET |
 | Write enumeration | exactly 1 write each (job #3914) | MET |
 | (c2) keyless sim | #3917 6 of 6, (i), (ii) as printed | MET |
 | Pins diff | exactly 8 changed values: pump and PumpSwap deploy_slot, deploy_utc, sha256 each, plus pinned_utc, pinned_at_slot (data_len equal so not in the diff; the ruling's "10 values" counts it); `unexpected: []`. Pins file committed. `pytest -q tools/test_pump_structure_monitor.py tools/test_a3_redeploy_check.py`: 244 passed | MET |
@@ -122,3 +124,13 @@ SHORT (S) allowances used: none needed; M 40, ADD1 C 8, N2 well above the stage-
 Stage 2 (declared in section 3, due 2026-12-05T15:00:00Z) is unchanged; item 3 (c3) and item 1 (T4 re-read after A2) must be addressed there or by QP.
 
 Not checked: tape, ledger, book, fills, P&L; any FLOOR file; the lane's open pools; the write enumeration was the manager's job.
+
+## QP-RULING-1204-a3-repin-dual-ADD1 and the stage-1 verdict (manager edit, 2026-12-04)
+
+Addendum: `/data/mal/hunt-1008/ops/QP-RULING-1204-a3-repin-dual-ADD1.md`, sha256 3c302e69950f05e752a807e5ccdbd9fc0b763875d817c689e477893574a3ab7d. Its CLEAN conditions: (a) #3919 meets item 3: yes (29 of 29, >= 12, 0 mayhem); (b) the T6 pre/post table is in with no QP referral open: yes (same 8 programs post and pre); (c) this edit; (d) QP OK and REVIEWER APPROVE at the new head (pending).
+
+Pins file `tools/pump_structure_pins.json` sha256 ac3fb8d14c7117cbdf8aceeb1a411bf2418167c1f7824ff6faf32a0e1d7ee28e (the s02 read at slot 477523506, after the last A1 block 477516099; 8 changed values, `unexpected: []`).
+
+Resume-record items owed by ADD1: block0_tax_bps 100 at slot 477523382 (Global sha256 bc556ef5…); T_tax undated, conservative 2026-12-04T07:30:01Z; W1 state (last OK_ZERO 2026-12-04T07:30:01Z; FAIL expected at 12-05T07:30Z = notebook entry, no FLOOR stop); the item-1 labels; the #3919 line above.
+
+**Verdict line:** STAGE 1 CLEAN on every declared bar; T4 (block0_tax_bps 100) resolved as a disclosed regime change under QP-RULING-1128 W1 by QP-RULING-1204-a3-repin-dual-ADD1 item 1; quote_transfer_fee and the PumpSwap 8-byte field MET on WSOL/native and disclosed on other quote (ADD1 item 2, partition post hoc, said plainly); (c3) MET by job #3919 (ADD1 item 3); D2 item 2 MET under the 1128 ADD1 §3 scope (ADD1 item 4)
