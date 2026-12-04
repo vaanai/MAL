@@ -1389,3 +1389,93 @@ def test_ghost_without_host_exit_row_past_24h_is_assumed_closed_24h(tmp_path):
     a = res["host_assumed_closed_ghosts"]
     assert [g["order_id"] for g in a] == ["Lg2"] and a[0]["assumed_closed_24h"] is True and a[0]["assumed_closed_utc"] == R.utc(t_end - 30 * H + 86_400_000 + 1_900)
     assert sum(h["ghost_open_assumed_24h"] for h in res["host_slot_hourly"]) >= 1
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ peer join near-key fallback, already_bought
+GOLDEN_PEER_NEAR0 = {"recon.json": "cca2a718ffba91a2cdb5cb6dc7f823f240389fdddc8906c515ef95c5d46e7403", "recon.md": "410fb97bd9247a56f2a1d88cbf5787d673c776bcb76b37a663b0f751c1fdf2d2"}  # md5 57cc45cb0fce508fe516bdd55126b6d8 / 35933b2d92b4dcf087f8fcb3eee893a1; sha256 of recon.json / recon.md of the PRE-change script (origin/main 373c8f5e, exact-only join) on near_zero_world(); see test_near_zero_is_byte_identical_to_the_pre_change_script
+
+
+def near_entry(i, pool, oid, dslot=3, dms=383, ms_off=0):
+    """a peer decision row on `pool` whose trigger slot / trigger ms differ from the main book's key (slot + dslot, ms + dms) and whose decision instant is entry_ms(i) + ms_off"""
+    return {"kind": "entry", "ms": entry_ms(i) + ms_off, "order_id": oid, "pool": pool, "meta": {"mint": "M_" + oid, "signal_slot": 1000 + i + dslot, "signal_t_recv_ms": entry_ms(i) - 800 + dms}}
+
+
+def near_world(tmp, extra_peers=(), extra_args=()):
+    specs, live = peer_fixture()
+    peers = [("m1", 0, 7_000_000, 0)]  # an exact key on the matched row
+    rc, out = run_peer(tmp, specs, live, peers, extra=extra_args, dec_extra=list(extra_peers))
+    assert rc == 0
+    return load(out), out
+
+
+def near_rows(res, flag):
+    return [r for r in res["rows"] if r.get("peer_flag") == flag]
+
+
+def test_near_exact_match_is_still_ok_and_exact_count_unchanged(tmp_path):
+    res, _ = near_world(tmp_path)
+    assert rows_of(res)["Lm1"]["peer_flag"] == "ok" and res["peer"]["n_rows_joined"] == 1 and res["peer"]["n_rows_joined_near"] == 0
+
+
+def test_near_trigger_383ms_same_pool_is_near_key(tmp_path):
+    res, _ = near_world(tmp_path, [near_entry(1, "P_s1", "n1a", ms_off=1000)])  # sim-only row s1: slot +3, trigger +383 ms, decision +1 s
+    got = near_rows(res, "near_key")
+    assert len(got) == 1 and got[0]["peer_dt_s"] == 1.0 and got[0]["peer_entry_utc"] == R.utc(entry_ms(1) + 1000)
+    assert res["peer"]["n_rows_joined"] == 1 and res["peer"]["n_rows_joined_near"] == 1 and res["peer_only"] == []
+    assert res["peer"]["flag_counts"]["near_key"] == 1
+
+
+def test_near_different_pool_within_5s_stays_no_peer(tmp_path):
+    res, _ = near_world(tmp_path, [near_entry(1, "P_other", "n2a", ms_off=1000)])
+    assert not near_rows(res, "near_key") and not near_rows(res, "near_key_ambiguous")
+    assert res["peer"]["n_rows_joined_near"] == 0 and len(res["peer_only"]) == 1
+
+
+def test_near_outside_window_stays_no_peer(tmp_path):
+    res, _ = near_world(tmp_path, [near_entry(1, "P_s1", "n3a", ms_off=5001), near_entry(1, "P_s1", "n3b", ms_off=-5001)])
+    assert res["peer"]["n_rows_joined_near"] == 0 and len(res["peer_only"]) == 2
+
+
+def test_near_boundary_5000ms_is_inside(tmp_path):
+    res, _ = near_world(tmp_path, [near_entry(1, "P_s1", "n4a", ms_off=5000)])
+    assert res["peer"]["n_rows_joined_near"] == 1
+
+
+def test_near_two_peers_in_window_is_ambiguous_nearest_taken(tmp_path):
+    res, _ = near_world(tmp_path, [near_entry(1, "P_s1", "n5far", ms_off=3000), near_entry(1, "P_s1", "n5near", ms_off=-1500)])
+    got = near_rows(res, "near_key_ambiguous")
+    assert len(got) == 1 and got[0]["peer_dt_s"] == -1.5
+    assert res["peer"]["n_rows_joined_near"] == 1 and len(res["peer_only"]) == 1 and res["peer_only"][0]["entry_utc"] == R.utc(entry_ms(1) + 3000)
+
+
+def test_near_exact_pass_results_are_not_touched(tmp_path):
+    base, _ = near_world(tmp_path / "a")
+    ex, _ = near_world(tmp_path / "b", [near_entry(0, "P_m1", "n7a", ms_off=2000)])  # a second peer on m1's pool within 5 s
+    mb, me = rows_of(base)["Lm1"], rows_of(ex)["Lm1"]
+    assert me == mb  # m1 keeps its exact peer and flag; the extra peer goes to peer_only (m1 has no no_peer status, so the fallback never looks at it)
+    assert ex["peer"]["n_rows_joined"] == 1 and ex["peer"]["n_rows_joined_near"] == 0 and len(ex["peer_only"]) == 1
+
+
+def test_near_zero_is_byte_identical_to_the_pre_change_script(tmp_path):
+    extra = [near_entry(1, "P_s1", "n8a", ms_off=1000), near_entry(1, "P_other", "n8b", ms_off=500)]
+    res, out = near_world(tmp_path, extra, ["--peer-near-ms", "0"])
+    assert "n_rows_joined_near" not in res["peer"] and not near_rows(res, "near_key")
+    got = {n: hashlib.sha256((out / n).read_bytes()).hexdigest() for n in ("recon.json", "recon.md")}
+    assert got == GOLDEN_PEER_NEAR0
+
+
+def test_near_default_is_5000_and_flag_parses(tmp_path):
+    assert R.NEAR_MS == 5000
+    res, _ = near_world(tmp_path / "d", [near_entry(1, "P_s1", "n9a", ms_off=4000)])
+    assert res["peer"]["n_rows_joined_near"] == 1
+    res2, _ = near_world(tmp_path / "e", [near_entry(1, "P_s1", "n9a", ms_off=4000)], ["--peer-near-ms", "3000"])
+    assert res2["peer"]["n_rows_joined_near"] == 0
+
+
+def test_b2d_already_bought_is_a_listed_executor_word(tmp_path):
+    specs = [("ab", 0, 1, 0.1), ("ab_x", 1, 1, 0.1)]
+    live = [live_order("ab", 0, sent=False, refused_why="already_bought", refused_kind="buy_port_refused", led_ok_buy=False), live_order("ab_x", 1, sent=False, refused_why="already_bought_x", led_ok_buy=False)]
+    _, out = recon(tmp_path, specs, live)
+    res = load(out)
+    assert res["counts_by_reason"] == {"sim_only:executor:already_bought": 1, "sim_only:unexplained": 1} and res["executor_unlisted"] == 1
+    assert R.executor_code("already_bought") == "executor:already_bought" and R.executor_code("already_bought_x") is None

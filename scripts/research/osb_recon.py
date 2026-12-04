@@ -5,7 +5,7 @@ written by scripts/ops/osb_live_extract.py. PAPER ONLY; an open simulation, not 
 Usage: osb_recon.py --extract-dir DIR --manifest PATH --out-dir DIR [--now-ms N] [--twin-manifest PATH]
 Join: every live host entry in the window (sent or not) to A's entry decisions on (pool, trigger slot, trigger ms). One A entry is matched by at most ONE live order; a second order on the same key is
 live_only (duplicate_key). Classes: matched (both entered, the live buy filled); live_only (a host entry, sent or not, with no A entry: band H1); sim_only with a reason code: restart_lockout,
-host_down_no_row, executor:<word> (ONLY the design's allow-list: lane_full, lane_daily_stop, wallet_floor, gap_hold, stale_decision, canary_expired, stop_file, lane_stop_file, halt_file, committed_loss_stop, entry_drift and the prefixes a3_pause:, lane_budget_,
+host_down_no_row, executor:<word> (ONLY the design's allow-list: lane_full, lane_daily_stop, wallet_floor, gap_hold, stale_decision, canary_expired, stop_file, lane_stop_file, halt_file, committed_loss_stop, entry_drift, already_bought and the prefixes a3_pause:, lane_budget_,
 latched:; any other word is `unexplained` and counted in executor_unlisted), buy_not_landed (positive evidence only: a bridge buy_failed row or a ledger writeoff buy_expired / not_sent, and no buy_landed
 row), timing_edge (a cooldown or block row within +-10 s; a nearby feed_gap refusal that is not host_down is feed_gap_mismatch instead), feed_gap_mismatch, unexplained.
 Per matched filled trade: entry slip in pp (live spend / tokens against A's landing state at the live stake, constant product with the pool fee tier); live decision-to-landed ms and in landing steps
@@ -81,7 +81,7 @@ FLAT_FAIL_ASSUMED = 0.15
 STAKE_TOL = 1e-6
 FILLED_TOKEN_SOURCES = ("meta", "ata_balance")
 STALE_MS = B.STALE_MS
-EXEC_EXACT = ("lane_full", "lane_daily_stop", "wallet_floor", "gap_hold", "stale_decision", "canary_expired", "stop_file", "lane_stop_file", "halt_file", "committed_loss_stop", "entry_drift")  # committed_loss_stop: budget refusal (tools/h5_arena_executor.py committed_loss_refusal, tools/floor_arena_executor.py); entry_drift: DEC-035 Am.17 C max_entry_drift_bps guard (tools/floor_lane_executor.py writes entry_refused why="entry_drift"). halt_file: wallet-wide HALT refusal (tools/arena_live_bridge.py 736 and 1086; tools/floor_lane_executor.py 738). lane_stop_file: the DEC-035 lane STOP refusal word (tools/floor_lane_executor.py _lane_pre_buy returns it when lane.stop_present())
+EXEC_EXACT = ("lane_full", "lane_daily_stop", "wallet_floor", "gap_hold", "stale_decision", "canary_expired", "stop_file", "lane_stop_file", "halt_file", "committed_loss_stop", "entry_drift", "already_bought")  # already_bought: the live v4 executor refuses a second buy on a mint it already bought (tools/arena_live_bridge.py: bridge row kind buy_port_refused, label already_bought; osb_live_extract reads that label into refused_why). committed_loss_stop: budget refusal (tools/h5_arena_executor.py committed_loss_refusal, tools/floor_arena_executor.py); entry_drift: DEC-035 Am.17 C max_entry_drift_bps guard (tools/floor_lane_executor.py writes entry_refused why="entry_drift"). halt_file: wallet-wide HALT refusal (tools/arena_live_bridge.py 736 and 1086; tools/floor_lane_executor.py 738). lane_stop_file: the DEC-035 lane STOP refusal word (tools/floor_lane_executor.py _lane_pre_buy returns it when lane.stop_present())
 EXEC_PREFIX = ("a3_pause:", "lane_budget_", "latched:")
 NO_SIM_WORDS = ("gap_entry", "gap_exit", "missing_v", "other")  # the fixed no_sim_price list
 CODED_TP_GAP = "tp_in_sim_gap"
@@ -716,7 +716,8 @@ def price_missed(rows, sim, skip_tids=()):
 
 # ------------------------------------------------------------------------------------------------------------------------------ peer book join (optional; --peer-book)
 HOST_HOLD_MS = 86_400_000 + 1_900  # the host rule's longest hold (tools.arena_rule_l1.HOLD_MS: 24 h + 1.9 s); a host entry with no exit row counts as open this long
-PEER_FLAGS = ("ok", "ambiguous_multi_peer", "ambiguous_shared_key", "ambiguous_both", "no_peer", "peer_taken", "no_key")
+NEAR_MS = 5000  # --peer-near-ms default: the fallback peer pass pairs a no_peer row with an unused peer entry on the SAME pool whose decision ms is within +-NEAR_MS of the row's; 0 disables the pass
+PEER_FLAGS = ("ok", "near_key", "near_key_ambiguous", "ambiguous_multi_peer", "ambiguous_shared_key", "ambiguous_both", "no_peer", "peer_taken", "no_key")
 HOUR_MS = 3_600_000
 
 
@@ -778,9 +779,12 @@ def host_slot_view(ex_rows, win_from, win_to, as_of):
     return ghosts, hourly, assumed
 
 
-def attach_peer(res, ex_rows, sim, peer, peer_arm):
+def attach_peer(res, ex_rows, sim, peer, peer_arm, near_ms=0):
     """Adds peer_* fields to EVERY recon row (matched, sim_only, live_only) from the peer book's trade on the SAME exact key (pool, trigger slot, trigger ms) recon uses; one peer trade per row at most,
     nearest in entry time (peer decision instant minus the row's, seconds), ties by row order then peer order. Ambiguity (several peer entries on the key, or several rows on it) is named in peer_flag.
+    Second pass (near_ms > 0, default NEAR_MS via --peer-near-ms; 0 = off, output byte-identical to the exact-only join): a row the exact pass left as no_peer takes an unused peer entry on the SAME pool whose
+    decision ms is within +-near_ms of the row's, nearest |dms| first, ties by row order then peer order, one-to-one: flag near_key (near_key_ambiguous when more than one unused peer entry on that pool is in the window; the nearest is still taken).
+    Exact-key results are never changed by this pass. n_rows_joined stays exact-only; n_rows_joined_near counts the near pairs; peer_only excludes near-joined peers.
     Also writes: peer_only (peer entries in the window that no row took), host_open_ghosts and host_slot_hourly (see host_slot_view). Reads the extract rows and the two books already loaded; never the extract file again."""
     head = ex_rows[0]
     win_from, win_to = max(head["since_ms"], sim["start_ms"]), min(head["as_of_ms"], sim["end_ms"])
@@ -796,16 +800,19 @@ def attach_peer(res, ex_rows, sim, peer, peer_arm):
         if k is not None:
             cands.setdefault(k, []).append(e)
     rowinfo = []  # per row: (key, ref_ms)
+    rowpool = []
     for r in res["rows"]:
         o = orders.get(r.get("order_id")) if r.get("order_id") else None
         e = sim_by_pid.get(pid_of.get(r.get("tid"))) if r.get("tid") else None
-        key = ref = None
+        key = ref = pool = None
         if o is not None and o.get("has_host_entry"):
+            pool = o.get("pool")
             key = key_of(o.get("pool"), o.get("trig_slot"), o.get("trig_ms"))
             ref = o["decision_ms"] if is_num(o.get("decision_ms")) else tms(o)
         if key is None and e is not None:
-            key, ref = key_of(e["pool"], e["trig_slot"], e["trig_ms"]), e["ms"]
+            key, ref, pool = key_of(e["pool"], e["trig_slot"], e["trig_ms"]), e["ms"], e["pool"]
         rowinfo.append((key, ref))
+        rowpool.append(pool)
     rows_on = {}
     for i, (k, _r) in enumerate(rowinfo):
         if k is not None:
@@ -820,12 +827,34 @@ def attach_peer(res, ex_rows, sim, peer, peer_arm):
                 uj.add(j)
                 take[i] = cands[k][j]
     used = {id(c) for c in take.values()}
+    exact_rows = len(take)
+    near_flag = {}
+    if near_ms and near_ms > 0:
+        free = [c for c in peer_in if id(c) not in used]
+        pairs = []
+        for i, (k, ref) in enumerate(rowinfo):
+            if k is None or cands.get(k) or not is_num(ref) or rowpool[i] is None:
+                continue  # only a row the exact pass left as no_peer
+            for j, c in enumerate(free):
+                if c["pool"] == rowpool[i] and abs(c["ms"] - ref) <= near_ms:
+                    pairs.append((abs(c["ms"] - ref), i, j))
+        n_in = collections.Counter(i for _d, i, _j in pairs)
+        ui, uj = set(), set()
+        for _d, i, j in sorted(pairs):
+            if i not in ui and j not in uj:
+                ui.add(i)
+                uj.add(j)
+                take[i] = free[j]
+                near_flag[i] = "near_key_ambiguous" if n_in[i] > 1 else "near_key"
+                used.add(id(free[j]))
     counts = collections.Counter()
     for i, r in enumerate(res["rows"]):
         k, ref = rowinfo[i]
         c = take.get(i)
         if k is None:
             flag = "no_key"
+        elif i in near_flag:
+            flag = near_flag[i]
         elif not cands.get(k):
             flag = "no_peer"
         elif c is None:
@@ -848,7 +877,7 @@ def attach_peer(res, ex_rows, sim, peer, peer_arm):
         only.append({"tid": peer["tids"].get(e["order_id"]), "entry_utc": utc(e["ms"]), "exit_utc": None if xms is None else utc(xms), "state": st, "net_flat": flat, "net_press": press})
     ghosts, hourly, assumed = host_slot_view(ex_rows, win_from, win_to, head["as_of_ms"])
     res["peer"] = {"book_id": peer["book_id"], "arm": peer_arm, "rung_sol": MISSED_RUNG, "peer_end_utc": utc(peer["end_ms"]), "n_peer_entries_in_window": len(peer_in),
-                   "n_rows_joined": sum(1 for c in take.values()), "n_peer_only": len(only), "peer_skipped_no_time": skipped_no_time, "peer_skipped_no_time_scope": "all peer-book entries, not only those in the window", "n_ghost_assumed_closed_24h": len(assumed), "flag_counts": {w: counts[w] for w in PEER_FLAGS if counts[w]},
+                   "n_rows_joined": exact_rows, **({"n_rows_joined_near": len(near_flag), "peer_near_ms": near_ms} if near_ms and near_ms > 0 else {}), "n_peer_only": len(only), "peer_skipped_no_time": skipped_no_time, "peer_skipped_no_time_scope": "all peer-book entries, not only those in the window", "n_ghost_assumed_closed_24h": len(assumed), "flag_counts": {w: counts[w] for w in PEER_FLAGS if counts[w]},
                    "model": "paper (board flat 15% fail leg; press = pressure-fail leg); peer_dt_s = peer decision instant minus the row's, seconds"}
     res["peer_only"] = only
     res["host_open_ghosts"] = ghosts
@@ -1162,7 +1191,7 @@ def run(a, roots=None, out_roots=None, now_ms=None):
         peer = read_sim(peer_manifest, roots, None, peer_arm)
         if peer["book_id"] != peer_id or peer["book_id"] == sim["book_id"]:
             raise Refusal("peer manifest: book_id is not the --peer-book id, or is the main book")
-        attach_peer(res, ex_rows, sim, peer, peer_arm)
+        attach_peer(res, ex_rows, sim, peer, peer_arm, near_ms=getattr(a, "peer_near_ms", NEAR_MS))
     md = recon_md(res)
     check_output(res, md)
     write_atomic(os.path.join(out_dir, "recon.json"), json.dumps(res, indent=1, sort_keys=False) + "\n")
@@ -1217,6 +1246,7 @@ def main(argv=None, **kw):
     ap.add_argument("--live-arm", default=None, help="if given, refuse unless the extract header's arm (the live host arm) equals it, e.g. l1-floor-v4 after the DEC-035 Am.16 switch")
     ap.add_argument("--peer-book", default=None, help="optional peer book id: adds peer_* fields to every recon row, peer_only, host_open_ghosts and host_slot_hourly to recon.json (needs --peer-manifest); default output is unchanged")
     ap.add_argument("--peer-manifest", default=None, help="the peer book's manifest (its book_id must equal --peer-book)")
+    ap.add_argument("--peer-near-ms", type=int, default=NEAR_MS, help="peer join fallback: a row with no exact-key peer takes an unused peer entry on the same pool within this many ms of its decision (flag near_key); 0 disables; default %d" % NEAR_MS)
     ap.add_argument("--peer-arm", default=None, help="decision-log arm directory under the peer book's run; default %s" % ARM)
     ap.add_argument("--twin-manifest", default=None, help="book A's gap_exclusion hold twin (optional)")
     ap.add_argument("--lt-twin-manifest", default=None, help="latency-twin mode: book A's latency twin osb-a-lt-a (QP-RULING-1116-recon-latency-twin); writes recon-lt-a.json / .md only")
