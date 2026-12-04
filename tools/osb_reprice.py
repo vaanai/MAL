@@ -18,12 +18,13 @@ from __future__ import annotations
 import math
 import os
 import sys
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools import arena_paper as AP  # noqa: E402
 
 UNPRICED = "unpriced"
+MAX_STAKE_SOL = 1.5  # QP-RULING-1202-stake-impact Q3: pricing is refused above 1.50 SOL
 
 
 def cfg_from_row(row: Mapping[str, Any]) -> "AP.StackConfig":
@@ -40,18 +41,23 @@ def state_of(calc_lat: Mapping[str, Any], lat: str) -> dict[str, Any]:
             "Qx": calc_lat["Qx"], "Bx": calc_lat["Bx"]}
 
 
-def reprice(trade_row: Mapping[str, Any], stake_sol: float, rule: str, lat: str, cfg: "AP.StackConfig | None" = None) -> dict[str, Any]:
+def reprice(trade_row: Mapping[str, Any], stake_sol: float, rule: str, lat: str, cfg: "AP.StackConfig | None" = None, rungs: "Sequence[float] | None" = None) -> dict[str, Any]:
     """-> {flat, press, state, ...} in lamports (the ledger's net_lamports units). Unpriced rows give flat None, press None, state "unpriced".
-    cfg None = the row's own stack block. stake_sol must be a finite positive number."""
+    cfg None = the row's own stack block. stake_sol must be a finite positive number, at most MAX_STAKE_SOL (ValueError above).
+    stake_mode: "rung" when stake_sol is one of `rungs` (default cfg.stakes_sol, i.e. the book's manifest rungs when the caller passes them), else "repriced"."""
     if not (isinstance(stake_sol, (int, float)) and not isinstance(stake_sol, bool) and math.isfinite(stake_sol) and stake_sol > 0):
         raise ValueError("stake_sol must be a finite positive number")
+    if stake_sol > MAX_STAKE_SOL:
+        raise ValueError("stake_sol above the %s SOL pricing cap" % MAX_STAKE_SOL)
+    mode_rungs = tuple(rungs) if rungs is not None else None
     calc = trade_row.get("calc")
     if trade_row.get("kind") != "trade" or not isinstance(calc, Mapping) or not isinstance(calc.get(lat), Mapping):
-        return {"flat": None, "press": None, "state": UNPRICED, "stake_lamports": float(round(stake_sol * 1e9))}
+        return {"flat": None, "press": None, "state": UNPRICED, "stake_lamports": float(round(stake_sol * 1e9)), "stake_mode": None}
     cl = calc[lat]
     cfg = cfg if cfg is not None else cfg_from_row(trade_row)
     stake_l = float(round(stake_sol * 1e9))
+    mode = "rung" if stake_sol in (mode_rungs if mode_rungs is not None else cfg.stakes_sol) else "repriced"
     r = AP.price_leg(trade_row["prog"], stake_l, state_of(cl, lat), lat, cfg, rule)
     p_row = (cl.get("by_rule") or {}).get(rule, {}).get("p_press_provisional")
-    return {"flat": r["flat"], "press": r["press"], "state": r["state"], "stake_lamports": stake_l, "pnl_nofail": r["pnl"], "filled": r["filled"], "strand": r["strand"],
+    return {"flat": r["flat"], "press": r["press"], "state": r["state"], "stake_lamports": stake_l, "pnl_nofail": r["pnl"], "filled": r["filled"], "strand": r["strand"], "e1_extra": r["e1_extra"], "stake_mode": mode,
             "p": r["p"], "p_row": p_row}
