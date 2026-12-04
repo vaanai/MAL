@@ -1,0 +1,11 @@
+{
+ "pre_non_mayhem_n": 20,
+ "pre_median_product": 1.758450541644715e+25,
+ "post": [],
+ "post_non_mayhem_n": 16,
+ "post_max_rel_distance": 2.059606375568272e-08,
+ "post_n_within_1e-6": 16,
+ "pre_max_rel_distance": 3.852775821128513e-08,
+ "pre_n_within_1e-6": 20,
+ "range_endpoint_product": 17584505693982014232059820
+}

@@ -1,0 +1,83 @@
+{
+ "post": {
+  "buy_exact_quote_in": {
+   "success": 1343,
+   "failed": 188,
+   "failed_share": 0.12279555845852384,
+   "words": {
+    "InstructionError:Custom=6040": 117,
+    "InstructionError:Custom=1": 65,
+    "InstructionError:Custom=6009": 1,
+    "InstructionError:Custom=6001": 4,
+    "InstructionError:Custom=3": 1
+   }
+  },
+  "sell": {
+   "success": 911,
+   "failed": 419,
+   "failed_share": 0.3150375939849624,
+   "words": {
+    "InstructionError:Custom=6013": 69,
+    "InstructionError:Custom=1": 13,
+    "InstructionError:Custom=6004": 108,
+    "InstructionError:Custom=6000": 6,
+    "InstructionError:Custom=3012": 44,
+    "InstructionError:Custom=11": 2,
+    "InstructionError:Custom=15": 8,
+    "InstructionError:Custom=8": 1,
+    "InstructionError:Custom=6001": 126,
+    "InstructionError:Custom=3": 2,
+    "InstructionError:Custom=13": 29,
+    "InstructionError:Custom=6": 7,
+    "InstructionError:Custom=100": 1,
+    "InstructionError:Custom=0": 3
+   }
+  }
+ },
+ "pre": {
+  "buy_exact_quote_in": {
+   "success": 730,
+   "failed": 562,
+   "failed_share": 0.43498452012383904,
+   "words": {
+    "InstructionError:Custom=1": 22,
+    "InstructionError:Custom=6040": 496,
+    "InstructionError:Custom=6009": 3,
+    "InstructionError:Custom=6000": 4,
+    "InstructionError:Custom=6001": 3,
+    "InstructionError:Custom=6": 1,
+    "InstructionError:Custom=6002": 2,
+    "InstructionError:Custom=512": 1,
+    "InstructionError:Custom=42334": 1,
+    "InstructionError:Custom=6038": 7,
+    "InstructionError:Custom=3": 1,
+    "InstructionError:Custom=6042": 8,
+    "InstructionError:Custom=6023": 1,
+    "InstructionError:Custom=6006": 3,
+    "InstructionError:Custom=3012": 9
+   }
+  },
+  "sell": {
+   "success": 620,
+   "failed": 471,
+   "failed_share": 0.4317140238313474,
+   "words": {
+    "InstructionError:Custom=6013": 43,
+    "InstructionError:Custom=6004": 298,
+    "InstructionError:Custom=1": 6,
+    "InstructionError:Custom=6009": 1,
+    "InstructionError:Custom=6000": 2,
+    "InstructionError:Custom=3": 1,
+    "InstructionError:Custom=6002": 1,
+    "InstructionError:Custom=512": 1,
+    "InstructionError:Custom=6033": 1,
+    "InstructionError:Custom=3012": 25,
+    "InstructionError:Custom=6014": 4,
+    "InstructionError:Custom=11": 1,
+    "InstructionError:Custom=6001": 86,
+    "InstructionError:Custom=6036": 1
+   }
+  }
+ },
+ "note": "a transaction counts once per instruction; a failed tx counts every matching instruction it carries"
+}
