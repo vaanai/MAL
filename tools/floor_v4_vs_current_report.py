@@ -14,10 +14,11 @@ Fail closed (INCOMPLETE, exit 2, no number invented): a missing or malformed inp
 cross-checked against --switch-utc; a disagreement refuses); a recon whose extract as-of or window end is before the part's end + --lag-s.
 Switch day: when --switch-utc falls inside the day the report is split at the switch in ONE file. Part A (before the switch) reads the v2 recon (--recon-v2: main osb-a, peer osb-ce1, live arm
 l1-floor-v2); part B (from the switch) reads the v4 recon (--recon-v4: main osb-ce1, peer osb-a, live arm l1-floor-v4). Each part has its own sections 1-6 under a sub-heading.
-Pairing: NO time-window matching. Every pairing is recon's own: the live trade (or skipped signal) and its peer-book trade share the exact pool/trigger key inside osb_recon; this tool prints the
+Pairing: this tool does no time-window matching itself. Every pairing is recon's own: by default the live trade (or skipped signal) and its peer-book trade share the exact pool/trigger key inside osb_recon (post-switch recon may add near_key pairs, see below); this tool prints the
 recon's peer_tid, peer_dt_s and peer_flag unchanged. A row with a flag other than ok is excluded from the matched-set sums and counted.
-Post-switch only (DEC-035 Am.16 matched same-signal set: same pool, peer decision within 5 s, trigger slot may differ): the cumulative matched set behind binding test 2 also takes rows with flag near_key
-(osb_recon --peer-near-ms); near_key_ambiguous and every other flag stay out and are counted. Pre-switch output is unchanged.
+Post-switch only: the day and the cumulative matched sets are each printed twice. (i) The registered set: exact pool/trigger key (flag ok). (ii) A near-key widened set: flag ok or near_key (same pool,
+peer decision within the recon's --peer-near-ms window, not after the live send), which can only tighten test 2: test 2 is TRIPPED if EITHER set shows live minus peer at the live stake < 0. near_key_ambiguous,
+near_key_after_send and every other flag stay out and are counted. The near-key rule is not registered text; it is pending a DEC record. Pre-switch output is unchanged.
 Booking: net SOL is booked on the exit (close) UTC day, like the board. Live net = recon net_live_sol (the lane ledger net after fees and rent). The recon row carries no live exit instant, so it is
 derived: the main book's board exit instant (by tid) + recon exit_dt_ms (live close minus sim close); where either is missing the trade is listed as "closed, exit instant missing" and not booked.
 Exit codes: 0 written; 2 missing / malformed / stale / disagreeing input (the report file says which); 3 an input needed by the checkpoint line was not given.
@@ -352,7 +353,10 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
     complete = tape is not None and parse_iso(tape) >= d1 + 90 * 60 * 1000
     w("- day coverage: board tape through %s; the day is %s (the board counts a day complete 90 min after its end)." % (tape, "complete on the tape" if complete else "PARTIAL: figures can still change"))
     w("- booking: net SOL on the exit (close) UTC day, like the board. Live exit instant is derived (board exit of the tid + recon exit_dt_ms). Paper = flat 15% fail leg unless marked pressure.")
-    w("- pairing: recon's own pool-key join (peer_tid, peer_dt_s, peer_flag printed per row); no time-window matching here. Rows whose flag is not %s are left out of the matched-set sums." % PEER_OK)
+    if post:
+        w("- pairing: recon's own join (peer_tid, peer_dt_s, peer_flag printed per row): exact pool/trigger key (flag ok) or near_key = same pool, peer decision within the recon's --peer-near-ms window (QP ruling pending). Rows whose flag is not %s or %s are left out of the matched-set sums." % (PEER_OK, PEER_NEAR))
+    else:
+        w("- pairing: recon's own pool-key join (peer_tid, peer_dt_s, peer_flag printed per row); no time-window matching here. Rows whose flag is not %s are left out of the matched-set sums." % PEER_OK)
     w("- board unpriced_entries: %s %s, %s %s (counted, not valued)" % (main_id, rm.get("unpriced_entries"), peer_id, rp.get("unpriced_entries")))
     for bid, r, pt in ((main_id, rm, pm), (peer_id, rp, pp)):
         if not full_day:
@@ -544,12 +548,14 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
     def matched_set(title, lo, hi, by_entry, near=False):
         """live trades closed with a recon peer (flag ok, peer closed) and a main-book sim net: the same signals, summed over the same set"""
         allr = window_rows(live, lo, hi, by_entry)
-        ts, n_nopeer, n_peeropen, n_nostake, n_nomain, n_amb = [], 0, 0, 0, 0, 0
+        ts, n_nopeer, n_peeropen, n_nostake, n_nomain, n_amb, n_late = [], 0, 0, 0, 0, 0, 0
         for t in allr:
             if t["peer_flag"] != PEER_OK and not (near and t["peer_flag"] == PEER_NEAR) or not t["peer_tid"]:
                 n_nopeer += 1
                 if near and t["peer_flag"] == "near_key_ambiguous":
                     n_amb += 1
+                if near and t["peer_flag"] == "near_key_after_send":
+                    n_late += 1
             elif t["peer_state"] != "closed" or t["peer_net"] is None:
                 n_peeropen += 1
             elif not t["stake"]:
@@ -586,12 +592,14 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
         w("- %s, matched set (live trade vs its peer by recon peer_tid; flag %s, peer closed, main-book partner closed): n %d (closed live trades left out: %d; no peer %d%s, peer open %d, stake missing %d, main sim net missing %d). %s %s SOL (live stake mix); "
           "%s sim at the live stake (recon rung value where the stake is a sim rung, else %s; main: recon rung %d, board rung (exact stake) %d, interpolated %d, linear fallback %d; fallback = closed 0.25 net x stake/0.25, fixed costs counted stake/0.25 times and size impact not counted) %s SOL; "
           "%s peer at 0.25 %s SOL, peer at the live stake (%s; board rung (exact stake) %d, interpolated %d, linear fallback %d) %s SOL; live minus main sim %s; live minus peer at live stake %s." % (
-              title, PEER_OK if not near else "%s or %s" % (PEER_OK, PEER_NEAR), len(ts), skipped_n, n_nopeer, ", of which near_key_ambiguous %d" % n_amb if near else "", n_peeropen, n_nostake, n_nomain, live_rule, f6(sl), main_id, lab, cm["recon"], cm["rung"], cm["interp"], cm["fallback"], f6(sm),
+              title, PEER_OK if not near else "%s or %s (near-key widened set, tightens only)" % (PEER_OK, PEER_NEAR), len(ts), skipped_n, n_nopeer, ", of which near_key_ambiguous %d, near_key_after_send %d" % (n_amb, n_late) if near else "", n_peeropen, n_nostake, n_nomain, live_rule, f6(sl), main_id, lab, cm["recon"], cm["rung"], cm["interp"], cm["fallback"], f6(sm),
               peer_id, f6(pk), lab, cp["rung"], cp["interp"], cp["fallback"], f6(ps), f6(sl - sm), f6(sl - ps)))
-        return len(ts), sl, sm, ps, cm, cp, (len(ts) - n_near, n_near, n_amb)
+        return len(ts), sl, sm, ps, cm, cp, (len(ts) - n_near, n_near, n_amb, n_late)
 
     table("Day %s (rows closed that UTC day)" % day, d0, d1, False)
-    matched_set("day %s" % day, d0, d1, False)
+    matched_set("day %s%s" % (day, ", registered set (exact pool/trigger key)" if post else ""), d0, d1, False)
+    if post:
+        matched_set("day %s, near-key widened set" % day, d0, d1, False, near=True)
     w("")
     # post-switch only: a recon window that starts after the switch leaves out v4 trades entered in [switch, window start), so every since-switch figure is refused
     since_refused = post and rwin_from > since
@@ -600,7 +608,9 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
         w("")
         _w, w = w, (lambda _s: None)
     sl, sm, sp = table("Cumulative %s; entries at or after the start, closed by the end of %s" % (label, day), since, d1, True)
-    nm, ml, mm, mp, cmm, cpp, nsplit = matched_set("cumulative", since, d1, True, near=post)
+    nm, ml, mm, mp, cmm, cpp, nsplit = matched_set("cumulative, registered set (exact pool/trigger key)" if post else "cumulative", since, d1, True)
+    if post:
+        nw, wl, wm, wp, _cw, _pw, wsplit = matched_set("cumulative, near-key widened set", since, d1, True, near=True)
     if since_refused:
         w = _w
     w("")
@@ -658,8 +668,14 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
         w("- test 2: not computable (recon window starts %s, after the switch %s)" % (iso(rwin_from), iso(since)))
         w("- reference, not test 2: not computable (recon window starts %s, after the switch %s)" % (iso(rwin_from), iso(since)))
     elif post:
-        w("- test 2 binding (%s, the peer book, on the matched same-signal set vs live v4; cumulative since the switch): n %d (exact %d, near-key %d; near_key_ambiguous left out %d); live v4 total %s SOL; %s at the live stake %s SOL; live minus peer at live stake %s SOL (positive = live v4 ahead; test 2 trips when the peer is ahead, i.e. this is negative)." % (
-            peer_id, nm, nsplit[0], nsplit[1], nsplit[2], f6(ml), peer_id, f6(mp), f6(ml - mp if ml is not None and mp is not None else None)))
+        w("- test 2 binding, registered set (exact pool/trigger key; %s, the peer book, on the matched same-signal set vs live v4; cumulative since the switch): n %d; live v4 total %s SOL; %s at the live stake %s SOL; live minus peer at live stake %s SOL (positive = live v4 ahead; test 2 trips when the peer is ahead, i.e. this is negative)." % (
+            peer_id, nm, f6(ml), peer_id, f6(mp), f6(ml - mp if ml is not None and mp is not None else None)))
+        w("- test 2, near-key widened set (tightens only; same pool, peer decision within the recon's --peer-near-ms window and not after the live send; QP ruling pending): n %d (exact %d, near-key %d; left out: near_key_ambiguous %d, near_key_after_send %d); live v4 total %s SOL; %s at the live stake %s SOL; live minus peer at live stake %s SOL." % (
+            nw, wsplit[0], wsplit[1], wsplit[2], wsplit[3], f6(wl), peer_id, f6(wp), f6(wl - wp if wl is not None and wp is not None else None)))
+        d_reg = ml - mp if ml is not None and mp is not None else None
+        d_wid = wl - wp if wl is not None and wp is not None else None
+        w("- test 2 result: %s (TRIPPED if EITHER the registered set or the near-key widened set has live minus peer at live stake < 0; registered %s, widened %s)." % (
+            "TRIPPED" if any(x is not None and x < 0 for x in (d_reg, d_wid)) else "not tripped" if d_reg is not None or d_wid is not None else "not computable", f6(d_reg), f6(d_wid)))
         w("- reference, not test 2 (live %s vs %s, same window, NOT signal-matched): live %s SOL (n %d); %s 0.25 %s SOL (n %d), x3 %s SOL (linear). Matched-set line above (main side: recon rung %d, board rung (exact stake) %d, interpolated %d, linear fallback %d; peer side: board rung (exact stake) %d, interpolated %d, linear fallback %d; live minus main sim %s)." % (
             "v4", main_id, f6(la), sl["n"], main_id, f6(a3), sm["n"], f6(a3 * 3 if a3 is not None else None), cmm["recon"], cmm["rung"], cmm["interp"], cmm["fallback"], cpp["rung"], cpp["interp"], cpp["fallback"], f6(ml - mm)))
     else:

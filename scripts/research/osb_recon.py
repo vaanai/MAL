@@ -716,8 +716,8 @@ def price_missed(rows, sim, skip_tids=()):
 
 # ------------------------------------------------------------------------------------------------------------------------------ peer book join (optional; --peer-book)
 HOST_HOLD_MS = 86_400_000 + 1_900  # the host rule's longest hold (tools.arena_rule_l1.HOLD_MS: 24 h + 1.9 s); a host entry with no exit row counts as open this long
-NEAR_MS = 5000  # --peer-near-ms default: the fallback peer pass pairs a no_peer row with an unused peer entry on the SAME pool whose decision ms is within +-NEAR_MS of the row's; 0 disables the pass
-PEER_FLAGS = ("ok", "near_key", "near_key_ambiguous", "ambiguous_multi_peer", "ambiguous_shared_key", "ambiguous_both", "no_peer", "peer_taken", "no_key")
+NEAR_MS = 2000  # the window the v4 recon is run with (--peer-near-ms 2000; QP: at most 2000 ms without a measured basis; the flag's own default is 0 = off): the fallback peer pass pairs a no_peer row with an unused peer entry on the SAME pool whose decision ms is within +-NEAR_MS of the row's; 0 disables the pass
+PEER_FLAGS = ("ok", "near_key", "near_key_ambiguous", "near_key_after_send", "ambiguous_multi_peer", "ambiguous_shared_key", "ambiguous_both", "no_peer", "peer_taken", "no_key")
 HOUR_MS = 3_600_000
 
 
@@ -782,8 +782,8 @@ def host_slot_view(ex_rows, win_from, win_to, as_of):
 def attach_peer(res, ex_rows, sim, peer, peer_arm, near_ms=0):
     """Adds peer_* fields to EVERY recon row (matched, sim_only, live_only) from the peer book's trade on the SAME exact key (pool, trigger slot, trigger ms) recon uses; one peer trade per row at most,
     nearest in entry time (peer decision instant minus the row's, seconds), ties by row order then peer order. Ambiguity (several peer entries on the key, or several rows on it) is named in peer_flag.
-    Second pass (near_ms > 0, default NEAR_MS via --peer-near-ms; 0 = off, output byte-identical to the exact-only join): a row the exact pass left as no_peer takes an unused peer entry on the SAME pool whose
-    decision ms is within +-near_ms of the row's, nearest |dms| first, ties by row order then peer order, one-to-one: flag near_key (near_key_ambiguous when more than one unused peer entry on that pool is in the window; the nearest is still taken).
+    Second pass (near_ms > 0, --peer-near-ms, default 0 = off, the v4 recon passes NEAR_MS=2000; output byte-identical to the exact-only join): a row the exact pass left as no_peer takes an unused peer entry on the SAME pool whose
+    decision ms is within +-near_ms of the row's, nearest |dms| first, ties by row order then peer order, one-to-one; rows of class matched take first, a peer in range of a matched row is closed to other rows; flag near_key (near_key_ambiguous also when several rows of one priority level are in range of the peer; a row that loses is peer_taken; a candidate decided after the row's send_ms (no send: its decision ms) is never taken and flags the row near_key_after_send; near_key_ambiguous when more than one unused peer entry on that pool is in the window; the nearest is still taken).
     Exact-key results are never changed by this pass. n_rows_joined stays exact-only; n_rows_joined_near counts the near pairs; peer_only excludes near-joined peers.
     Also writes: peer_only (peer entries in the window that no row took), host_open_ghosts and host_slot_hourly (see host_slot_view). Reads the extract rows and the two books already loaded; never the extract file again."""
     head = ex_rows[0]
@@ -831,22 +831,36 @@ def attach_peer(res, ex_rows, sim, peer, peer_arm, near_ms=0):
     near_flag = {}
     if near_ms and near_ms > 0:
         free = [c for c in peer_in if id(c) not in used]
-        pairs = []
+        prio = lambda i: 0 if res["rows"][i].get("class") == "matched" else 1  # a row whose live buy filled has priority over every other row
+        pairs, late = [], set()
         for i, (k, ref) in enumerate(rowinfo):
             if k is None or cands.get(k) or not is_num(ref) or rowpool[i] is None:
                 continue  # only a row the exact pass left as no_peer
+            o = orders.get(res["rows"][i].get("order_id")) if res["rows"][i].get("order_id") else None
+            cut = o["send_ms"] if o is not None and is_num(o.get("send_ms")) else ref  # a peer decided after the live send (no send: after the live decision) may have been moved by the live buy itself
             for j, c in enumerate(free):
                 if c["pool"] == rowpool[i] and abs(c["ms"] - ref) <= near_ms:
-                    pairs.append((abs(c["ms"] - ref), i, j))
-        n_in = collections.Counter(i for _d, i, _j in pairs)
+                    if c["ms"] > cut:
+                        late.add(i)
+                    else:
+                        pairs.append((prio(i), abs(c["ms"] - ref), i, j))
+        n_in = collections.Counter(i for _p, _d, i, _j in pairs)  # peers in range of a row
+        rows_in = collections.Counter((p_, j) for p_, _d, _i, j in pairs)  # rows of one priority level in range of a peer
+        matched_in = {j for p_, _d, _i, j in pairs if p_ == 0}  # peers in range of a matched row: closed to lower-priority rows
         ui, uj = set(), set()
-        for _d, i, j in sorted(pairs):
-            if i not in ui and j not in uj:
+        for p_, _d, i, j in sorted(pairs):
+            if i not in ui and j not in uj and not (p_ > 0 and j in matched_in):
                 ui.add(i)
                 uj.add(j)
                 take[i] = free[j]
-                near_flag[i] = "near_key_ambiguous" if n_in[i] > 1 else "near_key"
+                near_flag[i] = "near_key_ambiguous" if n_in[i] > 1 or rows_in[(p_, j)] > 1 else "near_key"
                 used.add(id(free[j]))
+        for _p, _d, i, _j in pairs:
+            if i not in ui:
+                near_flag[i] = "peer_taken"  # had a peer in range, every one went to a higher-priority or nearer row
+        for i in late:
+            if i not in ui and i not in near_flag:
+                near_flag[i] = "near_key_after_send"  # its only in-range peers were decided after the live send: not taken, they stay available
     counts = collections.Counter()
     for i, r in enumerate(res["rows"]):
         k, ref = rowinfo[i]
@@ -877,7 +891,7 @@ def attach_peer(res, ex_rows, sim, peer, peer_arm, near_ms=0):
         only.append({"tid": peer["tids"].get(e["order_id"]), "entry_utc": utc(e["ms"]), "exit_utc": None if xms is None else utc(xms), "state": st, "net_flat": flat, "net_press": press})
     ghosts, hourly, assumed = host_slot_view(ex_rows, win_from, win_to, head["as_of_ms"])
     res["peer"] = {"book_id": peer["book_id"], "arm": peer_arm, "rung_sol": MISSED_RUNG, "peer_end_utc": utc(peer["end_ms"]), "n_peer_entries_in_window": len(peer_in),
-                   "n_rows_joined": exact_rows, **({"n_rows_joined_near": len(near_flag), "peer_near_ms": near_ms} if near_ms and near_ms > 0 else {}), "n_peer_only": len(only), "peer_skipped_no_time": skipped_no_time, "peer_skipped_no_time_scope": "all peer-book entries, not only those in the window", "n_ghost_assumed_closed_24h": len(assumed), "flag_counts": {w: counts[w] for w in PEER_FLAGS if counts[w]},
+                   "n_rows_joined": exact_rows, **({"n_rows_joined_near": len(take) - exact_rows, "peer_near_ms": near_ms} if near_ms and near_ms > 0 else {}), "n_peer_only": len(only), "peer_skipped_no_time": skipped_no_time, "peer_skipped_no_time_scope": "all peer-book entries, not only those in the window", "n_ghost_assumed_closed_24h": len(assumed), "flag_counts": {w: counts[w] for w in PEER_FLAGS if counts[w]},
                    "model": "paper (board flat 15% fail leg; press = pressure-fail leg); peer_dt_s = peer decision instant minus the row's, seconds"}
     res["peer_only"] = only
     res["host_open_ghosts"] = ghosts
@@ -1191,7 +1205,7 @@ def run(a, roots=None, out_roots=None, now_ms=None):
         peer = read_sim(peer_manifest, roots, None, peer_arm)
         if peer["book_id"] != peer_id or peer["book_id"] == sim["book_id"]:
             raise Refusal("peer manifest: book_id is not the --peer-book id, or is the main book")
-        attach_peer(res, ex_rows, sim, peer, peer_arm, near_ms=getattr(a, "peer_near_ms", NEAR_MS))
+        attach_peer(res, ex_rows, sim, peer, peer_arm, near_ms=getattr(a, "peer_near_ms", 0))
     md = recon_md(res)
     check_output(res, md)
     write_atomic(os.path.join(out_dir, "recon.json"), json.dumps(res, indent=1, sort_keys=False) + "\n")
@@ -1246,7 +1260,7 @@ def main(argv=None, **kw):
     ap.add_argument("--live-arm", default=None, help="if given, refuse unless the extract header's arm (the live host arm) equals it, e.g. l1-floor-v4 after the DEC-035 Am.16 switch")
     ap.add_argument("--peer-book", default=None, help="optional peer book id: adds peer_* fields to every recon row, peer_only, host_open_ghosts and host_slot_hourly to recon.json (needs --peer-manifest); default output is unchanged")
     ap.add_argument("--peer-manifest", default=None, help="the peer book's manifest (its book_id must equal --peer-book)")
-    ap.add_argument("--peer-near-ms", type=int, default=NEAR_MS, help="peer join fallback: a row with no exact-key peer takes an unused peer entry on the same pool within this many ms of its decision (flag near_key); 0 disables; default %d" % NEAR_MS)
+    ap.add_argument("--peer-near-ms", type=int, default=0, help="peer join fallback: a row with no exact-key peer takes an unused peer entry on the same pool within this many ms of its decision (flag near_key); 0 disables; default 0 (off); the v4 recon uses %d" % NEAR_MS)
     ap.add_argument("--peer-arm", default=None, help="decision-log arm directory under the peer book's run; default %s" % ARM)
     ap.add_argument("--twin-manifest", default=None, help="book A's gap_exclusion hold twin (optional)")
     ap.add_argument("--lt-twin-manifest", default=None, help="latency-twin mode: book A's latency twin osb-a-lt-a (QP-RULING-1116-recon-latency-twin); writes recon-lt-a.json / .md only")
