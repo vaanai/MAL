@@ -1,0 +1,19 @@
+[miscusi] job #3917 role=ops (MISCUSI_JOB_ROLE)
+HEAD=b58c512e7aaeb2dac3c35a494274d1bfa0f07d74 dirty=0
+open positions digested 6
+script_sha256=b192f92796e44df5c81a97fa1a2e2ee8b4acc8e77841a35aaeca9be12249bf51
+lane open-position mint digests loaded: 6
+run_utc 2026-12-04T20:22:15Z rpc public
+buyer holds at least 0.05 SOL: True
+blocks read 140; pools with a matching WSOL sell (top-level or inner) 66
+age-checked 66; aged 24-200 h 14
+SIM sell 1 pool_age_h 33.5 shape [disc 33e685a4017f83ad data_bytes 24 accounts 24] err null units 94531 error_log_lines 0 sim_slot 477509573 sim_slot_gt_477469970 True seller_is_lane_wallet False pool_is_lane_open_position False
+SIM sell 2 pool_age_h 56.0 shape [disc 33e685a4017f83ad data_bytes 24 accounts 24] err null units 91698 error_log_lines 0 sim_slot 477509646 sim_slot_gt_477469970 True seller_is_lane_wallet False pool_is_lane_open_position False
+SIM sell 3 pool_age_h 43.7 shape [disc 33e685a4017f83ad data_bytes 24 accounts 24] err null units 97291 error_log_lines 0 sim_slot 477509686 sim_slot_gt_477469970 True seller_is_lane_wallet False pool_is_lane_open_position False
+SIM buy 1 pool_age_h 30.0 shape [disc c62e1552b4d9e870 data_bytes 25 accounts 26] err null units 130177 error_log_lines 0 sim_slot 477509689 sim_slot_gt_477469970 True buyer_is_lane_public_key True pool_is_lane_open_position False
+SIM buy 2 pool_age_h 29.6 shape [disc c62e1552b4d9e870 data_bytes 25 accounts 26] err null units 134228 error_log_lines 0 sim_slot 477509694 sim_slot_gt_477469970 True buyer_is_lane_public_key True pool_is_lane_open_position False
+SIM buy 3 pool_age_h 33.5 shape [disc c62e1552b4d9e870 data_bytes 25 accounts 26] err null units 129724 error_log_lines 0 sim_slot 477509698 sim_slot_gt_477469970 True buyer_is_lane_public_key True pool_is_lane_open_position False
+KEYLESS-SIM sells 3 of 3 buys 3 of 3 err_null 6 of 6 rpc_calls 590 distinct_sell_pools 3 distinct_buy_pools 3 -> PASS
+SIM_RC=0
+2026-12-04T20:34:19Z
+(last lines kept by MiScusi; the full log is on mal-fast-0: miscusi-agent job log 3917 there)
