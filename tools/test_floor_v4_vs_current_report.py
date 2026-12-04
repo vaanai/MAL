@@ -637,7 +637,7 @@ def test_test1_binding_two_days_and_missing_baseline(tmp_path):
 def test_test2_names_peer_and_prints_matched_set_figures(tmp_path):
     rc, t = _step(tmp_path, ["2026-12-04"], "2026-12-04")
     ln = [l for l in t.splitlines() if l.startswith("- test 2 binding")][0]
-    assert "osb-a, the peer book" in ln and "n 1;" in ln and "live v4 total +0.100000 SOL" in ln
+    assert "osb-a, the peer book" in ln and "n 1 (exact 1, near-key 0; near_key_ambiguous left out 0);" in ln and "live v4 total +0.100000 SOL" in ln
     # peer 0.02 at 0.25 and live stake 0.25 -> +0.020000; live minus peer +0.080000
     assert "osb-a at the live stake +0.020000 SOL" in ln and "live minus peer at live stake +0.080000" in ln
     ref = [l for l in t.splitlines() if l.startswith("- reference, not test 2")][0]
@@ -718,3 +718,28 @@ def test_proxy_refused_when_recon_window_starts_after_switch_before_1204(tmp_pat
     assert len(ln) == 1 and "not computable (recon window starts 2026-12-03T20:00:00Z, after the switch 2026-12-03T16:44:11Z)" in ln[0]
     assert "live v4 total" not in ln[0]
     assert any(l.startswith("- test 3 (osb-a vs osb-ce1") and "not computable" not in l for l in lines)
+
+
+def _near_post(tmp_path, flag):
+    c = [ptrade("osb-ce1", 1, "2026-12-01T10:00:00Z", "2026-12-01T12:00:00Z", 0.06), ptrade("osb-ce1", 2, "2026-12-01T13:00:00Z", "2026-12-01T14:00:00Z", -0.01, "time_24h")]
+    a = [ptrade("osb-a", 1, "2026-12-01T10:00:00Z", "2026-12-01T12:00:00Z", 0.02), ptrade("osb-a", 2, "2026-12-01T13:00:03Z", "2026-12-01T14:00:00Z", 0.01)]
+    rr = [mrow("v1", "osb-ce1-00001", "2026-12-01T10:00:03Z", 0.15, "osb-a-00001", 0.0, "ok", 0.02, exit_dt_ms=1000),
+          mrow("v2", "osb-ce1-00002", "2026-12-01T13:00:00Z", -0.02, "osb-a-00002", 3.0, flag, 0.01, exit_dt_ms=1000, reason="time_24h")]
+    base = write(tmp_path, board(a, c), recon(rr, book="osb-ce1", arm="l1-floor-v4", peer="osb-a"))
+    rc, t = run(tmp_path, base, ["--switch-utc", SWITCH, "--baseline-sol-per-day", "0.25"])
+    assert rc == 0
+    return t, [l for l in t.splitlines() if l.startswith("- test 2 binding")][0]
+
+
+def test_near_key_row_is_summed_into_post_switch_test2(tmp_path):
+    t, ln = _near_post(tmp_path, "near_key")
+    assert "n 2 (exact 1, near-key 1; near_key_ambiguous left out 0);" in ln
+    assert "live v4 total +0.130000 SOL" in ln  # +0.15 and -0.02
+    assert "flag ok or near_key" in t
+
+
+def test_near_key_ambiguous_row_is_left_out_and_counted(tmp_path):
+    t, ln = _near_post(tmp_path, "near_key_ambiguous")
+    assert "n 1 (exact 1, near-key 0; near_key_ambiguous left out 1);" in ln
+    assert "live v4 total +0.150000 SOL" in ln
+    assert "of which near_key_ambiguous 1" in t
