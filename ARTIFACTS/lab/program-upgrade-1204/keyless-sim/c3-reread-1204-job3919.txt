@@ -1,0 +1,41 @@
+[miscusi] job #3919 role=ops (MISCUSI_JOB_ROLE)
+HEAD=b58c512e7aaeb2dac3c35a494274d1bfa0f07d74 dirty=0
+open positions digested 6
+script_sha256=048c2b021af8b42f887879ff703c32b92981051c65e9cf0a570ef9838951aeb4
+lane open-position mint digests loaded: 6
+run_utc 2026-12-04T21:29:34Z rpc public
+blocks read 320; pools with a matching WSOL sell (top-level or inner) 107
+C3 pool 1 age_h 44.8 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 2 age_h 25.1 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 3 age_h 32.1 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 4 age_h 34.6 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 5 age_h 91.5 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 6 age_h 39.1 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 7 age_h 180.7 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 8 age_h 57.1 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 9 age_h 65.8 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 10 age_h 32.6 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 11 age_h 47.4 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 12 age_h 34.0 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 13 age_h 24.8 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 14 age_h 60.7 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 15 age_h 27.3 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 16 age_h 47.7 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 17 age_h 71.8 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 18 age_h 25.6 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 19 age_h 29.4 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 20 age_h 48.0 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 21 age_h 24.8 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 22 age_h 45.1 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 23 age_h 33.9 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 24 age_h 25.7 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 25 age_h 33.9 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 26 age_h 46.2 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 27 age_h 24.1 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 28 age_h 32.2 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 pool 29 age_h 34.0 read_slot_gt_477469970 True owner_pumpswap True len 301 disc f19a6d0411b16dbc is_mayhem_mode False parse_ok True base_mint_matches True quote_wsol True canonical_pool_matches True
+C3 shapes {"len 301 disc f19a6d0411b16dbc mayhem False": 29}
+C3 aged 24-200 h pools re-read 29, all checks true 29, lane open skipped 0, age-checked 107, rpc_calls 875 -> MET (bar >= 12)
+C3_RC=0
+2026-12-04T21:49:43Z
+(last lines kept by MiScusi; the full log is on mal-fast-0: miscusi-agent job log 3919 there)

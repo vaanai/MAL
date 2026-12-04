@@ -1,0 +1,81 @@
+{
+ "ahead_by": 0,
+ "commits": [],
+ "compare_status": "identical",
+ "files_changed": [],
+ "idl": {
+  "pump@e244b35": "a6c28543705f154d55215f6b12ecebdd1208bde6b68ea3b0dd30021b522a09c7",
+  "pump@main": "a6c28543705f154d55215f6b12ecebdd1208bde6b68ea3b0dd30021b522a09c7",
+  "pump_amm@e244b35": "b7d8c57a4d9c4dd0109a9ab893052352333252d4eedced10ac091d4d66cab89b",
+  "pump_amm@main": "b7d8c57a4d9c4dd0109a9ab893052352333252d4eedced10ac091d4d66cab89b",
+  "pump_amm_main_equals_pin": true,
+  "pump_amm_old_equals_pin": true,
+  "pump_fees@e244b35": "6b9fa3eccc6e06273076a47b581f9fcb9e531bb7c3c88acbcd44db55a4002b29",
+  "pump_fees@main": "6b9fa3eccc6e06273076a47b581f9fcb9e531bb7c3c88acbcd44db55a4002b29",
+  "pump_fees_main_equals_pin": true,
+  "pump_fees_old_equals_pin": true,
+  "pump_main_equals_pin": true,
+  "pump_old_equals_pin": true
+ },
+ "main_date": "2026-11-27T23:20:10Z",
+ "main_message": "docs: block 0 tax on the bonding curve (rate 0 until further notice), tax_exempt_creator, pump IDL refreshed",
+ "main_sha": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+ "pins_idl": {
+  "pump": {
+   "sha256": "a6c28543705f154d55215f6b12ecebdd1208bde6b68ea3b0dd30021b522a09c7"
+  },
+  "pump_amm": {
+   "sha256": "b7d8c57a4d9c4dd0109a9ab893052352333252d4eedced10ac091d4d66cab89b"
+  },
+  "pump_fees": {
+   "sha256": "6b9fa3eccc6e06273076a47b581f9fcb9e531bb7c3c88acbcd44db55a4002b29"
+  }
+ },
+ "pump_amm_idl_changed": false,
+ "pump_fees_idl_changed": false,
+ "pump_idl_structure_diff_old_vs_new": {
+  "accounts": {
+   "added": [],
+   "changed": [],
+   "disc_changed": [],
+   "removed": []
+  },
+  "errors": {
+   "added": [],
+   "changed": [],
+   "removed": []
+  },
+  "event_and_account_type_layouts_changed": [],
+  "event_type_layouts": {},
+  "events": {
+   "added": [],
+   "changed": [],
+   "disc_changed": [],
+   "removed": []
+  },
+  "instructions": {
+   "added": [],
+   "changed": [],
+   "changed_detail": {},
+   "removed": []
+  },
+  "metadata_new": {
+   "description": "Created with Anchor",
+   "name": "pump",
+   "spec": "0.1.0",
+   "version": "0.1.0"
+  },
+  "metadata_old": {
+   "description": "Created with Anchor",
+   "name": "pump",
+   "spec": "0.1.0",
+   "version": "0.1.0"
+  },
+  "types": {
+   "added": [],
+   "changed": [],
+   "removed": []
+  }
+ },
+ "total_commits": 0
+}

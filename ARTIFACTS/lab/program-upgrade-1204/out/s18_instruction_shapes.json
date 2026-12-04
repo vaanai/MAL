@@ -1,0 +1,609 @@
+{
+ "executor_expectation": {
+  "buy_exact_quote_in": {
+   "accounts": 26,
+   "data_len": 25,
+   "disc": "c62e1552b4d9e870"
+  },
+  "sell": {
+   "accounts": 24,
+   "data_len": 24,
+   "disc": "33e685a4017f83ad"
+  }
+ },
+ "owner_programs_now": {
+  "post|buy": {
+   "n_available": 1836,
+   "n_instructions": 200,
+   "owner_by_position": {
+    "0": {
+     "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA": 200
+    },
+    "1": {
+     "(closed or absent now)": 41,
+     "11111111111111111111111111111111": 159
+    },
+    "10": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "11": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "12": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "13": {
+     "NativeLoader1111111111111111111111111111111": 200
+    },
+    "14": {
+     "BPFLoader2111111111111111111111111111111111": 200
+    },
+    "15": {
+     "11111111111111111111111111111111": 200
+    },
+    "16": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "17": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "18": {
+     "(closed or absent now)": 200
+    },
+    "19": {
+     "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA": 200
+    },
+    "2": {
+     "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA": 200
+    },
+    "20": {
+     "(closed or absent now)": 45,
+     "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA": 155
+    },
+    "21": {
+     "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ": 200
+    },
+    "22": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "23": {
+     "(closed or absent now)": 200
+    },
+    "24": {
+     "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ": 200
+    },
+    "25": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "3": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 3,
+     "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 197
+    },
+    "4": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "5": {
+     "(closed or absent now)": 77,
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 3,
+     "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 120
+    },
+    "6": {
+     "(closed or absent now)": 195,
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 5
+    },
+    "7": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 3,
+     "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 197
+    },
+    "8": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "9": {
+     "MAyhSmzXzV1pTf7LsNkrNwkWKTo4ougAJ1PPg47MD4e": 2,
+     "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ": 198
+    }
+   }
+  },
+  "post|sell": {
+   "n_available": 885,
+   "n_instructions": 200,
+   "owner_by_position": {
+    "0": {
+     "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA": 200
+    },
+    "1": {
+     "(closed or absent now)": 55,
+     "11111111111111111111111111111111": 145
+    },
+    "10": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "11": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "12": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "13": {
+     "NativeLoader1111111111111111111111111111111": 200
+    },
+    "14": {
+     "BPFLoader2111111111111111111111111111111111": 200
+    },
+    "15": {
+     "11111111111111111111111111111111": 200
+    },
+    "16": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "17": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "18": {
+     "(closed or absent now)": 200
+    },
+    "19": {
+     "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ": 200
+    },
+    "2": {
+     "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA": 200
+    },
+    "20": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "21": {
+     "(closed or absent now)": 200
+    },
+    "22": {
+     "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ": 200
+    },
+    "23": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "3": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 2,
+     "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 198
+    },
+    "4": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "5": {
+     "(closed or absent now)": 148,
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 2,
+     "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 50
+    },
+    "6": {
+     "(closed or absent now)": 192,
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 8
+    },
+    "7": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 2,
+     "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 198
+    },
+    "8": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "9": {
+     "MAyhSmzXzV1pTf7LsNkrNwkWKTo4ougAJ1PPg47MD4e": 2,
+     "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ": 198
+    }
+   }
+  },
+  "pre|buy": {
+   "n_available": 1108,
+   "n_instructions": 200,
+   "owner_by_position": {
+    "0": {
+     "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA": 200
+    },
+    "1": {
+     "(closed or absent now)": 62,
+     "11111111111111111111111111111111": 138
+    },
+    "10": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "11": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "12": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "13": {
+     "NativeLoader1111111111111111111111111111111": 200
+    },
+    "14": {
+     "BPFLoader2111111111111111111111111111111111": 200
+    },
+    "15": {
+     "11111111111111111111111111111111": 200
+    },
+    "16": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "17": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "18": {
+     "(closed or absent now)": 200
+    },
+    "19": {
+     "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA": 200
+    },
+    "2": {
+     "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA": 200
+    },
+    "20": {
+     "(closed or absent now)": 76,
+     "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA": 124
+    },
+    "21": {
+     "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ": 200
+    },
+    "22": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "23": {
+     "(closed or absent now)": 199,
+     "11111111111111111111111111111111": 1
+    },
+    "24": {
+     "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ": 200
+    },
+    "25": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "3": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 3,
+     "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 197
+    },
+    "4": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "5": {
+     "(closed or absent now)": 108,
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 2,
+     "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 90
+    },
+    "6": {
+     "(closed or absent now)": 196,
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 4
+    },
+    "7": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 3,
+     "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 197
+    },
+    "8": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "9": {
+     "MAyhSmzXzV1pTf7LsNkrNwkWKTo4ougAJ1PPg47MD4e": 2,
+     "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ": 198
+    }
+   }
+  },
+  "pre|sell": {
+   "n_available": 610,
+   "n_instructions": 200,
+   "owner_by_position": {
+    "0": {
+     "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA": 200
+    },
+    "1": {
+     "(closed or absent now)": 66,
+     "11111111111111111111111111111111": 134
+    },
+    "10": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "11": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "12": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "13": {
+     "NativeLoader1111111111111111111111111111111": 200
+    },
+    "14": {
+     "BPFLoader2111111111111111111111111111111111": 200
+    },
+    "15": {
+     "11111111111111111111111111111111": 200
+    },
+    "16": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "17": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "18": {
+     "(closed or absent now)": 200
+    },
+    "19": {
+     "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ": 200
+    },
+    "2": {
+     "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA": 200
+    },
+    "20": {
+     "BPFLoaderUpgradeab1e11111111111111111111111": 200
+    },
+    "21": {
+     "(closed or absent now)": 200
+    },
+    "22": {
+     "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ": 200
+    },
+    "23": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "3": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 2,
+     "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 198
+    },
+    "4": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "5": {
+     "(closed or absent now)": 142,
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 1,
+     "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 57
+    },
+    "6": {
+     "(closed or absent now)": 198,
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 2
+    },
+    "7": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 2,
+     "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 198
+    },
+    "8": {
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 200
+    },
+    "9": {
+     "MAyhSmzXzV1pTf7LsNkrNwkWKTo4ougAJ1PPg47MD4e": 4,
+     "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ": 196
+    }
+   }
+  }
+ },
+ "post": {
+  "failed_by_error_word": {},
+  "position_checks": {
+   "buy": {
+    "derive_error": 9,
+    "have_creator": 525,
+    "n": 525,
+    "pda_buyback_recipient_ata_eq": 516,
+    "pda_buyback_recipient_ata_n": 516,
+    "pda_creator_vault_ata_eq": 516,
+    "pda_creator_vault_ata_n": 516,
+    "pda_creator_vault_authority_eq": 516,
+    "pda_creator_vault_authority_n": 516,
+    "pda_fee_recipient_ata_eq": 516,
+    "pda_fee_recipient_ata_n": 516,
+    "pda_pool_base_vault_eq": 516,
+    "pda_pool_base_vault_n": 516,
+    "pda_pool_quote_vault_eq": 516,
+    "pda_pool_quote_vault_n": 516,
+    "pda_pool_v2_eq": 516,
+    "pda_pool_v2_n": 516,
+    "pda_user_base_ata_eq": 514,
+    "pda_user_base_ata_n": 516,
+    "pda_user_quote_ata_eq": 513,
+    "pda_user_quote_ata_n": 516,
+    "pda_user_volume_accumulator_eq": 516,
+    "pda_user_volume_accumulator_n": 516,
+    "pos13": 525,
+    "pos14": 525,
+    "pos15": 525,
+    "pos16": 525,
+    "pos19": 525,
+    "pos2": 525,
+    "pos21": 525,
+    "pos22": 525,
+    "pos4": 525
+   },
+   "buy_exact_quote_in": {
+    "derive_error": 6,
+    "have_creator": 1343,
+    "n": 1343,
+    "pda_buyback_recipient_ata_eq": 1319,
+    "pda_buyback_recipient_ata_n": 1337,
+    "pda_creator_vault_ata_eq": 1337,
+    "pda_creator_vault_ata_n": 1337,
+    "pda_creator_vault_authority_eq": 1337,
+    "pda_creator_vault_authority_n": 1337,
+    "pda_fee_recipient_ata_eq": 1337,
+    "pda_fee_recipient_ata_n": 1337,
+    "pda_pool_base_vault_eq": 1337,
+    "pda_pool_base_vault_n": 1337,
+    "pda_pool_quote_vault_eq": 1337,
+    "pda_pool_quote_vault_n": 1337,
+    "pda_pool_v2_eq": 1319,
+    "pda_pool_v2_n": 1337,
+    "pda_user_base_ata_eq": 1330,
+    "pda_user_base_ata_n": 1337,
+    "pda_user_quote_ata_eq": 1331,
+    "pda_user_quote_ata_n": 1337,
+    "pda_user_volume_accumulator_eq": 1337,
+    "pda_user_volume_accumulator_n": 1337,
+    "pos13": 1343,
+    "pos14": 1343,
+    "pos15": 1343,
+    "pos16": 1343,
+    "pos19": 1343,
+    "pos2": 1343,
+    "pos21": 1343,
+    "pos22": 1343,
+    "pos4": 1343
+   },
+   "sell": {
+    "derive_error": 19,
+    "have_creator": 911,
+    "n": 911,
+    "pda_buyback_recipient_ata_eq": 885,
+    "pda_buyback_recipient_ata_n": 892,
+    "pda_creator_vault_ata_eq": 892,
+    "pda_creator_vault_ata_n": 892,
+    "pda_creator_vault_authority_eq": 892,
+    "pda_creator_vault_authority_n": 892,
+    "pda_fee_recipient_ata_eq": 892,
+    "pda_fee_recipient_ata_n": 892,
+    "pda_pool_base_vault_eq": 892,
+    "pda_pool_base_vault_n": 892,
+    "pda_pool_quote_vault_eq": 892,
+    "pda_pool_quote_vault_n": 892,
+    "pda_pool_v2_eq": 885,
+    "pda_pool_v2_n": 892,
+    "pda_user_base_ata_eq": 882,
+    "pda_user_base_ata_n": 892,
+    "pda_user_quote_ata_eq": 891,
+    "pda_user_quote_ata_n": 892,
+    "pos13": 911,
+    "pos14": 911,
+    "pos15": 911,
+    "pos16": 911,
+    "pos19": 911,
+    "pos2": 911,
+    "pos20": 911,
+    "pos4": 911
+   }
+  },
+  "shape_counts": {
+   "buy_exact_quote_in|c62e1552b4d9e870|len=24|accts=25": 5,
+   "buy_exact_quote_in|c62e1552b4d9e870|len=24|accts=26": 771,
+   "buy_exact_quote_in|c62e1552b4d9e870|len=24|accts=27": 13,
+   "buy_exact_quote_in|c62e1552b4d9e870|len=25|accts=25": 1,
+   "buy_exact_quote_in|c62e1552b4d9e870|len=25|accts=26": 545,
+   "buy_exact_quote_in|c62e1552b4d9e870|len=25|accts=27": 4,
+   "buy_exact_quote_in|c62e1552b4d9e870|len=26|accts=26": 4,
+   "buy|66063d1201daebea|len=24|accts=26": 104,
+   "buy|66063d1201daebea|len=25|accts=25": 9,
+   "buy|66063d1201daebea|len=25|accts=26": 409,
+   "buy|66063d1201daebea|len=26|accts=26": 3,
+   "sell|33e685a4017f83ad|len=24|accts=23": 19,
+   "sell|33e685a4017f83ad|len=24|accts=24": 885,
+   "sell|33e685a4017f83ad|len=24|accts=26": 7
+  }
+ },
+ "pre": {
+  "failed_by_error_word": {},
+  "position_checks": {
+   "buy": {
+    "derive_error": 4,
+    "have_creator": 384,
+    "n": 384,
+    "pda_buyback_recipient_ata_eq": 380,
+    "pda_buyback_recipient_ata_n": 380,
+    "pda_creator_vault_ata_eq": 380,
+    "pda_creator_vault_ata_n": 380,
+    "pda_creator_vault_authority_eq": 380,
+    "pda_creator_vault_authority_n": 380,
+    "pda_fee_recipient_ata_eq": 380,
+    "pda_fee_recipient_ata_n": 380,
+    "pda_pool_base_vault_eq": 380,
+    "pda_pool_base_vault_n": 380,
+    "pda_pool_quote_vault_eq": 380,
+    "pda_pool_quote_vault_n": 380,
+    "pda_pool_v2_eq": 380,
+    "pda_pool_v2_n": 380,
+    "pda_user_base_ata_eq": 380,
+    "pda_user_base_ata_n": 380,
+    "pda_user_quote_ata_eq": 379,
+    "pda_user_quote_ata_n": 380,
+    "pda_user_volume_accumulator_eq": 380,
+    "pda_user_volume_accumulator_n": 380,
+    "pos13": 384,
+    "pos14": 384,
+    "pos15": 384,
+    "pos16": 384,
+    "pos19": 384,
+    "pos2": 384,
+    "pos21": 384,
+    "pos22": 384,
+    "pos4": 384
+   },
+   "buy_exact_quote_in": {
+    "derive_error": 2,
+    "have_creator": 730,
+    "n": 730,
+    "pda_buyback_recipient_ata_eq": 728,
+    "pda_buyback_recipient_ata_n": 728,
+    "pda_creator_vault_ata_eq": 728,
+    "pda_creator_vault_ata_n": 728,
+    "pda_creator_vault_authority_eq": 728,
+    "pda_creator_vault_authority_n": 728,
+    "pda_fee_recipient_ata_eq": 728,
+    "pda_fee_recipient_ata_n": 728,
+    "pda_pool_base_vault_eq": 728,
+    "pda_pool_base_vault_n": 728,
+    "pda_pool_quote_vault_eq": 728,
+    "pda_pool_quote_vault_n": 728,
+    "pda_pool_v2_eq": 728,
+    "pda_pool_v2_n": 728,
+    "pda_user_base_ata_eq": 728,
+    "pda_user_base_ata_n": 728,
+    "pda_user_quote_ata_eq": 722,
+    "pda_user_quote_ata_n": 728,
+    "pda_user_volume_accumulator_eq": 728,
+    "pda_user_volume_accumulator_n": 728,
+    "pos13": 730,
+    "pos14": 730,
+    "pos15": 730,
+    "pos16": 730,
+    "pos19": 730,
+    "pos2": 730,
+    "pos21": 730,
+    "pos22": 730,
+    "pos4": 730
+   },
+   "sell": {
+    "derive_error": 9,
+    "have_creator": 620,
+    "n": 620,
+    "pda_buyback_recipient_ata_eq": 610,
+    "pda_buyback_recipient_ata_n": 611,
+    "pda_creator_vault_ata_eq": 611,
+    "pda_creator_vault_ata_n": 611,
+    "pda_creator_vault_authority_eq": 611,
+    "pda_creator_vault_authority_n": 611,
+    "pda_fee_recipient_ata_eq": 611,
+    "pda_fee_recipient_ata_n": 611,
+    "pda_pool_base_vault_eq": 611,
+    "pda_pool_base_vault_n": 611,
+    "pda_pool_quote_vault_eq": 611,
+    "pda_pool_quote_vault_n": 611,
+    "pda_pool_v2_eq": 610,
+    "pda_pool_v2_n": 611,
+    "pda_user_base_ata_eq": 611,
+    "pda_user_base_ata_n": 611,
+    "pda_user_quote_ata_eq": 609,
+    "pda_user_quote_ata_n": 611,
+    "pos13": 620,
+    "pos14": 620,
+    "pos15": 620,
+    "pos16": 620,
+    "pos19": 620,
+    "pos2": 620,
+    "pos20": 620,
+    "pos4": 620
+   }
+  },
+  "shape_counts": {
+   "buy_exact_quote_in|c62e1552b4d9e870|len=24|accts=26": 336,
+   "buy_exact_quote_in|c62e1552b4d9e870|len=25|accts=25": 2,
+   "buy_exact_quote_in|c62e1552b4d9e870|len=25|accts=26": 391,
+   "buy_exact_quote_in|c62e1552b4d9e870|len=26|accts=26": 1,
+   "buy|66063d1201daebea|len=24|accts=26": 60,
+   "buy|66063d1201daebea|len=25|accts=25": 4,
+   "buy|66063d1201daebea|len=25|accts=26": 319,
+   "buy|66063d1201daebea|len=26|accts=26": 1,
+   "sell|33e685a4017f83ad|len=24|accts=23": 9,
+   "sell|33e685a4017f83ad|len=24|accts=24": 610,
+   "sell|33e685a4017f83ad|len=24|accts=26": 1
+  }
+ },
+ "rpc_attempts": 47
+}

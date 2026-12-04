@@ -1,0 +1,6917 @@
+{
+ "blob_sha": {
+  "observe/trade_decode.py": {
+   "equal": true,
+   "expected_prefix": "238942a6",
+   "here": "238942a6b3c5425389eddfde4d11268c300acbec"
+  },
+  "observe/trade_store.py": {
+   "equal": true,
+   "expected_prefix": "ea4e11ed",
+   "here": "ea4e11eddf9f034e3bc7318ce8743337d753f350"
+  },
+  "tools/pump_history_backfill.py": {
+   "equal": true,
+   "expected_prefix": "9a8bebb3",
+   "here": "9a8bebb32adcf86de060b55f5a08110d11c0a550"
+  }
+ },
+ "compared_fields_ok_or_not": {
+  "BuyEvent": 4480,
+  "SellEvent": 4317,
+  "TradeEvent": 3033
+ },
+ "cpi_only": {},
+ "empty_tag_cpi": 3,
+ "events": {
+  "pump.ClaimCashbackEvent": 1,
+  "pump.CloseUserVolumeAccumulatorEvent": 129,
+  "pump.CollectCreatorFeeEvent": 24,
+  "pump.CompletePumpAmmMigrationEvent": 40,
+  "pump.CreateEvent": 40,
+  "pump.DistributeCreatorFeesEvent": 11,
+  "pump.DistributeFeeToHoldersEvent": 157,
+  "pump.InitUserVolumeAccumulatorEvent": 34,
+  "pump.MigrateBondingCurveCreatorEvent": 1,
+  "pump.SweepBondingCurveFeeEvent": 208,
+  "pump.TradeEvent": 3033,
+  "pump_amm.BoostBuyAndBurnEvent": 6,
+  "pump_amm.BuyEvent": 4615,
+  "pump_amm.ClaimCashbackEvent": 8,
+  "pump_amm.CloseUserVolumeAccumulatorEvent": 258,
+  "pump_amm.CollectCoinCreatorFeeEvent": 2,
+  "pump_amm.CreatePoolEvent": 42,
+  "pump_amm.InitBoostEvent": 21,
+  "pump_amm.InitUserVolumeAccumulatorEvent": 61,
+  "pump_amm.SellEvent": 4454,
+  "pump_amm.SweepPoolFeeEvent": 74,
+  "pump_amm.WithdrawEvent": 4,
+  "pump_fees.CreateFeeSharingConfigEvent": 1,
+  "pump_fees.DonationFeePdaCreated": 1,
+  "pump_fees.SweepBuybackEvent": 4,
+  "pump_fees.UpdateFeeSharesEvent": 1,
+  "pump_fees.WithdrawEvent": 4
+ },
+ "failed_txs": 0,
+ "frozen_rows_records_from_logs": 11830,
+ "idl_sha256": {
+  "pump": "a6c28543705f154d55215f6b12ecebdd1208bde6b68ea3b0dd30021b522a09c7",
+  "pump_amm": "b7d8c57a4d9c4dd0109a9ab893052352333252d4eedced10ac091d4d66cab89b",
+  "pump_fees": "6b9fa3eccc6e06273076a47b581f9fcb9e531bb7c3c88acbcd44db55a4002b29"
+ },
+ "indep_log_trade_events": 12102,
+ "ix": {
+  "pump.buy": 552,
+  "pump.buy_exact_quote_in_v2": 153,
+  "pump.buy_exact_quote_in_v3": 600,
+  "pump.buy_exact_sol_in": 60,
+  "pump.buy_v2": 36,
+  "pump.buy_v3": 77,
+  "pump.claim_cashback": 1,
+  "pump.claim_cashback_v2": 2,
+  "pump.close_user_volume_accumulator": 129,
+  "pump.collect_creator_fee": 41,
+  "pump.collect_creator_fee_v2": 94,
+  "pump.create_v2": 40,
+  "pump.distribute_creator_fees": 4,
+  "pump.distribute_creator_fees_v2": 8,
+  "pump.distribute_fee_to_holders": 157,
+  "pump.extend_account": 2,
+  "pump.init_user_volume_accumulator": 34,
+  "pump.migrate": 2,
+  "pump.migrate_bonding_curve_creator": 1,
+  "pump.migrate_v2": 38,
+  "pump.multi_hop_curve_swap": 42,
+  "pump.sell": 697,
+  "pump.sell_v2": 147,
+  "pump.sell_v3": 664,
+  "pump.sweep_creator_fee": 203,
+  "pump.sweep_protocol_fee": 125,
+  "pump_amm.boost_buy_and_burn": 6,
+  "pump_amm.buy": 1249,
+  "pump_amm.buy_exact_quote_in": 2234,
+  "pump_amm.buy_exact_quote_in_v2": 927,
+  "pump_amm.buy_v2": 135,
+  "pump_amm.claim_cashback": 8,
+  "pump_amm.close_user_volume_accumulator": 258,
+  "pump_amm.collect_coin_creator_fee": 2,
+  "pump_amm.create_pool": 42,
+  "pump_amm.extend_account": 1,
+  "pump_amm.init_boost": 21,
+  "pump_amm.init_user_volume_accumulator": 61,
+  "pump_amm.multi_hop_swap": 65,
+  "pump_amm.sell": 3588,
+  "pump_amm.sell_v2": 823,
+  "pump_amm.sweep_creator_fee": 23,
+  "pump_amm.sweep_protocol_fee": 52,
+  "pump_amm.transfer_creator_fees_to_pump": 3,
+  "pump_amm.transfer_creator_fees_to_pump_v2": 2,
+  "pump_amm.withdraw": 4,
+  "pump_fees.create_donation_fee_pda": 1,
+  "pump_fees.create_fee_sharing_config": 1,
+  "pump_fees.get_fees": 3,
+  "pump_fees.get_fees_with_quote_mint": 8700,
+  "pump_fees.sweep_buyback": 4,
+  "pump_fees.update_fee_shares_v2": 1,
+  "pump_fees.withdraw": 4
+ },
+ "layout_len": {
+  "pump.ClaimCashbackEvent": {
+   "72": 1
+  },
+  "pump.CloseUserVolumeAccumulatorEvent": {
+   "80": 129
+  },
+  "pump.CollectCreatorFeeEvent": {
+   "88": 24
+  },
+  "pump.CompletePumpAmmMigrationEvent": {
+   "200": 40
+  },
+  "pump.CreateEvent": {
+   "323": 2,
+   "325": 1,
+   "328": 1,
+   "329": 2,
+   "334": 1,
+   "336": 1,
+   "339": 1,
+   "341": 1,
+   "345": 1,
+   "347": 1,
+   "351": 5,
+   "352": 3,
+   "353": 3,
+   "355": 1,
+   "358": 4,
+   "359": 1,
+   "361": 1,
+   "364": 1,
+   "365": 2,
+   "366": 1,
+   "368": 2,
+   "369": 1,
+   "372": 1,
+   "376": 1,
+   "381": 1
+  },
+  "pump.DistributeCreatorFeesEvent": {
+   "222": 10,
+   "256": 1
+  },
+  "pump.DistributeFeeToHoldersEvent": {
+   "96": 157
+  },
+  "pump.InitUserVolumeAccumulatorEvent": {
+   "80": 34
+  },
+  "pump.MigrateBondingCurveCreatorEvent": {
+   "176": 1
+  },
+  "pump.SweepBondingCurveFeeEvent": {
+   "153": 208
+  },
+  "pump.TradeEvent": {
+   "398": 665,
+   "399": 1503,
+   "409": 47,
+   "411": 60,
+   "413": 745,
+   "433": 3,
+   "447": 8,
+   "467": 2
+  },
+  "pump_amm.BoostBuyAndBurnEvent": {
+   "208": 6
+  },
+  "pump_amm.BuyEvent": {
+   "497": 1249,
+   "500": 135,
+   "508": 64,
+   "512": 2240,
+   "515": 927
+  },
+  "pump_amm.ClaimCashbackEvent": {
+   "72": 8
+  },
+  "pump_amm.CloseUserVolumeAccumulatorEvent": {
+   "80": 258
+  },
+  "pump_amm.CollectCoinCreatorFeeEvent": {
+   "120": 2
+  },
+  "pump_amm.CreatePoolEvent": {
+   "344": 42
+  },
+  "pump_amm.InitBoostEvent": {
+   "136": 21
+  },
+  "pump_amm.InitUserVolumeAccumulatorEvent": {
+   "80": 61
+  },
+  "pump_amm.SellEvent": {
+   "449": 4454
+  },
+  "pump_amm.SweepPoolFeeEvent": {
+   "185": 74
+  },
+  "pump_amm.WithdrawEvent": {
+   "264": 4
+  },
+  "pump_fees.CreateFeeSharingConfigEvent": {
+   "184": 1
+  },
+  "pump_fees.DonationFeePdaCreated": {
+   "208": 1
+  },
+  "pump_fees.SweepBuybackEvent": {
+   "121": 4
+  },
+  "pump_fees.UpdateFeeSharesEvent": {
+   "151": 1
+  },
+  "pump_fees.WithdrawEvent": {
+   "88": 4
+  }
+ },
+ "log_truncated_txs": 0,
+ "multihop_txs": 65,
+ "n_A_txs_success_touching": 27864,
+ "n_blocks_A": 240,
+ "nondecode": [
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3AX2C88oZhy6uNd5776S1Ak6egPH4Wie8ZfTxYXcaaGhrwXg7NbQGxy54vG7txiUPb41bSfn1r61CUiemY6onW1d",
+   "slot": 477470120,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2gzKNasDbhCE3Q2e2JyiH7yNoXcH8vLtgvULJoaTaExGiZuvHdkNkFuvkJCpJx1tNvRETAmG4drnWCjRoGCa2DVa",
+   "slot": 477470120,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5ovvkMsjn327kR1vT5xvwkptC48ivfyCu8MqhvD53wgwS3NEsiQA2m8ASQZ7TGMM1J8AYBtn2KXHjGtWHd6RkykK",
+   "slot": 477470120,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4w9zjghu94YbrrWwZqGt28Tu7L7CrKYZWpkBnpmdKgyWZRNDs7wHsb2cCrGRkZeeLoRm9F9ushNzwAr4MVrH4PDV",
+   "slot": 477470121,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "575jVAhu35hgS5jpsMJmwxhEhMCHSqARYCS9tawjHpPgQGVzUs5kPEcNrbQspvdrrNyqpqFJek68WRkaZhVvyqy5",
+   "slot": 477470121,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3jB5WomworYm3YpvgYk6o2H51AHdKWSffr9MUZw9qbhZZweH3GLtC63QypZctaBJuBuzExgiF2Q86eX4TWq6srWo",
+   "slot": 477470125,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4ssSjdmu7uhZcpojNhH3mqXnZccs8y5rfGaMfd2mGjpHL6LREXvrei3FTzpfkuXMXZfSvtYq2WvF3bByLMY6HTfT",
+   "slot": 477470125,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "RfdqkJdY7zuBPQgbdav6Ccjk2E5XyJXhX6q5DaPnQ3ywDJW2U81mbM2CamLiiXBn9zogthpEcHdJ4DDPMBMpV2A",
+   "slot": 477470126,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "26mwRPDx6iVs4CKgadqUkGu74uSBdriDtAvpqMsrSDH43QqeL5aSFu2rV6pnTL3DAb8W4sKRkWkeeKefobJ4MWVi",
+   "slot": 477470128,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3HnovYhmdviVujckj3awDBedApbumiXpV3JXqzqUeuGAEPziC6tYoZiSLnGKjkpNXFM2L1s1ZebJbFcEGH5qQabJ",
+   "slot": 477470128,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "yC9Asfmrnyuo12vhCFG8Ppf9j98jfAhCUFzbbcCN3ePuz6QU7hpiNDyMic4ctPWTgeEHDa3NbpuzoHkZsrn8zNy",
+   "slot": 477472122,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "gcryiBhoTRCzuYr2RWEzibyceqCqbaPgRD7xFLvR5Ayb5HXaF3RySpTeqqkoA1Bn1uAjnxTVDBRfEXVmmDusLDQ",
+   "slot": 477472123,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2NNuwxkYLYVwxrDaJDeBUdDQSJrfiuNpCiLdEBQWaPEUxHoYaKe99X4TjXuxGiaDV47StGAr8jtYBrXkVYrFNLpt",
+   "slot": 477472124,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "23U1xSChZLtdg6eVdGt9rScy7LnztC37Vh8dZHbA1cbWWwcwQCn96rrWVj3UCCyg3kMWmjTMA4spdL8Qvej49xNV",
+   "slot": 477472124,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "429kjV9BBufRbaXGEPAx7V4rRzopLijXhFW6UDvmpv4oprKLqZuoVKcbjJrNppkCBbpkTM3zwRtvv9CKz5YftvFs",
+   "slot": 477472124,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3c4G5zdNm64qhtY4cz2Rcnwa3UviwfYPVMdNBMByD6r6E5i1s6Ed5PFE1SPJWj5pupwHnaw4EnZSoU5bmCAsgKNn",
+   "slot": 477472126,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "35ke2B8zR346xc9m48NViXRVPHUbseF21QAxN47KKE5wapf1HYA1NCazixWoJ6yUQQNtfGJfBAtMy8RrkhGZEbZM",
+   "slot": 477472127,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "51c17Fvr6qiwVoUXrYAUg9s6Te3keaCpBm3FLx2ghSd2DKQJdZnvmnnMAiNqyvEa2i8XmDdxmyNDCKL4KCjngAuU",
+   "slot": 477472127,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "45HitQgZ3rKBt3jtnFsC6EM5y42172FxtBzot5LmRhssjXdrq4LfVginV8TXxMtn3UWHveddP63dGBmndY1AsqEo",
+   "slot": 477472127,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3FEywVTe95M78tsgyoapChxvcdAedoLwnsqfvhrV3xR5yzPJwt2ipmveZeKJUu5JBqfhqLRwcniwRNG4pMz3eAp",
+   "slot": 477474118,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5yebNGRqDYvKP9g1ZpwdjAgPxoJnJLvdw2odrwLaWXNZkrdqHkJSw8uTv77cY8595Qwq3KCC4jwLNeeu5hLg5Koi",
+   "slot": 477474120,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "piJGjn8uchAdgMyu33STYJQZLZMMsYi2LhuLsevpXQCyiSPRUB3iFcn36Ha5XZixp4iGvm5RRLD3fzpwhWvqAg1",
+   "slot": 477474120,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3SXCnkHSVEJ1aEdLZnXxXm6UR1o6jDX6yAuVtNzTt1zcHuv1VwxkQx5XRGLQcPmrL8FeB3xjdnGsm4uqUnryv2b8",
+   "slot": 477474126,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5Uz5TBHJBUh7iYssLaqBF1kBgdEcsRHC9u8N9jqBEfNgNFHguQeq4hx7khLh1kM53ngrxCjkhKusAAbsak7fj5C7",
+   "slot": 477474126,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5nDn8t8oykVuGDcSyCfWFipUv2u4KrHnmaS3AQvdmNdrctzi4VtLpL5ZC7Ncr4C3GZrinYJ6eVG8AmwTArPkx6Gd",
+   "slot": 477476117,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5EMp2voGXwBq25UThJU2kfvkb16YEZJasGKxEBJk3WMEfbmRAHE3oYDnwZHSQpxBodUWAD3qNAA7RqZhQCTFuPsc",
+   "slot": 477476120,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3vXK1FMW9wFu5pdgAbrf79MHdsd2ux77kiJWzTY3kb9khqBwdikeA35sBM3GnubTaedJuh2VNmzuHoVNeovCFcvT",
+   "slot": 477476121,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5v1vLp3j9jJfDNjECsbPvsXqkdhHNLNFDuAtxRn4Temq9ScFvwvPkSo9ZA8TacU8mHmDSLR6YJxTMe7h3uoGWj9N",
+   "slot": 477476121,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "44PpmZMczi4kZ7nLiyWdivcFiRAg6gPGdUANmcsA14Uz5YsjWJbMt6Vf124MnofezxS81j65Lerjv8jGPEra7FF3",
+   "slot": 477476121,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "NjasEUW7UCyxJuZLrVzazvevePKTt5kuy12SyhV62tv6zHVvJmXhzNBD7GLNGzEqz6Es1tUzx6RrqgVTtmSR8Lh",
+   "slot": 477476121,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3TQvAVwPuvHiZG162jKEy13quC9RJUZYNepkkHfZZLHnKRATutJhEhXDHVaoiJTBZx1Tp7KN9aR7pWmYGPNW9dbF",
+   "slot": 477476123,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4tHZNaXMGEXhTeNknehGwkBoFrmKoekJXaB76E6Vgw12r48H9G4BsizwnqpLAs7Xtyz2b8kmQES5fZtjUh3R7xK5",
+   "slot": 477476125,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4T63SaAdJWZZcsEJuz5V8SQrxgRZ6Yr8NR1P69e2fY1dkznBZYYdDHURPEgZfE4ZhvbpxmShF4zvitGWrSya4cpm",
+   "slot": 477476125,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "42DiZ2gvURg1f9REXWTPte5qWPL65YNmrts93SAnfecxrmJcZC3E1poNMXXg26b6wtQqWB63cTdYczN7DgAUQ3hE",
+   "slot": 477478114,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2wd5G1CXV7aqr8JpnQjueNhmXiSTvPLhXRT1R1cQwkuhmFoaAPPqRUUvBM3ZHJ9VkZAdYfZfpCmmM4VgaJAhtAXa",
+   "slot": 477478116,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5WBp746rYQfsLDFwV9FpJPBVKYHrz2JroY9dZ8PD471ZgGJ8hu6ehmiuEswVj6V6sNjCmAiDKBVcvbSAtcJMaa5x",
+   "slot": 477478116,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "27YHS5WxibkzBpx3LLVD8zknXFRNNPzRW666sbvMaFfZBHE3j7SuALqroNvLn86wWKdEUDAB3wcTkFMQCZoeVU2F",
+   "slot": 477478116,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 1,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 1,
+   "sig": "61QHj7v8Q4VyQx4LWnxAdHuoVibwrx6wbHNtxJSmowoac4BWaHTnvey6jsNAAMRzQnbXa4U78FTyeqENw5AK99Do",
+   "slot": 477478117,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "gtxGQn2QMW8P26Ynu3MV4dobGPBkzPzPkYtBHYHTv9DesbqHSHf8uQzTXFuJ6bUJSUN8AwwXeK1r82Ktz2w7EeZ",
+   "slot": 477478118,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5MduJYgHrWQW5pmCDpYVkxXWYJvp1m8qH9aiBquSQFZbkBcPmoCKjV58CrQG3Um3vVjJ1My8BkvnFn2qCYcZbwm8",
+   "slot": 477478118,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5hogC7SfNbwcdgJWeCkVcwbDBsmeeaXa2T3x6DGo32CdPMWhH5wCjNWJXCBao6em5P4uKnn7aEQgG8RbWypxYkDX",
+   "slot": 477478121,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "48R2eUM3feYta2FDjnwBpzjLCxGCa9YU6gNz3kuBgiccntyhiNkZRGokUW1XRKPS4AeBHKCC5cr6S8M7Xs6rJkak",
+   "slot": 477478121,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "qHvxPAiDvnm3UfXfS8eQjRFgs1T4undPN7irVa1WjpWEMLUaPA8mv6DWtVYXw1boaTc1HfatiASaKVH62cVtTcS",
+   "slot": 477480116,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "26fkXumYLShL57zeenwnYmcYMo6Q2aCRc9duGReU6VZXnwZDqMFoh8wuMQDAcqW2yye9oLnZyGZeK26JmcWYZmgr",
+   "slot": 477480117,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2o9UD4JDd9tcWEkyva3g3fNQX2ciVFhbgTMg2dtVR7d6sqyVRYMUn8exgMvpcGnFniosWggcHrPvLeMEoDEQMv9K",
+   "slot": 477480117,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "CsL1ymJUxRREQjAzLE3u6kJYLJc38QSnuF3yy3ASSLZo8iT7DMAoWmqXjpMyRXGscvihfYqyXXjqcWQZ37KnNMf",
+   "slot": 477480117,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5iHm364G5WyoLeEnVj8idDg1GuSqCYDSRRvgJmJJS5eC5csCTSGy1QXftHAaq4vRCqsS2jdDaunqaacvuoRubXk2",
+   "slot": 477480117,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "s1BwFqomY2vZMhx67v1tvBbds1NbFYDgrj5xfBGpgvkuyTjZfDCKmyt7DVGh1xMVACpyN7xBuACftaWoVSGUjwN",
+   "slot": 477480117,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2op8zeqUiMecKWmCcuMG3jtEjudKpdPvSQ7HamEsvRM2eUBfdE6UATzLGtVUAAzMJuuKqB3ksWSuci69nVFGPUCc",
+   "slot": 477480119,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3BzX6nKg5x5ELX4YxEPRdprec5czSe2vfkHP6joS88pNSQZcfwNtkvqaMwiTu8qKcHAJrS6ZRHT2HTuFt6RDsU59",
+   "slot": 477480119,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "X3kBHYPmBnLUdZJX8oW4hKdKh8jVehDKA39ixem91KSvHtqn4oWKUCAh1ai4R1RLBWw8oGzPjchYo9EmjJMFmdY",
+   "slot": 477482114,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4iRZVkoCN9rY3EnS5N9ysaujbceJ8VdBa3K4Wo4MBjhjBE6rZ2HsAARTmt1bq6X9yB5JjpE8fcynUocKUjSvq2eN",
+   "slot": 477482115,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "46FymS85zKfZmnTYQF7uL7V3GrGhAx7A88C8GUFK8V5mP3e7yfstD1YFFmpmiteUjBRPDptieS2heeGj9jS6nSTg",
+   "slot": 477482115,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4mrnrQaej9s2YzWpturaey4d2WEkTDEujwK2ktX5yTdqVbkB4pb8p83Zz1DB1hMEjy3hNe9kMPjtQZZgRwqAeFre",
+   "slot": 477482115,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4obTyXPu3T5uGfJidBrNCdKFCsuVGV2Av3d1JkUGv6o6bzx2vHVXC4hN17mrVNb4GDcTAnToqunC9vr4rPA9aVu3",
+   "slot": 477482115,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2ftHP3UHE6EbvYPQniZpusjQQmz6oRqy7qZyUmJuoxnRHDQg6tPqRM92aBnb1mPi5NnaYnSFhbiLB8nqJXimMqk5",
+   "slot": 477484110,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "r16AhyUgYf4tyER4ZZf64zb4gPEsvhrUzoTiGRWoZn8xjTuMuXNc3qaJ5kx3qzUBnvGPifEmGGWEnS91dM82tWq",
+   "slot": 477484110,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5arUQuH1ipyRreJPEihE2GmBHQnQcKm3qmu4px4m1num23HeevxSXjeUFpcRAncSZZhiyCaPC7uDs6sq87EzhbQT",
+   "slot": 477484110,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3P9du3oncwF4qBqEVJ8qh9YUZwAAajYvGJ4d4oyhXQKsDxvPfkuafg4UdZ3WhmK1pggDCRAuraB91yrnRNrPnbTQ",
+   "slot": 477484110,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4oYrgXdwxYTN9RqvJ7VrYtFHnTFd3TLAu2fVUBAMDgtZYqFqp6d4aDejWFfARPnS4G5NPDs8QqQ82upJRMJKayYx",
+   "slot": 477484110,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3nbuvVSedXE49vkxPwcphVLLrEZn9nGuM5BEvUW5VZ4vAZj5NSjgNGaH3dMnKqCJt74jjT2KVXwZJgkTXMLf8qgT",
+   "slot": 477484112,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2jBViqpYvQGcJHyoSqHgFZwQKpYwcFMaXFi2PDG63jww9Rd4gjVvRmpfF3VBNZUjp4RdQJaPP88T4jXUsTwKxKa8",
+   "slot": 477484113,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "28o6wku2yG6PeHYCQSZXZYHdz7GyRy8hvqDX1AarYxfytD2MRX9dKRHJfS1mtdvSN4MQQ96iGYrqCbUkQ8dnsY2L",
+   "slot": 477484113,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "idyxCB9MCwKp95qU7B85utM8GS3VBefM5K5ehG1o5HkXJcV8kDd8pd43houh55jiUj53i2SMkqWokL4bX9Ysc4s",
+   "slot": 477484114,
+   "src": "A"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "idyxCB9MCwKp95qU7B85utM8GS3VBefM5K5ehG1o5HkXJcV8kDd8pd43houh55jiUj53i2SMkqWokL4bX9Ysc4s",
+   "slot": 477484114,
+   "src": "A"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "idyxCB9MCwKp95qU7B85utM8GS3VBefM5K5ehG1o5HkXJcV8kDd8pd43houh55jiUj53i2SMkqWokL4bX9Ysc4s",
+   "slot": 477484114,
+   "src": "A"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "idyxCB9MCwKp95qU7B85utM8GS3VBefM5K5ehG1o5HkXJcV8kDd8pd43houh55jiUj53i2SMkqWokL4bX9Ysc4s",
+   "slot": 477484114,
+   "src": "A"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "idyxCB9MCwKp95qU7B85utM8GS3VBefM5K5ehG1o5HkXJcV8kDd8pd43houh55jiUj53i2SMkqWokL4bX9Ysc4s",
+   "slot": 477484114,
+   "src": "A"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "idyxCB9MCwKp95qU7B85utM8GS3VBefM5K5ehG1o5HkXJcV8kDd8pd43houh55jiUj53i2SMkqWokL4bX9Ysc4s",
+   "slot": 477484114,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "idyxCB9MCwKp95qU7B85utM8GS3VBefM5K5ehG1o5HkXJcV8kDd8pd43houh55jiUj53i2SMkqWokL4bX9Ysc4s",
+   "slot": 477484114,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "idyxCB9MCwKp95qU7B85utM8GS3VBefM5K5ehG1o5HkXJcV8kDd8pd43houh55jiUj53i2SMkqWokL4bX9Ysc4s",
+   "slot": 477484114,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "idyxCB9MCwKp95qU7B85utM8GS3VBefM5K5ehG1o5HkXJcV8kDd8pd43houh55jiUj53i2SMkqWokL4bX9Ysc4s",
+   "slot": 477484114,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "idyxCB9MCwKp95qU7B85utM8GS3VBefM5K5ehG1o5HkXJcV8kDd8pd43houh55jiUj53i2SMkqWokL4bX9Ysc4s",
+   "slot": 477484114,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "idyxCB9MCwKp95qU7B85utM8GS3VBefM5K5ehG1o5HkXJcV8kDd8pd43houh55jiUj53i2SMkqWokL4bX9Ysc4s",
+   "slot": 477484114,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "idyxCB9MCwKp95qU7B85utM8GS3VBefM5K5ehG1o5HkXJcV8kDd8pd43houh55jiUj53i2SMkqWokL4bX9Ysc4s",
+   "slot": 477484114,
+   "src": "A"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4jBFmhv49DTFJrZBr5SPt7e3tPkTeQRdxo4geEhNbJU1PVeuSayGwsDFSUj61Rhk49an5EQ8cxvTpe34ZdQwD6tm",
+   "slot": 477484116,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4aQviqLwym1FFCS5n7PXinz3vcnAS2tVg18Neiaac3w7QpStEva1yb4QUwnav7TtomGxRA6FnHKn6nv1uk9N6DRE",
+   "slot": 477484116,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "9B97gvNqFQJ2WXJB8vhWyUj3JuHeeCvZ5uULpVD1A4LJLuFPizpYMbVGWuLHG5CsrWxWkgip1oV7QY1NVpQN4PA",
+   "slot": 477484117,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3yXBVLXhstiCWbstQzbv5bEFhY5LtHUfZDEm86qREYwSxTo1eZHdDNokYApKc7GinkuaLAN6U51ktdnKyFBVcE6U",
+   "slot": 477484117,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "62uuBhMDszVx1a7BPALyPjo5byyNEYYhxkxL7dUkAjcwLG9XNbtoKGUUDu4KhkwdU7gvXcWmRqr5m9wzvokE2Q9a",
+   "slot": 477484117,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3nUqrb7SasR6RENCB4YeLGB2h8Tq9gwgbbpihT7NpSsYXBNqY1mP1bRhS4TYKCze9G2gYKVnaJZ1aG6UzvgPWQpW",
+   "slot": 477484117,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5kZnZUBLoqYavSaK3sdf5udg37VfYNzrFDabLvZ6RAyqEWrfoPYim6qkPzJ4b1SAMJ2HMCG7CmFKeMDJTS9wDe6m",
+   "slot": 477486111,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "7xKn4oXXrjnUsLP8WWAA1cAaEbQXkgoR248Bku67VyPogQUfFtTihxtrCmexjXi5XTYt9XR5AKdi5DduhbfVeg4",
+   "slot": 477486111,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2BkbvD8zjHsq9Mb3fZ7WVQNcr7dwMfi3swYNgaFMBaF2dVMesfuSjNpm8fYXjkEEpCziZswckzNBH629Qjiv3jbg",
+   "slot": 477486111,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2kXdn4GoFLY6ZLCQDSzNgXyYL8H5DHHEqzsrDsaQUrKLJ9hu5KoTzDNRgTDioyLGPw1YiE8DzYk6SJd6qDUnuAz8",
+   "slot": 477486112,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5W73biU8oJw4evQfUX4Amwg1su1VGFLf6Z7CtWeq1KZey59Hg7pBdgUb1UQhD8hwmhekurH1KCrbwZ7fLGV1ixzy",
+   "slot": 477486114,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "cat": "N5",
+   "sig": "2yyT5ZqhW7Myb397uVzSxGQeMmro1HpyM4SuxkmAKApLxQzNERJkYM654Rs9vj2JNMq8HUE2PNpZfqQrfgkuwLPG",
+   "slot": 477486115,
+   "src": "A",
+   "trade_events": 1,
+   "trade_ix": 0,
+   "truncated": false,
+   "why": "events != trade instructions"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "95Px6fY8nQ7mUQarNGELNwSsvGxt7tarJDgiN693Qfzjsg5Nd7cpmxaCe2wG8uoxHHBhxzX5yWUUNZF5hcqn9Xs",
+   "slot": 477486117,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2c6DQj3ue1dDB6Scv7US5tJS5q4XviTMjqh5UuzEvRp4feCmGGmXbL8LB25kihVPRwoY4gVcFAAH1PnAKdEB7f15",
+   "slot": 477486118,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3ipNJXb1ufZUqc3wcopWUeKMAxHWGGh7gZjuRDTkJoh5j21ecXnYESHytd2VVeJYG92EQRgvQMeXT8GBcGPWh43V",
+   "slot": 477486118,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4daQ5n9VKxQRC5YjH9KtE97f5nkoBbYFCcWpU3sNcQZFNDmvxwAkMhcrZQvvAqAFDqBsGJhZgnccP6spEJ7ziC5Y",
+   "slot": 477490106,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2NgamCBfyPtjRnLD6NxFdgrWjFsw7au16JECVi3vMBy9Rgps6jfrrZWgmaEdCZRHco4Jg2J3KXZrVQ8LLctBDZ9Y",
+   "slot": 477490106,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2DZ9mPFR6JtRd8bbPnZurBTKJkYFTmAtTcBAiWGLaqzpjAs7vgr8bMbL7hgAkvSqf3Hu17FnaxAPfkwvHjYyCihW",
+   "slot": 477490106,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3JG9gd2ecg5pZbjUBptbcTTcRF4f8NMymmeivNga2xvtyUfT3yhJm1LivS6QpUpvx35CbPHoKSHwcD8ibq9RQxvj",
+   "slot": 477490108,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4ER7KGrdnPSWQiZUwa2ytEPCSnUjzBkokuP2FrofS9dcwF4FjFzDCQn65hn1QMN59yWz2EqVcXFjiCz5g8Z1uP7t",
+   "slot": 477490111,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5zjE1izPuwUUTpjkQBg4vjKpM8PZ6KrwqZ1HffMLioF1pfp9xvxVjLqKQLF4cmGNgjan7YGDt4Ere2JDwSAduFbU",
+   "slot": 477490111,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3WTmbGwyDn6iJiodn5JrbF5vtPvfsCoKkzdCPc6yR174pemDvp3NwGh4K423AZqVf3VnSyGxy1YeTuFSBzpRXDoT",
+   "slot": 477490111,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2kd5UXeQEfUUwgZ1cEajxbRq3SseArGz3XnXUENcnafKELNKbMb3UYkGH2zxuMMGpybzMudy18n39z2Zso9RdsiG",
+   "slot": 477490113,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3RjZXfUtom9utA8tZeYSf8RjSwvjtz9LRVcHTzs7Wau9MWYQNWkHMkMPBEvpiTyke5G5YG4knpWKCun985xJhFq5",
+   "slot": 477494107,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "ivAFgKEwTj5sP3YVeSo2xK9LDzSXJU3SuPCAg8ZqWa4ZE6qKowYrsYxkoij18QDtxcGd4dQzTvEdcf6LQXc6SoV",
+   "slot": 477494111,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "ZoYCiajebiBXpsDE3R7FgetfGaiAwh8oe2wZz4fvxn7DhAHQCD13jscmpeyi17AuzzD8PXgmsDJe3SvMH13RZtK",
+   "slot": 477494112,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4wZDVGsc752MR8LMGywLCJwwciHtEwK1exH1D6NRDQQpFidoUDpsFPGjt9QxXTH5uyYUXUsEKQwQ5tCritHadPzW",
+   "slot": 477494112,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "32tpiCiP9nHvG6PxhsmEw2YUyxCBYKv7QoqnkDph6cZFyUQmx1DjuGBZ79T9kQ4Jrvmu36hyZG2hPAqMNNYJNL9U",
+   "slot": 477496107,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5AhYrYdsjHC2PKTvTx1ZGKefLDEmDh6GM4vFGyRXDEAyZD1e6x9VVHgKg9JdVgMtgBGTpEc1zbAhkqhiMKPBoBVy",
+   "slot": 477496107,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5fYoudAn1mSngvAd9bBHQ5V2MvgFNGiSTvz65NineL5m8Wm8pTbzpWW1THiL33NmzLgTKVMoJ3sPFyK13u7xEL5u",
+   "slot": 477496107,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4P2ApKRy9kEVNshm7JhtkCknZM5TGuShMjndodJUFWMgCNv21LaAJ8hPNh3JY1SRuAdemUPas1NGNFtrbkAzVDcT",
+   "slot": 477496109,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "44Njf4BgrLnpAhnfzJgVkD2EsxTNGXgKMTpBzBFhPR4HxFNQqAGYAagxgpJxPYDLrhn2paBaLzCAMK8tPxQ6eRwu",
+   "slot": 477496110,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "D6R7GmZSxFCTjkKDEVk1jPGmMeWDLwjhVn41YWffCd1zV5Twz7tngoQg2GfQ2ZxZ8AHaq8VsUXvDn5xwUpHcKue",
+   "slot": 477496111,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3zS9WCvekAb3Vc9APhQWB4Vqmtf23ZM1bYE3qVDdVh1vdRETb7xRrjteQ9dsnv79GyUS1p9T1NnXddkMRTLXJn8y",
+   "slot": 477498101,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "jAz67kRrewcQwbPHMMNstbCDqzJxVr1rFLKsDbJ8gw5Xj7xf3DkiHUrqxy43rPHAyi6W6apmWBv8TpSFzd5cfnB",
+   "slot": 477498103,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "VC9rJecUhqP1DFLfbbB3i4jvfsjKMv5BJGysvJp7QMUzqKJaXzZ7r7PRWqA8b8auZXDC8cCxzpzhdDu7VzJs27A",
+   "slot": 477498105,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "AXaJyAiZxDWNVmAoSPFbi87GuLchHU4yDqn5HJhGLoKG6evfBHyJXk9cuz8yDBCjouEqSJvHiPUiTrwHAmVxNXh",
+   "slot": 477498105,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "buiRoX74dxQhELmceyx7QpRdgyQt4HKTrj1NpbRUXYYa977heowZecVyD4ZvFMUgUJwMJgbwUD1icJvuxzMoSau",
+   "slot": 477498107,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 1,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 1,
+   "sig": "5PrFWeuujeSoJ6eMGeAe5Vyfii6UNpGpeMUG2KLLK6qPsDQVaAEVrLespoEiqJBk7aGQGG5N3k8ip5hdAP72Wwqx",
+   "slot": 477498108,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "cat": "N5",
+   "sig": "5wn6dAiS6XpUvxAesqJyXFoyHEmcnrnRU9V3gmmgUSF8etHLSNieSpn1BDjDKUy8cc5sisTweiAfREiNJ1jowdJF",
+   "slot": 477498108,
+   "src": "A",
+   "trade_events": 1,
+   "trade_ix": 0,
+   "truncated": false,
+   "why": "events != trade instructions"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3i3yh9zuhA8YofvrTkEAsKS4xDd3XaTufYknSLmnQgCQbHj6rNGzPyKEshbisozxrMeBGBFxnujQR8VdqfPbPGr8",
+   "slot": 477498110,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4x8jGzUf5XiM6bhM5qAVaD9gbSMnbVMF3wDB1VKtmyCbpR2SaQ4J1vdS4eAwVQzwXSfWfmubBVZ2CrKWWtSTCMTW",
+   "slot": 477498110,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "ahYZx6vMYgW8m3BW6peyS4wphQ9oY9yszG4bff7D2H3iuzfLWPko3rU15hVT9oYCwTnyncbzBqS9kxLnk1LaUMU",
+   "slot": 477498110,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4M3QVFKWCEtRFqeVAxkN4ro9QJBPgXVQQMeiF4WWgoJv6RuJKRx3E9jzpUuQCsaA2PPyf9gmQnGfiA362dAUc3GF",
+   "slot": 477500100,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "23Q3hxv3MANFh6dZnWGqGaUPJco72skq8kdeozecqvo4cEaqJQriuUGgALyUmNCxq83ce7Fqb4F4p4B45MutX97q",
+   "slot": 477500100,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4sDRzzATYia4jPdHF7ThpDS26N7jqF5XLYhiYAPvwCJF5T8MsoVcVu5qp3enfZdPLqqyVXcPFxqy5iEUdhD5Szwb",
+   "slot": 477500103,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "VWKj3ChnJrZ4yKu8HYP2Uya71qFdAUL1BgoozPhLXoACtTDkVXgmLdP8xKS8RWf4VcMwgHXPFW5dq8gaD8sRWF6",
+   "slot": 477500105,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5aKdaCyN8Q5SNN2qeef6rKAAmdAwPMEVP2R4v1zWx8y8t1m5WTTZCSqoxWpZVzdeNUfDNqhHRtTioowfQfdGXto",
+   "slot": 477500105,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5aLW1L4Q3FeUeArpJdHxE2n79ML4xzswkZ6rJqgUZyLxQo8rLukJAUXsKAQwHSoGT2961DCMmK7VGMnJojTnb7wT",
+   "slot": 477500106,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3jY69S5fjGP5Ycvfma9yy1XQFHU9qsENcWm3WG4e41yiUyRzbwGHDwB6eyAXtc1EvqHNgE7cpwjyKTGEsgGVNfss",
+   "slot": 477502099,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4S8WzdsTG6VPX8ztfKDVeN9m7ijz3swdxqKDeZiha66msUJ96PtrpF5FJZQqxF4hkrWAegmGL9LeFfvEERw4ScbA",
+   "slot": 477502102,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2Kxr5yyMhjv1toHzpdGCWbdDmowW4Z8F8mvGn1faa4ArJR6ryCPydzrnZ88cPuRCnaYjMutLD6nm86Gs2vB6FnF3",
+   "slot": 477502103,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2YbEF6H4oN2RYyMt4N6J6qp5LMpRE31YMmHMiCnfAKG1zQJvXJCoxSsSeHcqYKRuayuXspeduqDSERoBj97eKeqG",
+   "slot": 477502103,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3jzuwAMgjFBVwDPXp6NMCoieFMsQ6yANANiNg4QYzR5YA1k9vkLrqvRAjJKxnuaXBmbSi4YmRVe7m2SJVwNFyMux",
+   "slot": 477502104,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "529fnaHyy1sts6MjNnbsmuPe7N9C4MNXbp3W21rZSXsBomHaaPfTMHTDEXZiHzYfqQDdTapfSAUDwYLe6tzPDhQH",
+   "slot": 477502107,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "BzkmiPMqBLBSpgF7QgKq6dzvkBWtDxDNK1Fa3vuzUkPQqdH8azBb29PbHJD2knD6AuKsei2shUwfpBKVx68symM",
+   "slot": 477502107,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "8MGG5HLiiiffeLknekxPpFg8Nit1ZhgLim2BvHJBZzXn4zq96JZqw4ciE44rdbALfG7J18LdLh85Jzt8aNBukLB",
+   "slot": 477502107,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "6j3oHwE3JLobvDooWvm9x6Uiks3oycTgjmvisEv8t9ZXbuH2Y1tBLWReocrGbLjFZGPtWD8SEsXjE2T2c11Bx7V",
+   "slot": 477504098,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3EHX67P8f1Yh3ezu7XE9wTPTz5KYdPipFPDzWavzFShkypQNFRyfQRZ4dtv5dCotVRQayMQDcQVWsxi4YVjsH32g",
+   "slot": 477504098,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "F4xVtjxT7ETfc2w69RA3Z6maSkbTyMC9J9KZFLkUFWarSsSb6jZfB6ZFmr2StmftuVyfvm73cZ44PseMa8LqD5X",
+   "slot": 477504098,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4KPcvR5uWyRpNyARVndSYEUmcr2i4C85dkRBE6wvWHQ81U3iL11wnR9K8RFQ3JZcWAu7xUu56rLc84oQ9wxEaiG7",
+   "slot": 477504104,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4gkye5gutdAHzkZ3SEGK3cBkRt38Dp9HVuEG9UeNAhiYrqWrZCgWF43x4iuoa4F1enAVcA3TXGYxmZtBPmzH8hp3",
+   "slot": 477504104,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3qBn3pdN8fNAgpYCApFfVRq7cWsHSNSbx8DEkDhH7YavAwpRA9nq3shuiWFWm5D9DpYdwVpszV1uAdyGyFTf3kxP",
+   "slot": 477504104,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "cat": "N5",
+   "sig": "4oosgX583AeMCDt8FDtA28qEmu7c4m5nHbewo5ez3i5EXGvrjdeqJu5DmV23UiT5cLrg99w8uDYAeJXX2YBpze32",
+   "slot": 477504106,
+   "src": "A",
+   "trade_events": 1,
+   "trade_ix": 0,
+   "truncated": false,
+   "why": "events != trade instructions"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "ZXbrdFyr6cLouo8H1MuGPL9JZR3hmDf3T3eLLwRp3fQeobki7YQFR2bCGH4V327beyGWthrsaoaEQpShTrxFrnk",
+   "slot": 477504106,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3VkNA1zwx56ramf7sM4QLX7tQqkjSjh9gsiSuxKz7p4ur75raTJy4aSrjUeiusgvDK29odgAjrAAmVTuuVVZzAFv",
+   "slot": 477506097,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2cS5J7ksCDPo2FR2faLx2Kkjqkm2U5fwc9WftFbR4eBzoUDKgd1pFeSSEfgMT8SmtdZXA6mrKWZKMLzs1A3PV1tu",
+   "slot": 477506098,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "56iyKX6ChbaV4eG8PnSdhsYQwaieDxYYJxjWvk6BVkTZCFEXky3KCn76QSFtXxzsU4pKbAzovZDMeJ4mY4PpHvcr",
+   "slot": 477506099,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "cSYPNn8WYw4xNob8gpB27vJuMMLqGrRsjjQ3edppkf8mADzkhv1MqrdfTcfWGRWjXVm4SZfwtRnWEeY7cJL43Mi",
+   "slot": 477506099,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5SuQGrPpuco87ua4PFMzdyaw9XoLFQ79vh39VeeErhJrwPep4s1hdUrbgBWAJqYXy44pB7Zsk7S3BGH64JtbNpwZ",
+   "slot": 477506103,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4J6oozPVPwWKJiwBf2a59vQ7g3kfaVvCxSnrR6ztVThxqymG8xX7Ad5M8C4RX6RrhRp6Qr3cjTTPdCgKfmL46kKA",
+   "slot": 477506103,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "jnrUdcnbBEVP6FGPA5CXYGExXDgz6W6kChVteTeLtwY4wiL9ZpnbE8Bj2h4tGqLE1AiotJd3HoZhQRBfpz4g5pb",
+   "slot": 477506104,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "3uGhinuSZWsXwtHkidbPe1YU6y2pVhWWyD8eenSWqTHiukoNSq5uxFSJPTh9AWd2hTw8ULxJ9VGPCk3UG2eq3iA5",
+   "slot": 477506104,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "eyMFtjxoR3HWpe2QRehTHVPzs98Vg5ENCGxYpTSV7mtiQgNBz26eYgVXgD1auE68aYj6zc1xEYijZEYmkXEP7Bm",
+   "slot": 477510093,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "cat": "N5",
+   "sig": "5ZmRaP82VqLMwY9yvoCZ9t9JMNQV5hdAS5WSWsrh4YyjbH5f2TUN6vrXTkSzQtoVugUQgSpsqLHm26wsL97Jcynu",
+   "slot": 477510093,
+   "src": "A",
+   "trade_events": 1,
+   "trade_ix": 0,
+   "truncated": false,
+   "why": "events != trade instructions"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "5NDs5R2zGxKx1G3fZ4ov9gQteUZWiCoSu63sbkaaC5X1NhH3ovyTg81xWJYaVxkNZZ8JJeekBXeMCNXVNzu1Bv8g",
+   "slot": 477510097,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "cat": "N5",
+   "sig": "4fKf4AhBVpCbyQ8XBXJWLPvebgSjTU4KSPPLVNkuEpSy6zs6FCmpQKLrU3REhG1v1Ve6pNAjoTFQMH1Y4e8oT4Rb",
+   "slot": 477510100,
+   "src": "A",
+   "trade_events": 1,
+   "trade_ix": 0,
+   "truncated": false,
+   "why": "events != trade instructions"
+  },
+  {
+   "cat": "N5",
+   "sig": "5tmvMWY9FtTfSF5YK1sqZfwWjLAMBRefaT6JyBdZvFWxvmVjkBTFBGjm2GtktgP4jpnDetjEQyRzkWQqJV9fHJhz",
+   "slot": 477512094,
+   "src": "A",
+   "trade_events": 1,
+   "trade_ix": 0,
+   "truncated": false,
+   "why": "events != trade instructions"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N2",
+   "disc": "83a3d1707b8569eb",
+   "len": 121,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "cat": "N4",
+   "disc": "228edb706d368517",
+   "len": 9,
+   "program": "pump_fees",
+   "sig": "5A6t33FpwUZwWbHR4fwAbBALCjjPsr3j1JhsjKfDkefuS5XPiKMyDtcM3VUgbr9seoYkpMwv92WpRph1rk5ZMrKq",
+   "slot": 477514092,
+   "src": "A"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "2sAT4b4sHa8VbPQFa8DoZLge2LgFZvQyhPCsaYLvEkdAPNL7nPLTDZE6vZTH6bZHhB6881hFw89X2J2A7abo2Kur",
+   "slot": 477514095,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  },
+  {
+   "capped_log_events": 2,
+   "cat": "N5",
+   "explained_by_cap": true,
+   "frozen_rows": 0,
+   "indep_log_trade_events": 2,
+   "sig": "4tPiDNWUqVNRf7ZetE1CqpovqC9oNe9yQUDXS9NvEdQvTh6avcrBq23nT1mjyXqbzgBh2AQvNNNze612Jk72mgxg",
+   "slot": 477516093,
+   "src": "A",
+   "why": "records_from_logs row count differs"
+  }
+ ],
+ "nondecode_by_cat": {
+  "N2": 14,
+  "N4": 14,
+  "N5": 143
+ },
+ "nontrade": {
+  "pump.CompletePumpAmmMigrationEvent|log": {
+   "equal": 40,
+   "frozen_none": 0,
+   "in_migrate_tx": 40,
+   "total": 40,
+   "value_unmatched": 0
+  },
+  "pump.CreateEvent|log": {
+   "equal": 40,
+   "frozen_none": 0,
+   "in_migrate_tx": 0,
+   "total": 40,
+   "value_unmatched": 0
+  },
+  "pump.SweepBondingCurveFeeEvent|log": {
+   "equal": 208,
+   "frozen_none": 0,
+   "in_migrate_tx": 0,
+   "total": 208,
+   "value_unmatched": 0
+  },
+  "pump_amm.BoostBuyAndBurnEvent|log": {
+   "equal": 6,
+   "frozen_none": 0,
+   "in_migrate_tx": 0,
+   "total": 6,
+   "value_unmatched": 0
+  },
+  "pump_amm.CreatePoolEvent|log": {
+   "equal": 42,
+   "frozen_none": 0,
+   "in_migrate_tx": 40,
+   "total": 42,
+   "value_unmatched": 0
+  },
+  "pump_amm.InitBoostEvent|log": {
+   "equal": 21,
+   "frozen_none": 0,
+   "in_migrate_tx": 21,
+   "total": 21,
+   "value_unmatched": 0
+  },
+  "pump_amm.SweepPoolFeeEvent|log": {
+   "equal": 74,
+   "frozen_none": 0,
+   "in_migrate_tx": 0,
+   "total": 74,
+   "value_unmatched": 0
+  }
+ },
+ "pump_idl_used": "main",
+ "read_events": {
+  "pump.CompletePumpAmmMigrationEvent": 40,
+  "pump.CreateEvent": 40,
+  "pump.SweepBondingCurveFeeEvent": 208,
+  "pump.TradeEvent": 3033,
+  "pump_amm.BoostBuyAndBurnEvent": 6,
+  "pump_amm.BuyEvent": 4615,
+  "pump_amm.CreatePoolEvent": 42,
+  "pump_amm.InitBoostEvent": 21,
+  "pump_amm.SellEvent": 4454,
+  "pump_amm.SweepPoolFeeEvent": 74
+ },
+ "refused": {
+  "pump_amm.BuyEvent|sol_lamports > cap": 135,
+  "pump_amm.SellEvent|sol_lamports > cap": 137
+ },
+ "refused_quote": {
+  "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa": 34,
+  "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os": 34,
+  "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu": 62,
+  "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz": 24,
+  "6fP2nGvmgCj8fF3KCR9KicxSckwg9nYPpJ7cMFvwZxq": 6,
+  "CFBtb4RmcX3aW4erwMv72F6tzM88LT14qi6XmkiU9p9g": 1,
+  "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs": 14,
+  "FqqWJm3Eapq21cHeWcWMhiocCL7ysKm2bP4bQSinmoon": 1,
+  "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2": 24,
+  "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD": 72
+ },
+ "refused_rows": [
+  {
+   "amount": 919263131824379,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "3AX2C88oZhy6uNd5776S1Ak6egPH4Wie8ZfTxYXcaaGhrwXg7NbQGxy54vG7txiUPb41bSfn1r61CUiemY6onW1d",
+   "slot": 477470120,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 923852636863377,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "3AX2C88oZhy6uNd5776S1Ak6egPH4Wie8ZfTxYXcaaGhrwXg7NbQGxy54vG7txiUPb41bSfn1r61CUiemY6onW1d",
+   "slot": 477470120,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 541245268171528,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "2gzKNasDbhCE3Q2e2JyiH7yNoXcH8vLtgvULJoaTaExGiZuvHdkNkFuvkJCpJx1tNvRETAmG4drnWCjRoGCa2DVa",
+   "slot": 477470120,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 543543197198264,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "2gzKNasDbhCE3Q2e2JyiH7yNoXcH8vLtgvULJoaTaExGiZuvHdkNkFuvkJCpJx1tNvRETAmG4drnWCjRoGCa2DVa",
+   "slot": 477470120,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 680295026176399,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "6fP2nGvmgCj8fF3KCR9KicxSckwg9nYPpJ7cMFvwZxq"
+   ],
+   "sig": "5ovvkMsjn327kR1vT5xvwkptC48ivfyCu8MqhvD53wgwS3NEsiQA2m8ASQZ7TGMM1J8AYBtn2KXHjGtWHd6RkykK",
+   "slot": 477470120,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 683184154351932,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "6fP2nGvmgCj8fF3KCR9KicxSckwg9nYPpJ7cMFvwZxq"
+   ],
+   "sig": "5ovvkMsjn327kR1vT5xvwkptC48ivfyCu8MqhvD53wgwS3NEsiQA2m8ASQZ7TGMM1J8AYBtn2KXHjGtWHd6RkykK",
+   "slot": 477470120,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1154085449095251,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "6fP2nGvmgCj8fF3KCR9KicxSckwg9nYPpJ7cMFvwZxq"
+   ],
+   "sig": "4w9zjghu94YbrrWwZqGt28Tu7L7CrKYZWpkBnpmdKgyWZRNDs7wHsb2cCrGRkZeeLoRm9F9ushNzwAr4MVrH4PDV",
+   "slot": 477470121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1159851665412701,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "6fP2nGvmgCj8fF3KCR9KicxSckwg9nYPpJ7cMFvwZxq"
+   ],
+   "sig": "4w9zjghu94YbrrWwZqGt28Tu7L7CrKYZWpkBnpmdKgyWZRNDs7wHsb2cCrGRkZeeLoRm9F9ushNzwAr4MVrH4PDV",
+   "slot": 477470121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 680337283753092,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "6fP2nGvmgCj8fF3KCR9KicxSckwg9nYPpJ7cMFvwZxq"
+   ],
+   "sig": "575jVAhu35hgS5jpsMJmwxhEhMCHSqARYCS9tawjHpPgQGVzUs5kPEcNrbQspvdrrNyqpqFJek68WRkaZhVvyqy5",
+   "slot": 477470121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 683226604917493,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "6fP2nGvmgCj8fF3KCR9KicxSckwg9nYPpJ7cMFvwZxq"
+   ],
+   "sig": "575jVAhu35hgS5jpsMJmwxhEhMCHSqARYCS9tawjHpPgQGVzUs5kPEcNrbQspvdrrNyqpqFJek68WRkaZhVvyqy5",
+   "slot": 477470121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 541076050301832,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "3jB5WomworYm3YpvgYk6o2H51AHdKWSffr9MUZw9qbhZZweH3GLtC63QypZctaBJuBuzExgiF2Q86eX4TWq6srWo",
+   "slot": 477470125,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 543373290469307,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "3jB5WomworYm3YpvgYk6o2H51AHdKWSffr9MUZw9qbhZZweH3GLtC63QypZctaBJuBuzExgiF2Q86eX4TWq6srWo",
+   "slot": 477470125,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 918856718440039,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "4ssSjdmu7uhZcpojNhH3mqXnZccs8y5rfGaMfd2mGjpHL6LREXvrei3FTzpfkuXMXZfSvtYq2WvF3bByLMY6HTfT",
+   "slot": 477470125,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 923444051269956,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "4ssSjdmu7uhZcpojNhH3mqXnZccs8y5rfGaMfd2mGjpHL6LREXvrei3FTzpfkuXMXZfSvtYq2WvF3bByLMY6HTfT",
+   "slot": 477470125,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 540938869638499,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "RfdqkJdY7zuBPQgbdav6Ccjk2E5XyJXhX6q5DaPnQ3ywDJW2U81mbM2CamLiiXBn9zogthpEcHdJ4DDPMBMpV2A",
+   "slot": 477470126,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 543235239335964,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "RfdqkJdY7zuBPQgbdav6Ccjk2E5XyJXhX6q5DaPnQ3ywDJW2U81mbM2CamLiiXBn9zogthpEcHdJ4DDPMBMpV2A",
+   "slot": 477470126,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 919093366569035,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "26mwRPDx6iVs4CKgadqUkGu74uSBdriDtAvpqMsrSDH43QqeL5aSFu2rV6pnTL3DAb8W4sKRkWkeeKefobJ4MWVi",
+   "slot": 477470128,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 923682095261963,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "26mwRPDx6iVs4CKgadqUkGu74uSBdriDtAvpqMsrSDH43QqeL5aSFu2rV6pnTL3DAb8W4sKRkWkeeKefobJ4MWVi",
+   "slot": 477470128,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 541020032939888,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "3HnovYhmdviVujckj3awDBedApbumiXpV3JXqzqUeuGAEPziC6tYoZiSLnGKjkpNXFM2L1s1ZebJbFcEGH5qQabJ",
+   "slot": 477470128,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 543316853348396,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "3HnovYhmdviVujckj3awDBedApbumiXpV3JXqzqUeuGAEPziC6tYoZiSLnGKjkpNXFM2L1s1ZebJbFcEGH5qQabJ",
+   "slot": 477470128,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 525824690450971,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "yC9Asfmrnyuo12vhCFG8Ppf9j98jfAhCUFzbbcCN3ePuz6QU7hpiNDyMic4ctPWTgeEHDa3NbpuzoHkZsrn8zNy",
+   "slot": 477472122,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 528057019707042,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "yC9Asfmrnyuo12vhCFG8Ppf9j98jfAhCUFzbbcCN3ePuz6QU7hpiNDyMic4ctPWTgeEHDa3NbpuzoHkZsrn8zNy",
+   "slot": 477472122,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 893301877245128,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "gcryiBhoTRCzuYr2RWEzibyceqCqbaPgRD7xFLvR5Ayb5HXaF3RySpTeqqkoA1Bn1uAjnxTVDBRfEXVmmDusLDQ",
+   "slot": 477472123,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 897761326506056,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "gcryiBhoTRCzuYr2RWEzibyceqCqbaPgRD7xFLvR5Ayb5HXaF3RySpTeqqkoA1Bn1uAjnxTVDBRfEXVmmDusLDQ",
+   "slot": 477472123,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1349986511314845,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "2NNuwxkYLYVwxrDaJDeBUdDQSJrfiuNpCiLdEBQWaPEUxHoYaKe99X4TjXuxGiaDV47StGAr8jtYBrXkVYrFNLpt",
+   "slot": 477472124,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1356735273448004,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "2NNuwxkYLYVwxrDaJDeBUdDQSJrfiuNpCiLdEBQWaPEUxHoYaKe99X4TjXuxGiaDV47StGAr8jtYBrXkVYrFNLpt",
+   "slot": 477472124,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 525952746324300,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "23U1xSChZLtdg6eVdGt9rScy7LnztC37Vh8dZHbA1cbWWwcwQCn96rrWVj3UCCyg3kMWmjTMA4spdL8Qvej49xNV",
+   "slot": 477472124,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 528185812273432,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "23U1xSChZLtdg6eVdGt9rScy7LnztC37Vh8dZHbA1cbWWwcwQCn96rrWVj3UCCyg3kMWmjTMA4spdL8Qvej49xNV",
+   "slot": 477472124,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 796513408451077,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "429kjV9BBufRbaXGEPAx7V4rRzopLijXhFW6UDvmpv4oprKLqZuoVKcbjJrNppkCBbpkTM3zwRtvv9CKz5YftvFs",
+   "slot": 477472124,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 799896817564799,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "429kjV9BBufRbaXGEPAx7V4rRzopLijXhFW6UDvmpv4oprKLqZuoVKcbjJrNppkCBbpkTM3zwRtvv9CKz5YftvFs",
+   "slot": 477472124,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 153713144307880,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "3c4G5zdNm64qhtY4cz2Rcnwa3UviwfYPVMdNBMByD6r6E5i1s6Ed5PFE1SPJWj5pupwHnaw4EnZSoU5bmCAsgKNn",
+   "slot": 477472126,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 154628630068632,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "3c4G5zdNm64qhtY4cz2Rcnwa3UviwfYPVMdNBMByD6r6E5i1s6Ed5PFE1SPJWj5pupwHnaw4EnZSoU5bmCAsgKNn",
+   "slot": 477472126,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 759370024628241,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "35ke2B8zR346xc9m48NViXRVPHUbseF21QAxN47KKE5wapf1HYA1NCazixWoJ6yUQQNtfGJfBAtMy8RrkhGZEbZM",
+   "slot": 477472127,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 762595363485922,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "35ke2B8zR346xc9m48NViXRVPHUbseF21QAxN47KKE5wapf1HYA1NCazixWoJ6yUQQNtfGJfBAtMy8RrkhGZEbZM",
+   "slot": 477472127,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 893221241137126,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "51c17Fvr6qiwVoUXrYAUg9s6Te3keaCpBm3FLx2ghSd2DKQJdZnvmnnMAiNqyvEa2i8XmDdxmyNDCKL4KCjngAuU",
+   "slot": 477472127,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 897680161738782,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "51c17Fvr6qiwVoUXrYAUg9s6Te3keaCpBm3FLx2ghSd2DKQJdZnvmnnMAiNqyvEa2i8XmDdxmyNDCKL4KCjngAuU",
+   "slot": 477472127,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 525944435116608,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "45HitQgZ3rKBt3jtnFsC6EM5y42172FxtBzot5LmRhssjXdrq4LfVginV8TXxMtn3UWHveddP63dGBmndY1AsqEo",
+   "slot": 477472127,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 528177412811396,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz"
+   ],
+   "sig": "45HitQgZ3rKBt3jtnFsC6EM5y42172FxtBzot5LmRhssjXdrq4LfVginV8TXxMtn3UWHveddP63dGBmndY1AsqEo",
+   "slot": 477472127,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 746801852254784,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "3FEywVTe95M78tsgyoapChxvcdAedoLwnsqfvhrV3xR5yzPJwt2ipmveZeKJUu5JBqfhqLRwcniwRNG4pMz3eAp",
+   "slot": 477474118,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 749973479318103,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "3FEywVTe95M78tsgyoapChxvcdAedoLwnsqfvhrV3xR5yzPJwt2ipmveZeKJUu5JBqfhqLRwcniwRNG4pMz3eAp",
+   "slot": 477474118,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1266671014685763,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "5yebNGRqDYvKP9g1ZpwdjAgPxoJnJLvdw2odrwLaWXNZkrdqHkJSw8uTv77cY8595Qwq3KCC4jwLNeeu5hLg5Koi",
+   "slot": 477474120,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1273001957758211,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "5yebNGRqDYvKP9g1ZpwdjAgPxoJnJLvdw2odrwLaWXNZkrdqHkJSw8uTv77cY8595Qwq3KCC4jwLNeeu5hLg5Koi",
+   "slot": 477474120,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 746777982684534,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "piJGjn8uchAdgMyu33STYJQZLZMMsYi2LhuLsevpXQCyiSPRUB3iFcn36Ha5XZixp4iGvm5RRLD3fzpwhWvqAg1",
+   "slot": 477474120,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 749949390044321,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "piJGjn8uchAdgMyu33STYJQZLZMMsYi2LhuLsevpXQCyiSPRUB3iFcn36Ha5XZixp4iGvm5RRLD3fzpwhWvqAg1",
+   "slot": 477474120,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 747210567196666,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "3SXCnkHSVEJ1aEdLZnXxXm6UR1o6jDX6yAuVtNzTt1zcHuv1VwxkQx5XRGLQcPmrL8FeB3xjdnGsm4uqUnryv2b8",
+   "slot": 477474126,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 750384582428193,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "3SXCnkHSVEJ1aEdLZnXxXm6UR1o6jDX6yAuVtNzTt1zcHuv1VwxkQx5XRGLQcPmrL8FeB3xjdnGsm4uqUnryv2b8",
+   "slot": 477474126,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 148108123381735,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "5Uz5TBHJBUh7iYssLaqBF1kBgdEcsRHC9u8N9jqBEfNgNFHguQeq4hx7khLh1kM53ngrxCjkhKusAAbsak7fj5C7",
+   "slot": 477474126,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 148990061721882,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "5Uz5TBHJBUh7iYssLaqBF1kBgdEcsRHC9u8N9jqBEfNgNFHguQeq4hx7khLh1kM53ngrxCjkhKusAAbsak7fj5C7",
+   "slot": 477474126,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1397809747921190,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5nDn8t8oykVuGDcSyCfWFipUv2u4KrHnmaS3AQvdmNdrctzi4VtLpL5ZC7Ncr4C3GZrinYJ6eVG8AmwTArPkx6Gd",
+   "slot": 477476117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1404798399280796,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5nDn8t8oykVuGDcSyCfWFipUv2u4KrHnmaS3AQvdmNdrctzi4VtLpL5ZC7Ncr4C3GZrinYJ6eVG8AmwTArPkx6Gd",
+   "slot": 477476117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 700572487015420,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "5EMp2voGXwBq25UThJU2kfvkb16YEZJasGKxEBJk3WMEfbmRAHE3oYDnwZHSQpxBodUWAD3qNAA7RqZhQCTFuPsc",
+   "slot": 477476120,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 703547692033531,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "5EMp2voGXwBq25UThJU2kfvkb16YEZJasGKxEBJk3WMEfbmRAHE3oYDnwZHSQpxBodUWAD3qNAA7RqZhQCTFuPsc",
+   "slot": 477476120,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1397737280490411,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "3vXK1FMW9wFu5pdgAbrf79MHdsd2ux77kiJWzTY3kb9khqBwdikeA35sBM3GnubTaedJuh2VNmzuHoVNeovCFcvT",
+   "slot": 477476121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1404725419323946,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "3vXK1FMW9wFu5pdgAbrf79MHdsd2ux77kiJWzTY3kb9khqBwdikeA35sBM3GnubTaedJuh2VNmzuHoVNeovCFcvT",
+   "slot": 477476121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1188405446045971,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "5v1vLp3j9jJfDNjECsbPvsXqkdhHNLNFDuAtxRn4Temq9ScFvwvPkSo9ZA8TacU8mHmDSLR6YJxTMe7h3uoGWj9N",
+   "slot": 477476121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1194343729171096,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "5v1vLp3j9jJfDNjECsbPvsXqkdhHNLNFDuAtxRn4Temq9ScFvwvPkSo9ZA8TacU8mHmDSLR6YJxTMe7h3uoGWj9N",
+   "slot": 477476121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 142895879453585,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "44PpmZMczi4kZ7nLiyWdivcFiRAg6gPGdUANmcsA14Uz5YsjWJbMt6Vf124MnofezxS81j65Lerjv8jGPEra7FF3",
+   "slot": 477476121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 143489427769559,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "44PpmZMczi4kZ7nLiyWdivcFiRAg6gPGdUANmcsA14Uz5YsjWJbMt6Vf124MnofezxS81j65Lerjv8jGPEra7FF3",
+   "slot": 477476121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 700741232282542,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "NjasEUW7UCyxJuZLrVzazvevePKTt5kuy12SyhV62tv6zHVvJmXhzNBD7GLNGzEqz6Es1tUzx6RrqgVTtmSR8Lh",
+   "slot": 477476121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 703717395180338,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "NjasEUW7UCyxJuZLrVzazvevePKTt5kuy12SyhV62tv6zHVvJmXhzNBD7GLNGzEqz6Es1tUzx6RrqgVTtmSR8Lh",
+   "slot": 477476121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 700517389671828,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "3TQvAVwPuvHiZG162jKEy13quC9RJUZYNepkkHfZZLHnKRATutJhEhXDHVaoiJTBZx1Tp7KN9aR7pWmYGPNW9dbF",
+   "slot": 477476123,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 703492181026792,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "3TQvAVwPuvHiZG162jKEy13quC9RJUZYNepkkHfZZLHnKRATutJhEhXDHVaoiJTBZx1Tp7KN9aR7pWmYGPNW9dbF",
+   "slot": 477476123,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1397402482620176,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "4tHZNaXMGEXhTeNknehGwkBoFrmKoekJXaB76E6Vgw12r48H9G4BsizwnqpLAs7Xtyz2b8kmQES5fZtjUh3R7xK5",
+   "slot": 477476125,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1404389301566437,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "4tHZNaXMGEXhTeNknehGwkBoFrmKoekJXaB76E6Vgw12r48H9G4BsizwnqpLAs7Xtyz2b8kmQES5fZtjUh3R7xK5",
+   "slot": 477476125,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1188621324070126,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "4T63SaAdJWZZcsEJuz5V8SQrxgRZ6Yr8NR1P69e2fY1dkznBZYYdDHURPEgZfE4ZhvbpxmShF4zvitGWrSya4cpm",
+   "slot": 477476125,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1194560839109506,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2"
+   ],
+   "sig": "4T63SaAdJWZZcsEJuz5V8SQrxgRZ6Yr8NR1P69e2fY1dkznBZYYdDHURPEgZfE4ZhvbpxmShF4zvitGWrSya4cpm",
+   "slot": 477476125,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 138063117382117,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "42DiZ2gvURg1f9REXWTPte5qWPL65YNmrts93SAnfecxrmJcZC3E1poNMXXg26b6wtQqWB63cTdYczN7DgAUQ3hE",
+   "slot": 477478114,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 138636579864339,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "42DiZ2gvURg1f9REXWTPte5qWPL65YNmrts93SAnfecxrmJcZC3E1poNMXXg26b6wtQqWB63cTdYczN7DgAUQ3hE",
+   "slot": 477478114,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 818710781393252,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "2wd5G1CXV7aqr8JpnQjueNhmXiSTvPLhXRT1R1cQwkuhmFoaAPPqRUUvBM3ZHJ9VkZAdYfZfpCmmM4VgaJAhtAXa",
+   "slot": 477478116,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 822188648209220,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "2wd5G1CXV7aqr8JpnQjueNhmXiSTvPLhXRT1R1cQwkuhmFoaAPPqRUUvBM3ZHJ9VkZAdYfZfpCmmM4VgaJAhtAXa",
+   "slot": 477478116,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 747474347497076,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5WBp746rYQfsLDFwV9FpJPBVKYHrz2JroY9dZ8PD471ZgGJ8hu6ehmiuEswVj6V6sNjCmAiDKBVcvbSAtcJMaa5x",
+   "slot": 477478116,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 750649413115599,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5WBp746rYQfsLDFwV9FpJPBVKYHrz2JroY9dZ8PD471ZgGJ8hu6ehmiuEswVj6V6sNjCmAiDKBVcvbSAtcJMaa5x",
+   "slot": 477478116,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1267298235329392,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "27YHS5WxibkzBpx3LLVD8zknXFRNNPzRW666sbvMaFfZBHE3j7SuALqroNvLn86wWKdEUDAB3wcTkFMQCZoeVU2F",
+   "slot": 477478116,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1273632409908752,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "27YHS5WxibkzBpx3LLVD8zknXFRNNPzRW666sbvMaFfZBHE3j7SuALqroNvLn86wWKdEUDAB3wcTkFMQCZoeVU2F",
+   "slot": 477478116,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 189922849795218,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "CFBtb4RmcX3aW4erwMv72F6tzM88LT14qi6XmkiU9p9g"
+   ],
+   "sig": "61QHj7v8Q4VyQx4LWnxAdHuoVibwrx6wbHNtxJSmowoac4BWaHTnvey6jsNAAMRzQnbXa4U78FTyeqENw5AK99Do",
+   "slot": 477478117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 747575608149245,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "gtxGQn2QMW8P26Ynu3MV4dobGPBkzPzPkYtBHYHTv9DesbqHSHf8uQzTXFuJ6bUJSUN8AwwXeK1r82Ktz2w7EeZ",
+   "slot": 477478118,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 750751212734108,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "gtxGQn2QMW8P26Ynu3MV4dobGPBkzPzPkYtBHYHTv9DesbqHSHf8uQzTXFuJ6bUJSUN8AwwXeK1r82Ktz2w7EeZ",
+   "slot": 477478118,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 818081155829632,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "5MduJYgHrWQW5pmCDpYVkxXWYJvp1m8qH9aiBquSQFZbkBcPmoCKjV58CrQG3Um3vVjJ1My8BkvnFn2qCYcZbwm8",
+   "slot": 477478118,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 821556111237473,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "5MduJYgHrWQW5pmCDpYVkxXWYJvp1m8qH9aiBquSQFZbkBcPmoCKjV58CrQG3Um3vVjJ1My8BkvnFn2qCYcZbwm8",
+   "slot": 477478118,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1267338221391102,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5hogC7SfNbwcdgJWeCkVcwbDBsmeeaXa2T3x6DGo32CdPMWhH5wCjNWJXCBao6em5P4uKnn7aEQgG8RbWypxYkDX",
+   "slot": 477478121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1273672562056533,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5hogC7SfNbwcdgJWeCkVcwbDBsmeeaXa2T3x6DGo32CdPMWhH5wCjNWJXCBao6em5P4uKnn7aEQgG8RbWypxYkDX",
+   "slot": 477478121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 818076562531338,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "48R2eUM3feYta2FDjnwBpzjLCxGCa9YU6gNz3kuBgiccntyhiNkZRGokUW1XRKPS4AeBHKCC5cr6S8M7Xs6rJkak",
+   "slot": 477478121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 821551470030076,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "48R2eUM3feYta2FDjnwBpzjLCxGCa9YU6gNz3kuBgiccntyhiNkZRGokUW1XRKPS4AeBHKCC5cr6S8M7Xs6rJkak",
+   "slot": 477478121,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 133146941939655,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "qHvxPAiDvnm3UfXfS8eQjRFgs1T4undPN7irVa1WjpWEMLUaPA8mv6DWtVYXw1boaTc1HfatiASaKVH62cVtTcS",
+   "slot": 477480116,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 133699944349430,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "qHvxPAiDvnm3UfXfS8eQjRFgs1T4undPN7irVa1WjpWEMLUaPA8mv6DWtVYXw1boaTc1HfatiASaKVH62cVtTcS",
+   "slot": 477480116,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 702265725550099,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "26fkXumYLShL57zeenwnYmcYMo6Q2aCRc9duGReU6VZXnwZDqMFoh8wuMQDAcqW2yye9oLnZyGZeK26JmcWYZmgr",
+   "slot": 477480117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 705248503986715,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "26fkXumYLShL57zeenwnYmcYMo6Q2aCRc9duGReU6VZXnwZDqMFoh8wuMQDAcqW2yye9oLnZyGZeK26JmcWYZmgr",
+   "slot": 477480117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 742713359634947,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "2o9UD4JDd9tcWEkyva3g3fNQX2ciVFhbgTMg2dtVR7d6sqyVRYMUn8exgMvpcGnFniosWggcHrPvLeMEoDEQMv9K",
+   "slot": 477480117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 745867993509416,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "2o9UD4JDd9tcWEkyva3g3fNQX2ciVFhbgTMg2dtVR7d6sqyVRYMUn8exgMvpcGnFniosWggcHrPvLeMEoDEQMv9K",
+   "slot": 477480117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 701929477763637,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "CsL1ymJUxRREQjAzLE3u6kJYLJc38QSnuF3yy3ASSLZo8iT7DMAoWmqXjpMyRXGscvihfYqyXXjqcWQZ37KnNMf",
+   "slot": 477480117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 704910205501360,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "CsL1ymJUxRREQjAzLE3u6kJYLJc38QSnuF3yy3ASSLZo8iT7DMAoWmqXjpMyRXGscvihfYqyXXjqcWQZ37KnNMf",
+   "slot": 477480117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1191048993535090,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5iHm364G5WyoLeEnVj8idDg1GuSqCYDSRRvgJmJJS5eC5csCTSGy1QXftHAaq4vRCqsS2jdDaunqaacvuoRubXk2",
+   "slot": 477480117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1197000711681672,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5iHm364G5WyoLeEnVj8idDg1GuSqCYDSRRvgJmJJS5eC5csCTSGy1QXftHAaq4vRCqsS2jdDaunqaacvuoRubXk2",
+   "slot": 477480117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1259292902329193,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "s1BwFqomY2vZMhx67v1tvBbds1NbFYDgrj5xfBGpgvkuyTjZfDCKmyt7DVGh1xMVACpyN7xBuACftaWoVSGUjwN",
+   "slot": 477480117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1265586763802264,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "s1BwFqomY2vZMhx67v1tvBbds1NbFYDgrj5xfBGpgvkuyTjZfDCKmyt7DVGh1xMVACpyN7xBuACftaWoVSGUjwN",
+   "slot": 477480117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 702105346837250,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2op8zeqUiMecKWmCcuMG3jtEjudKpdPvSQ7HamEsvRM2eUBfdE6UATzLGtVUAAzMJuuKqB3ksWSuci69nVFGPUCc",
+   "slot": 477480119,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 705087073202390,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2op8zeqUiMecKWmCcuMG3jtEjudKpdPvSQ7HamEsvRM2eUBfdE6UATzLGtVUAAzMJuuKqB3ksWSuci69nVFGPUCc",
+   "slot": 477480119,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 742264157243650,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "3BzX6nKg5x5ELX4YxEPRdprec5czSe2vfkHP6joS88pNSQZcfwNtkvqaMwiTu8qKcHAJrS6ZRHT2HTuFt6RDsU59",
+   "slot": 477480119,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 745416730780060,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "3BzX6nKg5x5ELX4YxEPRdprec5czSe2vfkHP6joS88pNSQZcfwNtkvqaMwiTu8qKcHAJrS6ZRHT2HTuFt6RDsU59",
+   "slot": 477480119,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 681481010243313,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "X3kBHYPmBnLUdZJX8oW4hKdKh8jVehDKA39ixem91KSvHtqn4oWKUCAh1ai4R1RLBWw8oGzPjchYo9EmjJMFmdY",
+   "slot": 477482114,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 684375248792136,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "X3kBHYPmBnLUdZJX8oW4hKdKh8jVehDKA39ixem91KSvHtqn4oWKUCAh1ai4R1RLBWw8oGzPjchYo9EmjJMFmdY",
+   "slot": 477482114,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 700075132696323,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "4iRZVkoCN9rY3EnS5N9ysaujbceJ8VdBa3K4Wo4MBjhjBE6rZ2HsAARTmt1bq6X9yB5JjpE8fcynUocKUjSvq2eN",
+   "slot": 477482115,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 703048807572397,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "4iRZVkoCN9rY3EnS5N9ysaujbceJ8VdBa3K4Wo4MBjhjBE6rZ2HsAARTmt1bq6X9yB5JjpE8fcynUocKUjSvq2eN",
+   "slot": 477482115,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 699753912237436,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "46FymS85zKfZmnTYQF7uL7V3GrGhAx7A88C8GUFK8V5mP3e7yfstD1YFFmpmiteUjBRPDptieS2heeGj9jS6nSTg",
+   "slot": 477482115,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 702725625469104,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "46FymS85zKfZmnTYQF7uL7V3GrGhAx7A88C8GUFK8V5mP3e7yfstD1YFFmpmiteUjBRPDptieS2heeGj9jS6nSTg",
+   "slot": 477482115,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1155937565674771,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "4mrnrQaej9s2YzWpturaey4d2WEkTDEujwK2ktX5yTdqVbkB4pb8p83Zz1DB1hMEjy3hNe9kMPjtQZZgRwqAeFre",
+   "slot": 477482115,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1161712792050790,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "4mrnrQaej9s2YzWpturaey4d2WEkTDEujwK2ktX5yTdqVbkB4pb8p83Zz1DB1hMEjy3hNe9kMPjtQZZgRwqAeFre",
+   "slot": 477482115,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 681679580953905,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "4obTyXPu3T5uGfJidBrNCdKFCsuVGV2Av3d1JkUGv6o6bzx2vHVXC4hN17mrVNb4GDcTAnToqunC9vr4rPA9aVu3",
+   "slot": 477482115,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 684574961182797,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "4obTyXPu3T5uGfJidBrNCdKFCsuVGV2Av3d1JkUGv6o6bzx2vHVXC4hN17mrVNb4GDcTAnToqunC9vr4rPA9aVu3",
+   "slot": 477482115,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1086607237787606,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2ftHP3UHE6EbvYPQniZpusjQQmz6oRqy7qZyUmJuoxnRHDQg6tPqRM92aBnb1mPi5NnaYnSFhbiLB8nqJXimMqk5",
+   "slot": 477484110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1092035005088295,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2ftHP3UHE6EbvYPQniZpusjQQmz6oRqy7qZyUmJuoxnRHDQg6tPqRM92aBnb1mPi5NnaYnSFhbiLB8nqJXimMqk5",
+   "slot": 477484110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 640525354479476,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "r16AhyUgYf4tyER4ZZf64zb4gPEsvhrUzoTiGRWoZn8xjTuMuXNc3qaJ5kx3qzUBnvGPifEmGGWEnS91dM82tWq",
+   "slot": 477484110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 643245542961945,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "r16AhyUgYf4tyER4ZZf64zb4gPEsvhrUzoTiGRWoZn8xjTuMuXNc3qaJ5kx3qzUBnvGPifEmGGWEnS91dM82tWq",
+   "slot": 477484110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 675433549210053,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "5arUQuH1ipyRreJPEihE2GmBHQnQcKm3qmu4px4m1num23HeevxSXjeUFpcRAncSZZhiyCaPC7uDs6sq87EzhbQT",
+   "slot": 477484110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 678302393164792,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "5arUQuH1ipyRreJPEihE2GmBHQnQcKm3qmu4px4m1num23HeevxSXjeUFpcRAncSZZhiyCaPC7uDs6sq87EzhbQT",
+   "slot": 477484110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 675135382164840,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "3P9du3oncwF4qBqEVJ8qh9YUZwAAajYvGJ4d4oyhXQKsDxvPfkuafg4UdZ3WhmK1pggDCRAuraB91yrnRNrPnbTQ",
+   "slot": 477484110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 678002949905309,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "3P9du3oncwF4qBqEVJ8qh9YUZwAAajYvGJ4d4oyhXQKsDxvPfkuafg4UdZ3WhmK1pggDCRAuraB91yrnRNrPnbTQ",
+   "slot": 477484110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 640497998226230,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "4oYrgXdwxYTN9RqvJ7VrYtFHnTFd3TLAu2fVUBAMDgtZYqFqp6d4aDejWFfARPnS4G5NPDs8QqQ82upJRMJKayYx",
+   "slot": 477484110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 643218008245185,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "4oYrgXdwxYTN9RqvJ7VrYtFHnTFd3TLAu2fVUBAMDgtZYqFqp6d4aDejWFfARPnS4G5NPDs8QqQ82upJRMJKayYx",
+   "slot": 477484110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 674725446023013,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "3nbuvVSedXE49vkxPwcphVLLrEZn9nGuM5BEvUW5VZ4vAZj5NSjgNGaH3dMnKqCJt74jjT2KVXwZJgkTXMLf8qgT",
+   "slot": 477484112,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 677590517580491,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "3nbuvVSedXE49vkxPwcphVLLrEZn9nGuM5BEvUW5VZ4vAZj5NSjgNGaH3dMnKqCJt74jjT2KVXwZJgkTXMLf8qgT",
+   "slot": 477484112,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1086971112172738,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2jBViqpYvQGcJHyoSqHgFZwQKpYwcFMaXFi2PDG63jww9Rd4gjVvRmpfF3VBNZUjp4RdQJaPP88T4jXUsTwKxKa8",
+   "slot": 477484113,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1092401022766047,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2jBViqpYvQGcJHyoSqHgFZwQKpYwcFMaXFi2PDG63jww9Rd4gjVvRmpfF3VBNZUjp4RdQJaPP88T4jXUsTwKxKa8",
+   "slot": 477484113,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 640634441330415,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "28o6wku2yG6PeHYCQSZXZYHdz7GyRy8hvqDX1AarYxfytD2MRX9dKRHJfS1mtdvSN4MQQ96iGYrqCbUkQ8dnsY2L",
+   "slot": 477484113,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 643355222410047,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "28o6wku2yG6PeHYCQSZXZYHdz7GyRy8hvqDX1AarYxfytD2MRX9dKRHJfS1mtdvSN4MQQ96iGYrqCbUkQ8dnsY2L",
+   "slot": 477484113,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1144967474887755,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "4jBFmhv49DTFJrZBr5SPt7e3tPkTeQRdxo4geEhNbJU1PVeuSayGwsDFSUj61Rhk49an5EQ8cxvTpe34ZdQwD6tm",
+   "slot": 477484116,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1150687880228780,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "4jBFmhv49DTFJrZBr5SPt7e3tPkTeQRdxo4geEhNbJU1PVeuSayGwsDFSUj61Rhk49an5EQ8cxvTpe34ZdQwD6tm",
+   "slot": 477484116,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 674843241550436,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "4aQviqLwym1FFCS5n7PXinz3vcnAS2tVg18Neiaac3w7QpStEva1yb4QUwnav7TtomGxRA6FnHKn6nv1uk9N6DRE",
+   "slot": 477484116,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 677708964824625,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "4aQviqLwym1FFCS5n7PXinz3vcnAS2tVg18Neiaac3w7QpStEva1yb4QUwnav7TtomGxRA6FnHKn6nv1uk9N6DRE",
+   "slot": 477484116,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 124764615167848,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "9B97gvNqFQJ2WXJB8vhWyUj3JuHeeCvZ5uULpVD1A4LJLuFPizpYMbVGWuLHG5CsrWxWkgip1oV7QY1NVpQN4PA",
+   "slot": 477484117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 125282752980628,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "9B97gvNqFQJ2WXJB8vhWyUj3JuHeeCvZ5uULpVD1A4LJLuFPizpYMbVGWuLHG5CsrWxWkgip1oV7QY1NVpQN4PA",
+   "slot": 477484117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1086772855422227,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "3yXBVLXhstiCWbstQzbv5bEFhY5LtHUfZDEm86qREYwSxTo1eZHdDNokYApKc7GinkuaLAN6U51ktdnKyFBVcE6U",
+   "slot": 477484117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1092201502973800,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "3yXBVLXhstiCWbstQzbv5bEFhY5LtHUfZDEm86qREYwSxTo1eZHdDNokYApKc7GinkuaLAN6U51ktdnKyFBVcE6U",
+   "slot": 477484117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 640422655632687,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "62uuBhMDszVx1a7BPALyPjo5byyNEYYhxkxL7dUkAjcwLG9XNbtoKGUUDu4KhkwdU7gvXcWmRqr5m9wzvokE2Q9a",
+   "slot": 477484117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 643142098972155,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "62uuBhMDszVx1a7BPALyPjo5byyNEYYhxkxL7dUkAjcwLG9XNbtoKGUUDu4KhkwdU7gvXcWmRqr5m9wzvokE2Q9a",
+   "slot": 477484117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 675121227488143,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "3nUqrb7SasR6RENCB4YeLGB2h8Tq9gwgbbpihT7NpSsYXBNqY1mP1bRhS4TYKCze9G2gYKVnaJZ1aG6UzvgPWQpW",
+   "slot": 477484117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 677988620537178,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "3nUqrb7SasR6RENCB4YeLGB2h8Tq9gwgbbpihT7NpSsYXBNqY1mP1bRhS4TYKCze9G2gYKVnaJZ1aG6UzvgPWQpW",
+   "slot": 477484117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 615736477823736,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5kZnZUBLoqYavSaK3sdf5udg37VfYNzrFDabLvZ6RAyqEWrfoPYim6qkPzJ4b1SAMJ2HMCG7CmFKeMDJTS9wDe6m",
+   "slot": 477486111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 618350733416639,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5kZnZUBLoqYavSaK3sdf5udg37VfYNzrFDabLvZ6RAyqEWrfoPYim6qkPzJ4b1SAMJ2HMCG7CmFKeMDJTS9wDe6m",
+   "slot": 477486111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1045400609689153,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "7xKn4oXXrjnUsLP8WWAA1cAaEbQXkgoR248Bku67VyPogQUfFtTihxtrCmexjXi5XTYt9XR5AKdi5DduhbfVeg4",
+   "slot": 477486111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1050621837025267,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "7xKn4oXXrjnUsLP8WWAA1cAaEbQXkgoR248Bku67VyPogQUfFtTihxtrCmexjXi5XTYt9XR5AKdi5DduhbfVeg4",
+   "slot": 477486111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 647202962671765,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "2BkbvD8zjHsq9Mb3fZ7WVQNcr7dwMfi3swYNgaFMBaF2dVMesfuSjNpm8fYXjkEEpCziZswckzNBH629Qjiv3jbg",
+   "slot": 477486111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 649951383468885,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "2BkbvD8zjHsq9Mb3fZ7WVQNcr7dwMfi3swYNgaFMBaF2dVMesfuSjNpm8fYXjkEEpCziZswckzNBH629Qjiv3jbg",
+   "slot": 477486111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 616177257805574,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2kXdn4GoFLY6ZLCQDSzNgXyYL8H5DHHEqzsrDsaQUrKLJ9hu5KoTzDNRgTDioyLGPw1YiE8DzYk6SJd6qDUnuAz8",
+   "slot": 477486112,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 618794130275531,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2kXdn4GoFLY6ZLCQDSzNgXyYL8H5DHHEqzsrDsaQUrKLJ9hu5KoTzDNRgTDioyLGPw1YiE8DzYk6SJd6qDUnuAz8",
+   "slot": 477486112,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1045575209110181,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5W73biU8oJw4evQfUX4Amwg1su1VGFLf6Z7CtWeq1KZey59Hg7pBdgUb1UQhD8hwmhekurH1KCrbwZ7fLGV1ixzy",
+   "slot": 477486114,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1050797444783420,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5W73biU8oJw4evQfUX4Amwg1su1VGFLf6Z7CtWeq1KZey59Hg7pBdgUb1UQhD8hwmhekurH1KCrbwZ7fLGV1ixzy",
+   "slot": 477486114,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 120945422797557,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "95Px6fY8nQ7mUQarNGELNwSsvGxt7tarJDgiN693Qfzjsg5Nd7cpmxaCe2wG8uoxHHBhxzX5yWUUNZF5hcqn9Xs",
+   "slot": 477486117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 121447666868439,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs"
+   ],
+   "sig": "95Px6fY8nQ7mUQarNGELNwSsvGxt7tarJDgiN693Qfzjsg5Nd7cpmxaCe2wG8uoxHHBhxzX5yWUUNZF5hcqn9Xs",
+   "slot": 477486117,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1098298924079971,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "2c6DQj3ue1dDB6Scv7US5tJS5q4XviTMjqh5UuzEvRp4feCmGGmXbL8LB25kihVPRwoY4gVcFAAH1PnAKdEB7f15",
+   "slot": 477486118,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1103785428801292,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "2c6DQj3ue1dDB6Scv7US5tJS5q4XviTMjqh5UuzEvRp4feCmGGmXbL8LB25kihVPRwoY4gVcFAAH1PnAKdEB7f15",
+   "slot": 477486118,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 646753360746473,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "3ipNJXb1ufZUqc3wcopWUeKMAxHWGGh7gZjuRDTkJoh5j21ecXnYESHytd2VVeJYG92EQRgvQMeXT8GBcGPWh43V",
+   "slot": 477486118,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 649499551434518,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os"
+   ],
+   "sig": "3ipNJXb1ufZUqc3wcopWUeKMAxHWGGh7gZjuRDTkJoh5j21ecXnYESHytd2VVeJYG92EQRgvQMeXT8GBcGPWh43V",
+   "slot": 477486118,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 155165996313991,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "4daQ5n9VKxQRC5YjH9KtE97f5nkoBbYFCcWpU3sNcQZFNDmvxwAkMhcrZQvvAqAFDqBsGJhZgnccP6spEJ7ziC5Y",
+   "slot": 477490106,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 156090121860622,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "4daQ5n9VKxQRC5YjH9KtE97f5nkoBbYFCcWpU3sNcQZFNDmvxwAkMhcrZQvvAqAFDqBsGJhZgnccP6spEJ7ziC5Y",
+   "slot": 477490106,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 967010016138495,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2NgamCBfyPtjRnLD6NxFdgrWjFsw7au16JECVi3vMBy9Rgps6jfrrZWgmaEdCZRHco4Jg2J3KXZrVQ8LLctBDZ9Y",
+   "slot": 477490106,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 971838560810079,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2NgamCBfyPtjRnLD6NxFdgrWjFsw7au16JECVi3vMBy9Rgps6jfrrZWgmaEdCZRHco4Jg2J3KXZrVQ8LLctBDZ9Y",
+   "slot": 477490106,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 569540965477303,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2DZ9mPFR6JtRd8bbPnZurBTKJkYFTmAtTcBAiWGLaqzpjAs7vgr8bMbL7hgAkvSqf3Hu17FnaxAPfkwvHjYyCihW",
+   "slot": 477490106,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 571959351107359,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2DZ9mPFR6JtRd8bbPnZurBTKJkYFTmAtTcBAiWGLaqzpjAs7vgr8bMbL7hgAkvSqf3Hu17FnaxAPfkwvHjYyCihW",
+   "slot": 477490106,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 566989627792254,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "3JG9gd2ecg5pZbjUBptbcTTcRF4f8NMymmeivNga2xvtyUfT3yhJm1LivS6QpUpvx35CbPHoKSHwcD8ibq9RQxvj",
+   "slot": 477490108,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 569397228411466,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "3JG9gd2ecg5pZbjUBptbcTTcRF4f8NMymmeivNga2xvtyUfT3yhJm1LivS6QpUpvx35CbPHoKSHwcD8ibq9RQxvj",
+   "slot": 477490108,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 151798481945495,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "4ER7KGrdnPSWQiZUwa2ytEPCSnUjzBkokuP2FrofS9dcwF4FjFzDCQn65hn1QMN59yWz2EqVcXFjiCz5g8Z1uP7t",
+   "slot": 477490111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 152702410902852,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "4ER7KGrdnPSWQiZUwa2ytEPCSnUjzBkokuP2FrofS9dcwF4FjFzDCQn65hn1QMN59yWz2EqVcXFjiCz5g8Z1uP7t",
+   "slot": 477490111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 966849121955621,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5zjE1izPuwUUTpjkQBg4vjKpM8PZ6KrwqZ1HffMLioF1pfp9xvxVjLqKQLF4cmGNgjan7YGDt4Ere2JDwSAduFbU",
+   "slot": 477490111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 971676633334044,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "5zjE1izPuwUUTpjkQBg4vjKpM8PZ6KrwqZ1HffMLioF1pfp9xvxVjLqKQLF4cmGNgjan7YGDt4Ere2JDwSAduFbU",
+   "slot": 477490111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 569554418855925,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "3WTmbGwyDn6iJiodn5JrbF5vtPvfsCoKkzdCPc6yR174pemDvp3NwGh4K423AZqVf3VnSyGxy1YeTuFSBzpRXDoT",
+   "slot": 477490111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 571972831772781,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "3WTmbGwyDn6iJiodn5JrbF5vtPvfsCoKkzdCPc6yR174pemDvp3NwGh4K423AZqVf3VnSyGxy1YeTuFSBzpRXDoT",
+   "slot": 477490111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 569132638914117,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2kd5UXeQEfUUwgZ1cEajxbRq3SseArGz3XnXUENcnafKELNKbMb3UYkGH2zxuMMGpybzMudy18n39z2Zso9RdsiG",
+   "slot": 477490113,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 571548885127911,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu"
+   ],
+   "sig": "2kd5UXeQEfUUwgZ1cEajxbRq3SseArGz3XnXUENcnafKELNKbMb3UYkGH2zxuMMGpybzMudy18n39z2Zso9RdsiG",
+   "slot": 477490113,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 816869618776623,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3RjZXfUtom9utA8tZeYSf8RjSwvjtz9LRVcHTzs7Wau9MWYQNWkHMkMPBEvpiTyke5G5YG4knpWKCun985xJhFq5",
+   "slot": 477494107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 820339175845614,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3RjZXfUtom9utA8tZeYSf8RjSwvjtz9LRVcHTzs7Wau9MWYQNWkHMkMPBEvpiTyke5G5YG4knpWKCun985xJhFq5",
+   "slot": 477494107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 144509285913361,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "ivAFgKEwTj5sP3YVeSo2xK9LDzSXJU3SuPCAg8ZqWa4ZE6qKowYrsYxkoij18QDtxcGd4dQzTvEdcf6LQXc6SoV",
+   "slot": 477494111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 145109512636177,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "ivAFgKEwTj5sP3YVeSo2xK9LDzSXJU3SuPCAg8ZqWa4ZE6qKowYrsYxkoij18QDtxcGd4dQzTvEdcf6LQXc6SoV",
+   "slot": 477494111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1384786155732951,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "ZoYCiajebiBXpsDE3R7FgetfGaiAwh8oe2wZz4fvxn7DhAHQCD13jscmpeyi17AuzzD8PXgmsDJe3SvMH13RZtK",
+   "slot": 477494112,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1391709167891018,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "ZoYCiajebiBXpsDE3R7FgetfGaiAwh8oe2wZz4fvxn7DhAHQCD13jscmpeyi17AuzzD8PXgmsDJe3SvMH13RZtK",
+   "slot": 477494112,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 817381212831763,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4wZDVGsc752MR8LMGywLCJwwciHtEwK1exH1D6NRDQQpFidoUDpsFPGjt9QxXTH5uyYUXUsEKQwQ5tCritHadPzW",
+   "slot": 477494112,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 820853786861740,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4wZDVGsc752MR8LMGywLCJwwciHtEwK1exH1D6NRDQQpFidoUDpsFPGjt9QxXTH5uyYUXUsEKQwQ5tCritHadPzW",
+   "slot": 477494112,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 744583334941391,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "32tpiCiP9nHvG6PxhsmEw2YUyxCBYKv7QoqnkDph6cZFyUQmx1DjuGBZ79T9kQ4Jrvmu36hyZG2hPAqMNNYJNL9U",
+   "slot": 477496107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 747745991532061,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "32tpiCiP9nHvG6PxhsmEw2YUyxCBYKv7QoqnkDph6cZFyUQmx1DjuGBZ79T9kQ4Jrvmu36hyZG2hPAqMNNYJNL9U",
+   "slot": 477496107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1262522216725719,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "5AhYrYdsjHC2PKTvTx1ZGKefLDEmDh6GM4vFGyRXDEAyZD1e6x9VVHgKg9JdVgMtgBGTpEc1zbAhkqhiMKPBoBVy",
+   "slot": 477496107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1268832323613351,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "5AhYrYdsjHC2PKTvTx1ZGKefLDEmDh6GM4vFGyRXDEAyZD1e6x9VVHgKg9JdVgMtgBGTpEc1zbAhkqhiMKPBoBVy",
+   "slot": 477496107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 139881241900683,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "5fYoudAn1mSngvAd9bBHQ5V2MvgFNGiSTvz65NineL5m8Wm8pTbzpWW1THiL33NmzLgTKVMoJ3sPFyK13u7xEL5u",
+   "slot": 477496107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 140713803395268,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "5fYoudAn1mSngvAd9bBHQ5V2MvgFNGiSTvz65NineL5m8Wm8pTbzpWW1THiL33NmzLgTKVMoJ3sPFyK13u7xEL5u",
+   "slot": 477496107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 744536485321163,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4P2ApKRy9kEVNshm7JhtkCknZM5TGuShMjndodJUFWMgCNv21LaAJ8hPNh3JY1SRuAdemUPas1NGNFtrbkAzVDcT",
+   "slot": 477496109,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 747698783355828,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4P2ApKRy9kEVNshm7JhtkCknZM5TGuShMjndodJUFWMgCNv21LaAJ8hPNh3JY1SRuAdemUPas1NGNFtrbkAzVDcT",
+   "slot": 477496109,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 744629593858829,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "44Njf4BgrLnpAhnfzJgVkD2EsxTNGXgKMTpBzBFhPR4HxFNQqAGYAagxgpJxPYDLrhn2paBaLzCAMK8tPxQ6eRwu",
+   "slot": 477496110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 747792442358411,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "44Njf4BgrLnpAhnfzJgVkD2EsxTNGXgKMTpBzBFhPR4HxFNQqAGYAagxgpJxPYDLrhn2paBaLzCAMK8tPxQ6eRwu",
+   "slot": 477496110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 139897450779723,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "D6R7GmZSxFCTjkKDEVk1jPGmMeWDLwjhVn41YWffCd1zV5Twz7tngoQg2GfQ2ZxZ8AHaq8VsUXvDn5xwUpHcKue",
+   "slot": 477496111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 140730109620056,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "D6R7GmZSxFCTjkKDEVk1jPGmMeWDLwjhVn41YWffCd1zV5Twz7tngoQg2GfQ2ZxZ8AHaq8VsUXvDn5xwUpHcKue",
+   "slot": 477496111,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 700474994419199,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3zS9WCvekAb3Vc9APhQWB4Vqmtf23ZM1bYE3qVDdVh1vdRETb7xRrjteQ9dsnv79GyUS1p9T1NnXddkMRTLXJn8y",
+   "slot": 477498101,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 703449892451436,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3zS9WCvekAb3Vc9APhQWB4Vqmtf23ZM1bYE3qVDdVh1vdRETb7xRrjteQ9dsnv79GyUS1p9T1NnXddkMRTLXJn8y",
+   "slot": 477498101,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 700614204361975,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "jAz67kRrewcQwbPHMMNstbCDqzJxVr1rFLKsDbJ8gw5Xj7xf3DkiHUrqxy43rPHAyi6W6apmWBv8TpSFzd5cfnB",
+   "slot": 477498103,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 703589930713307,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "jAz67kRrewcQwbPHMMNstbCDqzJxVr1rFLKsDbJ8gw5Xj7xf3DkiHUrqxy43rPHAyi6W6apmWBv8TpSFzd5cfnB",
+   "slot": 477498103,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1188289640965571,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "VC9rJecUhqP1DFLfbbB3i4jvfsjKMv5BJGysvJp7QMUzqKJaXzZ7r7PRWqA8b8auZXDC8cCxzpzhdDu7VzJs27A",
+   "slot": 477498105,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1194227520081107,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "VC9rJecUhqP1DFLfbbB3i4jvfsjKMv5BJGysvJp7QMUzqKJaXzZ7r7PRWqA8b8auZXDC8cCxzpzhdDu7VzJs27A",
+   "slot": 477498105,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 700751509289026,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "AXaJyAiZxDWNVmAoSPFbi87GuLchHU4yDqn5HJhGLoKG6evfBHyJXk9cuz8yDBCjouEqSJvHiPUiTrwHAmVxNXh",
+   "slot": 477498105,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 703728003520238,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "AXaJyAiZxDWNVmAoSPFbi87GuLchHU4yDqn5HJhGLoKG6evfBHyJXk9cuz8yDBCjouEqSJvHiPUiTrwHAmVxNXh",
+   "slot": 477498105,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 700392026815724,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "buiRoX74dxQhELmceyx7QpRdgyQt4HKTrj1NpbRUXYYa977heowZecVyD4ZvFMUgUJwMJgbwUD1icJvuxzMoSau",
+   "slot": 477498107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 703366327704083,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "buiRoX74dxQhELmceyx7QpRdgyQt4HKTrj1NpbRUXYYa977heowZecVyD4ZvFMUgUJwMJgbwUD1icJvuxzMoSau",
+   "slot": 477498107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 529964608448113,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "FqqWJm3Eapq21cHeWcWMhiocCL7ysKm2bP4bQSinmoon"
+   ],
+   "sig": "5PrFWeuujeSoJ6eMGeAe5Vyfii6UNpGpeMUG2KLLK6qPsDQVaAEVrLespoEiqJBk7aGQGG5N3k8ip5hdAP72Wwqx",
+   "slot": 477498108,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1188156009987689,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3i3yh9zuhA8YofvrTkEAsKS4xDd3XaTufYknSLmnQgCQbHj6rNGzPyKEshbisozxrMeBGBFxnujQR8VdqfPbPGr8",
+   "slot": 477498110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1194092992589160,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3i3yh9zuhA8YofvrTkEAsKS4xDd3XaTufYknSLmnQgCQbHj6rNGzPyKEshbisozxrMeBGBFxnujQR8VdqfPbPGr8",
+   "slot": 477498110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 700599478728174,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4x8jGzUf5XiM6bhM5qAVaD9gbSMnbVMF3wDB1VKtmyCbpR2SaQ4J1vdS4eAwVQzwXSfWfmubBVZ2CrKWWtSTCMTW",
+   "slot": 477498110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 703574971861394,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4x8jGzUf5XiM6bhM5qAVaD9gbSMnbVMF3wDB1VKtmyCbpR2SaQ4J1vdS4eAwVQzwXSfWfmubBVZ2CrKWWtSTCMTW",
+   "slot": 477498110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 135977703614551,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "ahYZx6vMYgW8m3BW6peyS4wphQ9oY9yszG4bff7D2H3iuzfLWPko3rU15hVT9oYCwTnyncbzBqS9kxLnk1LaUMU",
+   "slot": 477498110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 136786888783407,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "ahYZx6vMYgW8m3BW6peyS4wphQ9oY9yszG4bff7D2H3iuzfLWPko3rU15hVT9oYCwTnyncbzBqS9kxLnk1LaUMU",
+   "slot": 477498110,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1130143761973244,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4M3QVFKWCEtRFqeVAxkN4ro9QJBPgXVQQMeiF4WWgoJv6RuJKRx3E9jzpUuQCsaA2PPyf9gmQnGfiA362dAUc3GF",
+   "slot": 477500100,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1135789965195914,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4M3QVFKWCEtRFqeVAxkN4ro9QJBPgXVQQMeiF4WWgoJv6RuJKRx3E9jzpUuQCsaA2PPyf9gmQnGfiA362dAUc3GF",
+   "slot": 477500100,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 666231909610671,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "23Q3hxv3MANFh6dZnWGqGaUPJco72skq8kdeozecqvo4cEaqJQriuUGgALyUmNCxq83ce7Fqb4F4p4B45MutX97q",
+   "slot": 477500100,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 669061424987115,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "23Q3hxv3MANFh6dZnWGqGaUPJco72skq8kdeozecqvo4cEaqJQriuUGgALyUmNCxq83ce7Fqb4F4p4B45MutX97q",
+   "slot": 477500100,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 666265498534193,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4sDRzzATYia4jPdHF7ThpDS26N7jqF5XLYhiYAPvwCJF5T8MsoVcVu5qp3enfZdPLqqyVXcPFxqy5iEUdhD5Szwb",
+   "slot": 477500103,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 669095203692422,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4sDRzzATYia4jPdHF7ThpDS26N7jqF5XLYhiYAPvwCJF5T8MsoVcVu5qp3enfZdPLqqyVXcPFxqy5iEUdhD5Szwb",
+   "slot": 477500103,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1130275049553865,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "VWKj3ChnJrZ4yKu8HYP2Uya71qFdAUL1BgoozPhLXoACtTDkVXgmLdP8xKS8RWf4VcMwgHXPFW5dq8gaD8sRWF6",
+   "slot": 477500105,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1135921977524805,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "VWKj3ChnJrZ4yKu8HYP2Uya71qFdAUL1BgoozPhLXoACtTDkVXgmLdP8xKS8RWf4VcMwgHXPFW5dq8gaD8sRWF6",
+   "slot": 477500105,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 666187418087711,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "5aKdaCyN8Q5SNN2qeef6rKAAmdAwPMEVP2R4v1zWx8y8t1m5WTTZCSqoxWpZVzdeNUfDNqhHRtTioowfQfdGXto",
+   "slot": 477500105,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 669016592418515,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "5aKdaCyN8Q5SNN2qeef6rKAAmdAwPMEVP2R4v1zWx8y8t1m5WTTZCSqoxWpZVzdeNUfDNqhHRtTioowfQfdGXto",
+   "slot": 477500105,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 132524665437199,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "5aLW1L4Q3FeUeArpJdHxE2n79ML4xzswkZ6rJqgUZyLxQo8rLukJAUXsKAQwHSoGT2961DCMmK7VGMnJojTnb7wT",
+   "slot": 477500106,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 133313170349619,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "5aLW1L4Q3FeUeArpJdHxE2n79ML4xzswkZ6rJqgUZyLxQo8rLukJAUXsKAQwHSoGT2961DCMmK7VGMnJojTnb7wT",
+   "slot": 477500106,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 641757233388121,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3jY69S5fjGP5Ycvfma9yy1XQFHU9qsENcWm3WG4e41yiUyRzbwGHDwB6eyAXtc1EvqHNgE7cpwjyKTGEsgGVNfss",
+   "slot": 477502099,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 644482194820248,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3jY69S5fjGP5Ycvfma9yy1XQFHU9qsENcWm3WG4e41yiUyRzbwGHDwB6eyAXtc1EvqHNgE7cpwjyKTGEsgGVNfss",
+   "slot": 477502099,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 642013566630774,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4S8WzdsTG6VPX8ztfKDVeN9m7ijz3swdxqKDeZiha66msUJ96PtrpF5FJZQqxF4hkrWAegmGL9LeFfvEERw4ScbA",
+   "slot": 477502102,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 644740068768679,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4S8WzdsTG6VPX8ztfKDVeN9m7ijz3swdxqKDeZiha66msUJ96PtrpF5FJZQqxF4hkrWAegmGL9LeFfvEERw4ScbA",
+   "slot": 477502102,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1089290298719228,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "2Kxr5yyMhjv1toHzpdGCWbdDmowW4Z8F8mvGn1faa4ArJR6ryCPydzrnZ88cPuRCnaYjMutLD6nm86Gs2vB6FnF3",
+   "slot": 477502103,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1094731568352937,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "2Kxr5yyMhjv1toHzpdGCWbdDmowW4Z8F8mvGn1faa4ArJR6ryCPydzrnZ88cPuRCnaYjMutLD6nm86Gs2vB6FnF3",
+   "slot": 477502103,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 129157643108967,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "2YbEF6H4oN2RYyMt4N6J6qp5LMpRE31YMmHMiCnfAKG1zQJvXJCoxSsSeHcqYKRuayuXspeduqDSERoBj97eKeqG",
+   "slot": 477502103,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 129693976312315,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "2YbEF6H4oN2RYyMt4N6J6qp5LMpRE31YMmHMiCnfAKG1zQJvXJCoxSsSeHcqYKRuayuXspeduqDSERoBj97eKeqG",
+   "slot": 477502103,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 642127382539352,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3jzuwAMgjFBVwDPXp6NMCoieFMsQ6yANANiNg4QYzR5YA1k9vkLrqvRAjJKxnuaXBmbSi4YmRVe7m2SJVwNFyMux",
+   "slot": 477502104,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 644854517730885,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3jzuwAMgjFBVwDPXp6NMCoieFMsQ6yANANiNg4QYzR5YA1k9vkLrqvRAjJKxnuaXBmbSi4YmRVe7m2SJVwNFyMux",
+   "slot": 477502104,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 642057884585271,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "529fnaHyy1sts6MjNnbsmuPe7N9C4MNXbp3W21rZSXsBomHaaPfTMHTDEXZiHzYfqQDdTapfSAUDwYLe6tzPDhQH",
+   "slot": 477502107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 644784587466732,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "529fnaHyy1sts6MjNnbsmuPe7N9C4MNXbp3W21rZSXsBomHaaPfTMHTDEXZiHzYfqQDdTapfSAUDwYLe6tzPDhQH",
+   "slot": 477502107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1089490370199649,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "BzkmiPMqBLBSpgF7QgKq6dzvkBWtDxDNK1Fa3vuzUkPQqdH8azBb29PbHJD2knD6AuKsei2shUwfpBKVx68symM",
+   "slot": 477502107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1094932787056491,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "BzkmiPMqBLBSpgF7QgKq6dzvkBWtDxDNK1Fa3vuzUkPQqdH8azBb29PbHJD2knD6AuKsei2shUwfpBKVx68symM",
+   "slot": 477502107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 128940502334530,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "8MGG5HLiiiffeLknekxPpFg8Nit1ZhgLim2BvHJBZzXn4zq96JZqw4ciE44rdbALfG7J18LdLh85Jzt8aNBukLB",
+   "slot": 477502107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 129707573675679,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "8MGG5HLiiiffeLknekxPpFg8Nit1ZhgLim2BvHJBZzXn4zq96JZqw4ciE44rdbALfG7J18LdLh85Jzt8aNBukLB",
+   "slot": 477502107,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 622271611206826,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "6j3oHwE3JLobvDooWvm9x6Uiks3oycTgjmvisEv8t9ZXbuH2Y1tBLWReocrGbLjFZGPtWD8SEsXjE2T2c11Bx7V",
+   "slot": 477504098,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 624913843994189,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "6j3oHwE3JLobvDooWvm9x6Uiks3oycTgjmvisEv8t9ZXbuH2Y1tBLWReocrGbLjFZGPtWD8SEsXjE2T2c11Bx7V",
+   "slot": 477504098,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1056242246105368,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3EHX67P8f1Yh3ezu7XE9wTPTz5KYdPipFPDzWavzFShkypQNFRyfQRZ4dtv5dCotVRQayMQDcQVWsxi4YVjsH32g",
+   "slot": 477504098,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1061517640517086,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3EHX67P8f1Yh3ezu7XE9wTPTz5KYdPipFPDzWavzFShkypQNFRyfQRZ4dtv5dCotVRQayMQDcQVWsxi4YVjsH32g",
+   "slot": 477504098,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 125758340554588,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "F4xVtjxT7ETfc2w69RA3Z6maSkbTyMC9J9KZFLkUFWarSsSb6jZfB6ZFmr2StmftuVyfvm73cZ44PseMa8LqD5X",
+   "slot": 477504098,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 126280539655023,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "F4xVtjxT7ETfc2w69RA3Z6maSkbTyMC9J9KZFLkUFWarSsSb6jZfB6ZFmr2StmftuVyfvm73cZ44PseMa8LqD5X",
+   "slot": 477504098,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 622418355910295,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4KPcvR5uWyRpNyARVndSYEUmcr2i4C85dkRBE6wvWHQ81U3iL11wnR9K8RFQ3JZcWAu7xUu56rLc84oQ9wxEaiG7",
+   "slot": 477504104,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 625061424755874,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4KPcvR5uWyRpNyARVndSYEUmcr2i4C85dkRBE6wvWHQ81U3iL11wnR9K8RFQ3JZcWAu7xUu56rLc84oQ9wxEaiG7",
+   "slot": 477504104,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 125756998674122,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "4gkye5gutdAHzkZ3SEGK3cBkRt38Dp9HVuEG9UeNAhiYrqWrZCgWF43x4iuoa4F1enAVcA3TXGYxmZtBPmzH8hp3",
+   "slot": 477504104,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 126279185191439,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "4gkye5gutdAHzkZ3SEGK3cBkRt38Dp9HVuEG9UeNAhiYrqWrZCgWF43x4iuoa4F1enAVcA3TXGYxmZtBPmzH8hp3",
+   "slot": 477504104,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1056498174669505,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3qBn3pdN8fNAgpYCApFfVRq7cWsHSNSbx8DEkDhH7YavAwpRA9nq3shuiWFWm5D9DpYdwVpszV1uAdyGyFTf3kxP",
+   "slot": 477504104,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1061775071289657,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3qBn3pdN8fNAgpYCApFfVRq7cWsHSNSbx8DEkDhH7YavAwpRA9nq3shuiWFWm5D9DpYdwVpszV1uAdyGyFTf3kxP",
+   "slot": 477504104,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 622319483725675,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "ZXbrdFyr6cLouo8H1MuGPL9JZR3hmDf3T3eLLwRp3fQeobki7YQFR2bCGH4V327beyGWthrsaoaEQpShTrxFrnk",
+   "slot": 477504106,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 624961901481245,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "ZXbrdFyr6cLouo8H1MuGPL9JZR3hmDf3T3eLLwRp3fQeobki7YQFR2bCGH4V327beyGWthrsaoaEQpShTrxFrnk",
+   "slot": 477504106,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 601542925652198,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3VkNA1zwx56ramf7sM4QLX7tQqkjSjh9gsiSuxKz7p4ur75raTJy4aSrjUeiusgvDK29odgAjrAAmVTuuVVZzAFv",
+   "slot": 477506097,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 604097011504152,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3VkNA1zwx56ramf7sM4QLX7tQqkjSjh9gsiSuxKz7p4ur75raTJy4aSrjUeiusgvDK29odgAjrAAmVTuuVVZzAFv",
+   "slot": 477506097,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1021238194997823,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "2cS5J7ksCDPo2FR2faLx2Kkjqkm2U5fwc9WftFbR4eBzoUDKgd1pFeSSEfgMT8SmtdZXA6mrKWZKMLzs1A3PV1tu",
+   "slot": 477506098,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1026338069516900,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "2cS5J7ksCDPo2FR2faLx2Kkjqkm2U5fwc9WftFbR4eBzoUDKgd1pFeSSEfgMT8SmtdZXA6mrKWZKMLzs1A3PV1tu",
+   "slot": 477506098,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 601756498144425,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "56iyKX6ChbaV4eG8PnSdhsYQwaieDxYYJxjWvk6BVkTZCFEXky3KCn76QSFtXxzsU4pKbAzovZDMeJ4mY4PpHvcr",
+   "slot": 477506099,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 604311827884793,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "56iyKX6ChbaV4eG8PnSdhsYQwaieDxYYJxjWvk6BVkTZCFEXky3KCn76QSFtXxzsU4pKbAzovZDMeJ4mY4PpHvcr",
+   "slot": 477506099,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 122300450340125,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "cSYPNn8WYw4xNob8gpB27vJuMMLqGrRsjjQ3edppkf8mADzkhv1MqrdfTcfWGRWjXVm4SZfwtRnWEeY7cJL43Mi",
+   "slot": 477506099,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 122808252621795,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "cSYPNn8WYw4xNob8gpB27vJuMMLqGrRsjjQ3edppkf8mADzkhv1MqrdfTcfWGRWjXVm4SZfwtRnWEeY7cJL43Mi",
+   "slot": 477506099,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 601877054079696,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "5SuQGrPpuco87ua4PFMzdyaw9XoLFQ79vh39VeeErhJrwPep4s1hdUrbgBWAJqYXy44pB7Zsk7S3BGH64JtbNpwZ",
+   "slot": 477506103,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 604433102563052,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "5SuQGrPpuco87ua4PFMzdyaw9XoLFQ79vh39VeeErhJrwPep4s1hdUrbgBWAJqYXy44pB7Zsk7S3BGH64JtbNpwZ",
+   "slot": 477506103,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1021273927108642,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4J6oozPVPwWKJiwBf2a59vQ7g3kfaVvCxSnrR6ztVThxqymG8xX7Ad5M8C4RX6RrhRp6Qr3cjTTPdCgKfmL46kKA",
+   "slot": 477506103,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 1026373956974133,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "4J6oozPVPwWKJiwBf2a59vQ7g3kfaVvCxSnrR6ztVThxqymG8xX7Ad5M8C4RX6RrhRp6Qr3cjTTPdCgKfmL46kKA",
+   "slot": 477506103,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 122310972200305,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "jnrUdcnbBEVP6FGPA5CXYGExXDgz6W6kChVteTeLtwY4wiL9ZpnbE8Bj2h4tGqLE1AiotJd3HoZhQRBfpz4g5pb",
+   "slot": 477506104,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 122818834348926,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "jnrUdcnbBEVP6FGPA5CXYGExXDgz6W6kChVteTeLtwY4wiL9ZpnbE8Bj2h4tGqLE1AiotJd3HoZhQRBfpz4g5pb",
+   "slot": 477506104,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 601743147986683,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3uGhinuSZWsXwtHkidbPe1YU6y2pVhWWyD8eenSWqTHiukoNSq5uxFSJPTh9AWd2hTw8ULxJ9VGPCk3UG2eq3iA5",
+   "slot": 477506104,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 604298337043872,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD"
+   ],
+   "sig": "3uGhinuSZWsXwtHkidbPe1YU6y2pVhWWyD8eenSWqTHiukoNSq5uxFSJPTh9AWd2hTw8ULxJ9VGPCk3UG2eq3iA5",
+   "slot": 477506104,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 116008234567548,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "eyMFtjxoR3HWpe2QRehTHVPzs98Vg5ENCGxYpTSV7mtiQgNBz26eYgVXgD1auE68aYj6zc1xEYijZEYmkXEP7Bm",
+   "slot": 477510093,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 116489886525842,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "eyMFtjxoR3HWpe2QRehTHVPzs98Vg5ENCGxYpTSV7mtiQgNBz26eYgVXgD1auE68aYj6zc1xEYijZEYmkXEP7Bm",
+   "slot": 477510093,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 115068391052429,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "5NDs5R2zGxKx1G3fZ4ov9gQteUZWiCoSu63sbkaaC5X1NhH3ovyTg81xWJYaVxkNZZ8JJeekBXeMCNXVNzu1Bv8g",
+   "slot": 477510097,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 115752563623485,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "5NDs5R2zGxKx1G3fZ4ov9gQteUZWiCoSu63sbkaaC5X1NhH3ovyTg81xWJYaVxkNZZ8JJeekBXeMCNXVNzu1Bv8g",
+   "slot": 477510097,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 109441990199010,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "2sAT4b4sHa8VbPQFa8DoZLge2LgFZvQyhPCsaYLvEkdAPNL7nPLTDZE6vZTH6bZHhB6881hFw89X2J2A7abo2Kur",
+   "slot": 477514095,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 110092539513406,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "2sAT4b4sHa8VbPQFa8DoZLge2LgFZvQyhPCsaYLvEkdAPNL7nPLTDZE6vZTH6bZHhB6881hFw89X2J2A7abo2Kur",
+   "slot": 477514095,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 108318024596308,
+   "event": "pump_amm.SellEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "4tPiDNWUqVNRf7ZetE1CqpovqC9oNe9yQUDXS9NvEdQvTh6avcrBq23nT1mjyXqbzgBh2AQvNNNze612Jk72mgxg",
+   "slot": 477516093,
+   "why": "sol_lamports > cap"
+  },
+  {
+   "amount": 108767667936486,
+   "event": "pump_amm.BuyEvent",
+   "quote_mints": [
+    "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa"
+   ],
+   "sig": "4tPiDNWUqVNRf7ZetE1CqpovqC9oNe9yQUDXS9NvEdQvTh6avcrBq23nT1mjyXqbzgBh2AQvNNNze612Jk72mgxg",
+   "slot": 477516093,
+   "why": "sol_lamports > cap"
+  }
+ ],
+ "trade_ix_total": 11942,
+ "trail8": {
+  "pump_amm.BuyEvent": 4615,
+  "pump_amm.SellEvent": 4454,
+  "pump_amm.WithdrawEvent": 4
+ },
+ "trail8_first_last_slot": [
+  477470120,
+  477516099
+ ],
+ "trail8_nonzero": [
+  [
+   477502099,
+   "pump_amm.SellEvent",
+   2475175
+  ],
+  [
+   477502100,
+   "pump_amm.SellEvent",
+   766380
+  ],
+  [
+   477502100,
+   "pump_amm.BuyEvent",
+   14717
+  ],
+  [
+   477502101,
+   "pump_amm.SellEvent",
+   322321
+  ],
+  [
+   477502101,
+   "pump_amm.SellEvent",
+   741110
+  ],
+  [
+   477502102,
+   "pump_amm.BuyEvent",
+   4530
+  ],
+  [
+   477502102,
+   "pump_amm.SellEvent",
+   5257
+  ],
+  [
+   477502103,
+   "pump_amm.SellEvent",
+   1447817
+  ],
+  [
+   477502103,
+   "pump_amm.SellEvent",
+   8005
+  ],
+  [
+   477502103,
+   "pump_amm.SellEvent",
+   21333
+  ],
+  [
+   477502105,
+   "pump_amm.SellEvent",
+   269901
+  ],
+  [
+   477502106,
+   "pump_amm.SellEvent",
+   435553
+  ],
+  [
+   477502107,
+   "pump_amm.BuyEvent",
+   89548
+  ],
+  [
+   477502107,
+   "pump_amm.BuyEvent",
+   223856
+  ],
+  [
+   477502107,
+   "pump_amm.SellEvent",
+   197897
+  ],
+  [
+   477502108,
+   "pump_amm.SellEvent",
+   10204
+  ],
+  [
+   477506096,
+   "pump_amm.SellEvent",
+   55056
+  ]
+ ],
+ "trail8_total": 9073,
+ "trail8_values": {
+  "0": 9056,
+  "4530": 1,
+  "5257": 1,
+  "8005": 1,
+  "14717": 1,
+  "322321": 1,
+  "741110": 1,
+  "766380": 1,
+  "1447817": 1,
+  "2475175": 1
+ },
+ "tx_analysed": {
+  "A": 27864,
+  "M": 40
+ },
+ "unknown_disc": {
+  "pump_fees:83a3d1707b8569eb": 14
+ },
+ "unknown_ix": {
+  "pump_fees:228edb706d368517": 14
+ },
+ "unresolved_mint_rows": 8796,
+ "walker_bad_disc": {
+  "3e2f370aa503dc2a": 137,
+  "67f4521f2cf57777": 135,
+  "bddb7fd34ee661ee": 78
+ },
+ "walker_cpi_only_disc": {},
+ "walker_rows": {
+  "creates": 40,
+  "events": 288,
+  "migrations": 0,
+  "trades": 3074,
+  "unresolved": 8755
+ },
+ "walker_unknown_disc": {
+  "00023a0000000000": 1,
+  "0003030080969800": 1,
+  "0005c15d04000000": 2,
+  "0014dd2700000000": 1,
+  "0023695604000000": 2,
+  "0063e7691dc3a40f": 3,
+  "007cbdec45d8d3ae": 3,
+  "009c24324d99ad48": 4,
+  "00a51b9004000000": 2,
+  "00a7691700000000": 2,
+  "00a906f2ae8b22db": 4,
+  "00b576c900000000": 1,
+  "00c8ce69e6edaf9e": 1,
+  "00d88c3600000000": 1,
+  "00e1218bd4fabab4": 2,
+  "00ec402e76b5f21d": 5,
+  "00ed0849f960647a": 7,
+  "00fbea54c60d8e13": 6,
+  "015201ca04000000": 1,
+  "01b7ff0300000000": 1,
+  "01b8ff0300000000": 1,
+  "022e0224ffcac9c8": 7,
+  "0301245e0d0000c6": 1,
+  "03015c6c120000c6": 1,
+  "0301a4f8120000c6": 1,
+  "0301a6f8120000c6": 1,
+  "0301b85d0d0000c6": 1,
+  "0303c13807f5f35e": 1,
+  "03dc94f321f93658": 116,
+  "0401000000000000": 3,
+  "040101d1facd1400": 2,
+  "045dec7dde062dff": 1,
+  "047aef276bc8bc6a": 2,
+  "0500ff0b0132761c": 13,
+  "0500ff0b0232761c": 5,
+  "0500ff0b0332761c": 9,
+  "0500ff0b1ddc751c": 10,
+  "0500ff0b1edc751c": 11,
+  "0500ff0b1fdc751c": 15,
+  "0500ff0b20dc751c": 16,
+  "0500ff0b21dc751c": 17,
+  "0500ff0b22dc751c": 18,
+  "0500ff0b23dc751c": 21,
+  "0500ff0b24dc751c": 16,
+  "0500ff0b25dc751c": 13,
+  "0500ff0b26dc751c": 14,
+  "0500ff0b2703761c": 12,
+  "0500ff0b2803761c": 7,
+  "0500ff0b2903761c": 9,
+  "0500ff0b2a03761c": 9,
+  "0500ff0b2b03761c": 9,
+  "0500ff0b2c03761c": 13,
+  "0500ff0b2d03761c": 8,
+  "0500ff0b2e03761c": 8,
+  "0500ff0b2f03761c": 12,
+  "0500ff0b3003761c": 1,
+  "0500ff0b302a761c": 29,
+  "0500ff0b312a761c": 26,
+  "0500ff0b322a761c": 28,
+  "0500ff0b332a761c": 23,
+  "0500ff0b342a761c": 15,
+  "0500ff0b352a761c": 15,
+  "0500ff0b362a761c": 18,
+  "0500ff0b372a761c": 17,
+  "0500ff0b382a761c": 15,
+  "0500ff0b392a761c": 18,
+  "0500ff0b3a51761c": 8,
+  "0500ff0b3b51761c": 8,
+  "0500ff0b3c51761c": 6,
+  "0500ff0b3d51761c": 8,
+  "0500ff0b3e51761c": 7,
+  "0500ff0b3f51761c": 8,
+  "0500ff0b4051761c": 12,
+  "0500ff0b4151761c": 7,
+  "0500ff0b45ad751c": 10,
+  "0500ff0b46ad751c": 9,
+  "0500ff0b47ad751c": 9,
+  "0500ff0b48ad751c": 7,
+  "0500ff0b49ad751c": 9,
+  "0500ff0b4aad751c": 8,
+  "0500ff0b4bad751c": 9,
+  "0500ff0b4cad751c": 9,
+  "0500ff0b4dad751c": 9,
+  "0500ff0b4ead751c": 9,
+  "0500ff0b4ed4751c": 13,
+  "0500ff0b4fd4751c": 14,
+  "0500ff0b50d4751c": 20,
+  "0500ff0b51d4751c": 16,
+  "0500ff0b52d4751c": 18,
+  "0500ff0b53d4751c": 19,
+  "0500ff0b54d4751c": 16,
+  "0500ff0b55d4751c": 19,
+  "0500ff0b56d4751c": 18,
+  "0500ff0b57d4751c": 19,
+  "0500ff0b6122761c": 41,
+  "0500ff0b6222761c": 35,
+  "0500ff0b6322761c": 37,
+  "0500ff0b6422761c": 32,
+  "0500ff0b6522761c": 35,
+  "0500ff0b6622761c": 35,
+  "0500ff0b6722761c": 38,
+  "0500ff0b6822761c": 32,
+  "0500ff0b6922761c": 40,
+  "0500ff0b6a22761c": 36,
+  "0500ff0b6b49761c": 10,
+  "0500ff0b6c49761c": 6,
+  "0500ff0b6d49761c": 6,
+  "0500ff0b6e49761c": 5,
+  "0500ff0b6f49761c": 7,
+  "0500ff0b7049761c": 4,
+  "0500ff0b7149761c": 10,
+  "0500ff0b7249761c": 10,
+  "0500ff0b7349761c": 13,
+  "0500ff0b76a5751c": 17,
+  "0500ff0b77a5751c": 22,
+  "0500ff0b78a5751c": 16,
+  "0500ff0b79a5751c": 18,
+  "0500ff0b7aa5751c": 18,
+  "0500ff0b7ba5751c": 18,
+  "0500ff0b7ca5751c": 18,
+  "0500ff0b7da5751c": 18,
+  "0500ff0b7ea5751c": 18,
+  "0500ff0b7fa5751c": 20,
+  "0500ff0b80cc751c": 14,
+  "0500ff0b81cc751c": 9,
+  "0500ff0b82cc751c": 7,
+  "0500ff0b83cc751c": 12,
+  "0500ff0b84cc751c": 8,
+  "0500ff0b85cc751c": 8,
+  "0500ff0b86cc751c": 10,
+  "0500ff0b87cc751c": 11,
+  "0500ff0b88cc751c": 12,
+  "0500ff0b89cc751c": 8,
+  "0500ff0b931a761c": 11,
+  "0500ff0b941a761c": 7,
+  "0500ff0b951a761c": 8,
+  "0500ff0b961a761c": 10,
+  "0500ff0b971a761c": 11,
+  "0500ff0b981a761c": 6,
+  "0500ff0b991a761c": 10,
+  "0500ff0b9a1a761c": 9,
+  "0500ff0b9b1a761c": 11,
+  "0500ff0b9c1a761c": 5,
+  "0500ff0b9c41761c": 10,
+  "0500ff0b9d41761c": 9,
+  "0500ff0b9e41761c": 8,
+  "0500ff0b9f41761c": 9,
+  "0500ff0ba041761c": 4,
+  "0500ff0ba141761c": 5,
+  "0500ff0ba241761c": 6,
+  "0500ff0ba341761c": 10,
+  "0500ff0ba441761c": 8,
+  "0500ff0ba541761c": 9,
+  "0500ff0ba89d751c": 9,
+  "0500ff0ba99d751c": 10,
+  "0500ff0baa9d751c": 9,
+  "0500ff0bab9d751c": 10,
+  "0500ff0bac9d751c": 7,
+  "0500ff0bad9d751c": 8,
+  "0500ff0bae9d751c": 10,
+  "0500ff0baf9d751c": 11,
+  "0500ff0bb09d751c": 6,
+  "0500ff0bb19d751c": 7,
+  "0500ff0bbaeb751c": 9,
+  "0500ff0bbbeb751c": 10,
+  "0500ff0bbceb751c": 12,
+  "0500ff0bbdeb751c": 12,
+  "0500ff0bbeeb751c": 7,
+  "0500ff0bbfeb751c": 5,
+  "0500ff0bc0eb751c": 6,
+  "0500ff0bc1eb751c": 1,
+  "0500ff0bece3751c": 12,
+  "0500ff0bede3751c": 10,
+  "0500ff0beee3751c": 16,
+  "0500ff0befe3751c": 14,
+  "0500ff0bf0e3751c": 22,
+  "0500ff0bf1e3751c": 17,
+  "0500ff0bf2e3751c": 18,
+  "0500ff0bf3e3751c": 22,
+  "0500ff0bf4e3751c": 18,
+  "0500ff0bf5e3751c": 18,
+  "0500ff0bff31761c": 11,
+  "050100031e216250": 1,
+  "0501000332552b00": 1,
+  "050100048d5f0500": 1,
+  "0502ff0b0032761c": 10,
+  "0502ff0b0132761c": 4,
+  "0502ff0b4051761c": 28,
+  "0502ff0b4fd4751c": 1,
+  "0502ff0bbbeb751c": 2,
+  "0502ff0bff31761c": 47,
+  "0541ff0b48ad751c": 3,
+  "0573df04908fa115": 1,
+  "0584ff0bbeeb751c": 1,
+  "060100245e0d0000": 1,
+  "0601005c6c120000": 1,
+  "060100a4f8120000": 1,
+  "060100a6f8120000": 1,
+  "060100b85d0d0000": 1,
+  "07b93eea723edecc": 1,
+  "08faa069b080a9b9": 16,
+  "0987b079e8784699": 1,
+  "0a0000000d000000": 800,
+  "0a0000000e000000": 624,
+  "0a0000000f000000": 6,
+  "0a0000001d000000": 350,
+  "0a00000061000000": 32,
+  "0a0001000d000000": 800,
+  "0a0001000e000000": 624,
+  "0a0001000f000000": 6,
+  "0a0001001d000000": 352,
+  "0a00010061000000": 40,
+  "0ad4184e23cab686": 3,
+  "0b00000000000000": 105,
+  "0b0000000d000000": 84,
+  "0b0000000e000000": 100,
+  "0b0000001d000000": 20,
+  "0b00000061000000": 4,
+  "0b01000000000000": 110,
+  "0b0100000d000000": 91,
+  "0b0100000e000000": 91,
+  "0b0100001d000000": 27,
+  "0b01000061000000": 2,
+  "0c00000000000000": 1812,
+  "0c01000000000000": 1822,
+  "0c7e408dc5009227": 7,
+  "0cce7e0d83506160": 3,
+  "0d0000000d000000": 762,
+  "0d0000000e000000": 588,
+  "0d0000000f000000": 6,
+  "0d0000001d000000": 339,
+  "0d0100000d000000": 760,
+  "0d0100000e000000": 604,
+  "0d0100000f000000": 6,
+  "0d0100001d000000": 335,
+  "0d5929e469b22d70": 20,
+  "0da55160594e8f6f": 2,
+  "0e0000000d000000": 1,
+  "0e0000001d000000": 3,
+  "0e0100000d000000": 1,
+  "0e0100001d000000": 4,
+  "0f000000ffffff00": 245,
+  "1000000061000000": 7,
+  "107ca70800000000": 2,
+  "10dc376f07501019": 77,
+  "1100000000000000": 31,
+  "1101000000000000": 32,
+  "11c958800018e3a5": 4,
+  "13168a5606faeaaa": 1,
+  "1459dfc6c27cdb0d": 1,
+  "14fd4311b634cecd": 3,
+  "15bac4b85be4e1cb": 1,
+  "15d02ff6e49fe410": 1,
+  "1609851aa02c47c0": 9,
+  "167649f0c19988e3": 1,
+  "176a128b59009e5a": 1,
+  "1783af911f8b1238": 2,
+  "179ab0c10b2aa8f4": 3,
+  "17e45a4a247addf3": 1,
+  "18091804eea3a19f": 1,
+  "19536db7d533384c": 1,
+  "1ad3b421a1f7cda0": 1,
+  "1baa87d0c800fa23": 1,
+  "1cb2366e3484604b": 1,
+  "1e0790b566fe9ba1": 38,
+  "1f00010000000000": 195,
+  "1f01010000000000": 192,
+  "1f5e7d5ae3343dba": 139,
+  "1f6851992c502784": 19,
+  "1fecd7904b2d9d57": 1,
+  "20094381a5b35807": 1,
+  "201e086504000000": 2,
+  "203c944402000000": 2,
+  "2088610a00000000": 2,
+  "20e711aa00000000": 2,
+  "21592f75527ceefa": 15,
+  "2262afbfc344b1a1": 2,
+  "22985e9df6a7176e": 1,
+  "24e15b9b7a1e8d63": 4,
+  "25f13123e03685e2": 4,
+  "25fb9c28a6f84fd7": 110,
+  "276dfd4e6e13fe03": 1,
+  "2883e0dc975318e6": 1,
+  "28f7427b0ff41cbe": 183,
+  "2b382ad69939a689": 4,
+  "2b483d03250da1a7": 3,
+  "2bed2fcf9fb94025": 2,
+  "2c2e4ded46bbaa85": 2,
+  "2c5562dff68d61c6": 1,
+  "2cbf1c18eac1347f": 1,
+  "2df31c168446afe2": 1,
+  "2e2cd52a373bbe85": 6,
+  "2f536afdfd36b45d": 1,
+  "2fea60a641c42545": 3,
+  "3000000000000000": 2,
+  "3001000000000000": 25,
+  "3029fcc0852e2d86": 4,
+  "3109b0b3debe0675": 1,
+  "312add5ba432a8d6": 2,
+  "31487b2d6e40b085": 1022,
+  "314f69d420221e54": 3,
+  "318b4d4274102c71": 22,
+  "32785abb1c5bfdbc": 1,
+  "32cbee972ef94d6c": 1,
+  "32e4517021f596b5": 1,
+  "33956b1ff1c9c7f8": 1,
+  "34ed1bd2134ca780": 2,
+  "38b6234ff97209af": 1,
+  "3ade563a44325538": 13,
+  "3ae6f2034b7104a9": 385,
+  "3bcc728f22e128bd": 34,
+  "3c0e4201ccca2aa1": 49,
+  "3c618799496f8587": 1,
+  "3cb01d417f6b13f5": 1,
+  "3ef82a3200000000": 2,
+  "3f0882202166bdf2": 4,
+  "3f51b40449dde796": 1,
+  "4028fb6f04000000": 2,
+  "4047d05d04000000": 2,
+  "40644b6104000000": 2,
+  "4065785604000000": 4,
+  "40793115b8848b36": 5,
+  "40af564100000000": 1,
+  "40c1758a130b542c": 1,
+  "40c6cde8260871e2": 3196,
+  "40fc9004b5529230": 1,
+  "428445e3d079a714": 1,
+  "4477a183804145c9": 2,
+  "463028dddbedd4a3": 11,
+  "4670001eead4537d": 178,
+  "46ede071005905f6": 1,
+  "48ed0f52b1b8f4c9": 1,
+  "49716dc6702a4f1d": 6,
+  "49b29e1100000000": 2,
+  "4a1c9c8171a83657": 1,
+  "4ab80ac1dc9556b2": 1,
+  "4b7542c14855f025": 35,
+  "4be87a588557d014": 14,
+  "4eb4e07ae317dcad": 8,
+  "4f3ef9573ed9881e": 46,
+  "4f456344b0c733e9": 1,
+  "5052534d05000000": 15,
+  "5052534d05000100": 18,
+  "5052534d05000200": 2,
+  "5052534d05000300": 10,
+  "5052534d05000400": 7,
+  "516ce3becdd00ac4": 139,
+  "51cb5389731ad956": 3,
+  "51deb70000000000": 1,
+  "5277cbdd1d53264f": 2,
+  "5343515402000000": 360,
+  "5343515402000101": 4,
+  "5343515402010000": 98,
+  "5343515402020000": 18,
+  "5343515402020100": 5,
+  "5343515402030000": 6,
+  "5343515402070000": 3,
+  "5350414d52535631": 124,
+  "54c3f417fcc69088": 1,
+  "54eac3488f4f4652": 2,
+  "560ced64f3abe39f": 4,
+  "5632504806051700": 8,
+  "5632504806051702": 3,
+  "5632504806051703": 10,
+  "5632504806051706": 11,
+  "5632504806051707": 5,
+  "57f9228bc29f0e9c": 1,
+  "58774da47d7c0ac2": 2,
+  "58ca6eaed83f445c": 9,
+  "59634e6de6fcc0e4": 1,
+  "5c1d3c270bc2905e": 2,
+  "5d0afefb6aadf5d1": 2,
+  "5e1489ef234de1eb": 1,
+  "5f82b584fb32c326": 43,
+  "60af178904000000": 2,
+  "60b1df77b590df0d": 1,
+  "60c0e069db96167e": 10,
+  "60c1595700000000": 2,
+  "60fb1a5200000000": 2,
+  "61d4861e254a68e4": 1,
+  "622579e9518d1b05": 1,
+  "63013d0e7427de92": 1,
+  "63cd256b88acf8ff": 18,
+  "640a2e71081cb37d": 11,
+  "641e57f9c4df9ace": 3,
+  "64469cf628a9770a": 1,
+  "6552fa28ba0b8cbe": 8,
+  "65ccefa2fc2edc8a": 132,
+  "6805f4fad0b2dc3b": 1,
+  "6858c7f00d99c8fd": 7,
+  "6875bb9c6f9a6aba": 59,
+  "69f66618161700b5": 1,
+  "6a18475539a99ed8": 12,
+  "6a48ca2fe2d2f3a9": 1,
+  "6b6f40eb8ca62ec9": 2,
+  "6c32fe144321bce5": 1,
+  "6c3bf65f54910d47": 18,
+  "6f1a1a90897e0b91": 1,
+  "6faa2eeba47ab815": 1,
+  "70468dddb586635c": 1,
+  "70da6f3f125f8823": 17,
+  "724639b0bb8e7191": 1,
+  "736e724163707432": 9,
+  "736e724c69656e31": 14,
+  "736e725271737431": 10,
+  "74f461e8671f983a": 139,
+  "7592834ab39adbb2": 7,
+  "75cfc4aec5c80b43": 1,
+  "772c37c5f4a180d8": 1,
+  "77581c1cf74bf92d": 1,
+  "779681b76ac3418b": 1,
+  "77e9166328a41bad": 1,
+  "787c6d42f974ae1e": 1,
+  "78f83d531f8e6b90": 59,
+  "7a027f010ebf0caf": 24,
+  "7a903ff2e4407e33": 64,
+  "7e300ca40381b912": 1,
+  "7eca67e40bf847be": 2,
+  "7ef0afce9e58996b": 19,
+  "80275edde6de7f8d": 2,
+  "8033dfa800000000": 2,
+  "806a0a7004000000": 4,
+  "80a65a6104000000": 4,
+  "80cc21b900000000": 2,
+  "811eab1500000000": 2,
+  "8236cb4d1e6b4fa8": 2,
+  "83a3d1707b8569eb": 14,
+  "854913c8bf2365a9": 1,
+  "8569aac8b874fb58": 1,
+  "86240d48e86582d8": 95,
+  "873ebcea357e2ed9": 2,
+  "89dedbc8a8659aed": 1,
+  "8d388cafd096318d": 1,
+  "8e4a82e7c23a0514": 5,
+  "905e8eaa316e43bd": 2,
+  "90acd15690575473": 1,
+  "929fbdac925838f4": 387,
+  "9319e6269791e6c0": 4,
+  "9388d50b96178d98": 3,
+  "93f586b8472174f6": 4,
+  "96606c3166e07779": 1,
+  "96a61ae11c59264f": 7,
+  "97d7e20976a173ae": 2,
+  "98550e3c69c91fa9": 1,
+  "9a05eaf54ef83d99": 1,
+  "9b66127f01a9c3a0": 1,
+  "9ba768dcd56cf303": 1,
+  "9cfb87217e632f3c": 3,
+  "9eb4c256f8abe228": 10,
+  "a0011d72f745e42b": 2,
+  "a003695700000000": 2,
+  "a03d2a5200000000": 2,
+  "a0509c3b00000000": 1,
+  "a07c970a00000000": 2,
+  "a0f1268904000000": 4,
+  "a136edd969f87a97": 21,
+  "a144e37a9ea61b0a": 1,
+  "a25e1b0a7b08f3b6": 2,
+  "a27844fc67250224": 1,
+  "a3265b657894975a": 19,
+  "a5310ea7e40d8f93": 1,
+  "a537817004b3ca28": 11,
+  "a5898926600f3fa4": 1,
+  "a601244770cab5ab": 31,
+  "a6a0f99ab72717f2": 95,
+  "a72d3fa6a682fdee": 1,
+  "a90e66949b8912eb": 1,
+  "a9394eeeb4aa2de4": 1,
+  "ab5d10c4a6cf1c94": 1,
+  "ac5272cf1b67d304": 26,
+  "ac872594703286e2": 1,
+  "ad41ccf9824c31dc": 13,
+  "aeff0229c56e1f28": 2,
+  "af8a5ee98c10b1d6": 1,
+  "afdcfadf62712b37": 60,
+  "b100098603000000": 1,
+  "b100307200000000": 1,
+  "b1004e8403000000": 1,
+  "b100578503000000": 1,
+  "b100610d00000000": 1,
+  "b100b18603000000": 1,
+  "b100cd8503000000": 1,
+  "b101098603000000": 1,
+  "b101307200000000": 1,
+  "b1014e8403000000": 1,
+  "b101578503000000": 1,
+  "b101b18603000000": 1,
+  "b101cd8503000000": 1,
+  "b102098603000000": 1,
+  "b102307200000000": 1,
+  "b1024e8403000000": 1,
+  "b102558603000000": 1,
+  "b102578503000000": 1,
+  "b102b18603000000": 1,
+  "b102cd8503000000": 1,
+  "b103098603000000": 1,
+  "b103307200000000": 1,
+  "b1034e8403000000": 1,
+  "b103558603000000": 1,
+  "b103578503000000": 1,
+  "b103b18603000000": 1,
+  "b103cd8503000000": 1,
+  "b104098603000000": 1,
+  "b104307200000000": 1,
+  "b1044e8403000000": 1,
+  "b104558603000000": 1,
+  "b104b18603000000": 1,
+  "b104cd8503000000": 1,
+  "b105098603000000": 1,
+  "b105307200000000": 1,
+  "b1054e8403000000": 1,
+  "b105558603000000": 1,
+  "b105b18603000000": 1,
+  "b106098603000000": 1,
+  "b106307200000000": 1,
+  "b1064e8403000000": 1,
+  "b106558603000000": 1,
+  "b106b18603000000": 1,
+  "b107098603000000": 1,
+  "b1071a7200000000": 1,
+  "b107307200000000": 1,
+  "b1074e8403000000": 1,
+  "b107558603000000": 1,
+  "b107b18603000000": 1,
+  "b108098603000000": 1,
+  "b1081a7200000000": 1,
+  "b108307200000000": 1,
+  "b1084e8403000000": 1,
+  "b108558603000000": 1,
+  "b108b18603000000": 1,
+  "b109098603000000": 1,
+  "b109307200000000": 1,
+  "b1094e8403000000": 1,
+  "b109558603000000": 1,
+  "b109b18603000000": 1,
+  "b10a098603000000": 1,
+  "b10a307200000000": 1,
+  "b10a4e8403000000": 1,
+  "b10a558603000000": 1,
+  "b10ab18603000000": 1,
+  "b10b098603000000": 1,
+  "b10b307200000000": 1,
+  "b10b4e8403000000": 1,
+  "b10b558603000000": 1,
+  "b10bb18603000000": 1,
+  "b10c098603000000": 1,
+  "b10c307200000000": 1,
+  "b10c558603000000": 1,
+  "b10cb18603000000": 1,
+  "b10d098603000000": 1,
+  "b10d307200000000": 1,
+  "b10d558603000000": 1,
+  "b10db18603000000": 1,
+  "b10e098603000000": 1,
+  "b10e307200000000": 1,
+  "b10e558603000000": 1,
+  "b10eb18603000000": 1,
+  "b10f098603000000": 1,
+  "b10f307200000000": 1,
+  "b10f558603000000": 1,
+  "b10fb18603000000": 1,
+  "b110098603000000": 1,
+  "b1100a7200000000": 1,
+  "b110307200000000": 1,
+  "b110558603000000": 1,
+  "b110b18603000000": 1,
+  "b111098603000000": 1,
+  "b111307200000000": 1,
+  "b111558603000000": 1,
+  "b111b18603000000": 1,
+  "b112307200000000": 1,
+  "b112558603000000": 1,
+  "b112b18603000000": 1,
+  "b113307200000000": 1,
+  "b113558603000000": 1,
+  "b113b18603000000": 1,
+  "b113c00b00000000": 1,
+  "b114307200000000": 1,
+  "b114558603000000": 1,
+  "b114b18603000000": 1,
+  "b114c00b00000000": 1,
+  "b115558603000000": 1,
+  "b115b18603000000": 1,
+  "b115c00b00000000": 1,
+  "b116558603000000": 1,
+  "b116b18603000000": 1,
+  "b116c00b00000000": 1,
+  "b117558603000000": 1,
+  "b117b18603000000": 1,
+  "b117bf0b00000000": 1,
+  "b117c00b00000000": 1,
+  "b118558603000000": 1,
+  "b118b18603000000": 1,
+  "b118bf0b00000000": 1,
+  "b119558603000000": 1,
+  "b119b18603000000": 1,
+  "b119bf0b00000000": 1,
+  "b11a558603000000": 1,
+  "b11ab18603000000": 1,
+  "b11b558603000000": 1,
+  "b11bb18603000000": 1,
+  "b11c148503000000": 1,
+  "b11c2a7200000000": 1,
+  "b11c558603000000": 1,
+  "b11cb18603000000": 1,
+  "b11d148503000000": 1,
+  "b11d2a7200000000": 1,
+  "b11d558603000000": 1,
+  "b11db18603000000": 1,
+  "b11e148503000000": 1,
+  "b11e2a7200000000": 1,
+  "b11e558603000000": 1,
+  "b11eb18603000000": 1,
+  "b11f148503000000": 1,
+  "b11f2a7200000000": 1,
+  "b11f3f0e62d70247": 26,
+  "b11f558603000000": 1,
+  "b11fb18603000000": 1,
+  "b120148503000000": 1,
+  "b1202a7200000000": 1,
+  "b120558603000000": 1,
+  "b120b18603000000": 1,
+  "b121148503000000": 1,
+  "b1212a7200000000": 1,
+  "b121558603000000": 1,
+  "b121b18603000000": 1,
+  "b122148503000000": 1,
+  "b1222a7200000000": 1,
+  "b122558603000000": 1,
+  "b122b18603000000": 1,
+  "b123148503000000": 1,
+  "b1232a7200000000": 1,
+  "b123558603000000": 1,
+  "b123b18603000000": 1,
+  "b124077200000000": 1,
+  "b124148503000000": 1,
+  "b1242a7200000000": 1,
+  "b124558603000000": 1,
+  "b124b18603000000": 1,
+  "b125077200000000": 1,
+  "b125148503000000": 1,
+  "b125558603000000": 1,
+  "b125b18603000000": 1,
+  "b126077200000000": 1,
+  "b126148503000000": 1,
+  "b126558603000000": 1,
+  "b126b18603000000": 1,
+  "b127077200000000": 1,
+  "b127148503000000": 1,
+  "b127558603000000": 1,
+  "b127b18603000000": 1,
+  "b128077200000000": 1,
+  "b128148503000000": 1,
+  "b128558603000000": 1,
+  "b128b18603000000": 1,
+  "b129077200000000": 1,
+  "b129148503000000": 1,
+  "b129558603000000": 1,
+  "b1296b8503000000": 1,
+  "b129b18603000000": 1,
+  "b12a077200000000": 1,
+  "b12a148503000000": 1,
+  "b12a558603000000": 1,
+  "b12a6b8503000000": 1,
+  "b12b077200000000": 1,
+  "b12b148503000000": 1,
+  "b12b558603000000": 1,
+  "b12b6b8503000000": 1,
+  "b12c077200000000": 1,
+  "b12c148503000000": 1,
+  "b12c268403000000": 1,
+  "b12c558603000000": 1,
+  "b12c6b8503000000": 1,
+  "b12d077200000000": 1,
+  "b12d148503000000": 1,
+  "b12d268403000000": 1,
+  "b12d558603000000": 1,
+  "b12d6b8503000000": 1,
+  "b12e077200000000": 1,
+  "b12e148503000000": 1,
+  "b12e268403000000": 1,
+  "b12e558603000000": 1,
+  "b12e6b8503000000": 1,
+  "b12f077200000000": 1,
+  "b12f148503000000": 1,
+  "b12f268403000000": 1,
+  "b12f558603000000": 1,
+  "b12f6b8503000000": 1,
+  "b130077200000000": 1,
+  "b130148503000000": 1,
+  "b130268403000000": 1,
+  "b130558603000000": 1,
+  "b1306b8503000000": 1,
+  "b131077200000000": 1,
+  "b131148503000000": 1,
+  "b131268403000000": 1,
+  "b131422100000000": 1,
+  "b131558603000000": 1,
+  "b1316b8503000000": 1,
+  "b132077200000000": 1,
+  "b132148503000000": 1,
+  "b132268403000000": 1,
+  "b132558603000000": 1,
+  "b1326b8503000000": 1,
+  "b133077200000000": 1,
+  "b133148503000000": 1,
+  "b133268403000000": 1,
+  "b133558603000000": 1,
+  "b1336b8503000000": 1,
+  "b133d68303000000": 1,
+  "b134077200000000": 1,
+  "b134148503000000": 1,
+  "b134268403000000": 1,
+  "b134558603000000": 1,
+  "b1346b8503000000": 1,
+  "b134d68303000000": 1,
+  "b135077200000000": 1,
+  "b135148503000000": 1,
+  "b135268403000000": 1,
+  "b135558603000000": 1,
+  "b1356b8503000000": 1,
+  "b135d68303000000": 1,
+  "b136077200000000": 1,
+  "b136148503000000": 1,
+  "b136268403000000": 1,
+  "b136558603000000": 1,
+  "b1366b8503000000": 1,
+  "b136d68303000000": 1,
+  "b137077200000000": 1,
+  "b137148503000000": 1,
+  "b137268403000000": 1,
+  "b137558603000000": 1,
+  "b1376b8503000000": 1,
+  "b137d68303000000": 1,
+  "b138077200000000": 1,
+  "b138148503000000": 1,
+  "b138268403000000": 1,
+  "b138558603000000": 1,
+  "b1386b8503000000": 1,
+  "b138d68303000000": 1,
+  "b139077200000000": 1,
+  "b139148503000000": 1,
+  "b139268403000000": 1,
+  "b139558603000000": 1,
+  "b1396b8503000000": 1,
+  "b139d68303000000": 1,
+  "b13a077200000000": 1,
+  "b13a148503000000": 1,
+  "b13a1e7200000000": 1,
+  "b13a268403000000": 1,
+  "b13a558603000000": 1,
+  "b13a6b8503000000": 1,
+  "b13ad68303000000": 1,
+  "b13b077200000000": 1,
+  "b13b148503000000": 1,
+  "b13b1e7200000000": 1,
+  "b13b268403000000": 1,
+  "b13b558603000000": 1,
+  "b13b6b8503000000": 1,
+  "b13bd68303000000": 1,
+  "b13c077200000000": 1,
+  "b13c148503000000": 1,
+  "b13c1e7200000000": 1,
+  "b13c268403000000": 1,
+  "b13c558603000000": 1,
+  "b13c6b8503000000": 1,
+  "b13cd68303000000": 1,
+  "b13d077200000000": 1,
+  "b13d148503000000": 1,
+  "b13d1e7200000000": 1,
+  "b13d268403000000": 1,
+  "b13d558603000000": 1,
+  "b13d6b8503000000": 1,
+  "b13dd68303000000": 1,
+  "b13e077200000000": 1,
+  "b13e148503000000": 1,
+  "b13e1e7200000000": 1,
+  "b13e268403000000": 1,
+  "b13e522100000000": 1,
+  "b13e558603000000": 1,
+  "b13e6b8503000000": 1,
+  "b13ed68303000000": 1,
+  "b13f077200000000": 1,
+  "b13f148503000000": 1,
+  "b13f1e7200000000": 1,
+  "b13f268403000000": 1,
+  "b13f522100000000": 1,
+  "b13f558603000000": 1,
+  "b13f6b8503000000": 1,
+  "b13fd68303000000": 1,
+  "b140077200000000": 1,
+  "b140148503000000": 1,
+  "b140268403000000": 1,
+  "b140522100000000": 1,
+  "b140558603000000": 1,
+  "b1406b8503000000": 1,
+  "b140d68303000000": 1,
+  "b141077200000000": 1,
+  "b141268403000000": 1,
+  "b141522100000000": 1,
+  "b141558603000000": 1,
+  "b1416b8503000000": 1,
+  "b141d68303000000": 1,
+  "b142268403000000": 1,
+  "b142558603000000": 1,
+  "b1426b8503000000": 1,
+  "b142d68303000000": 1,
+  "b142ed7100000000": 1,
+  "b143268403000000": 1,
+  "b143558603000000": 1,
+  "b1436b8503000000": 1,
+  "b143d68303000000": 1,
+  "b143ed7100000000": 1,
+  "b144268403000000": 1,
+  "b144558603000000": 1,
+  "b1446b8503000000": 1,
+  "b144d68303000000": 1,
+  "b145268403000000": 1,
+  "b145558603000000": 1,
+  "b1456b8503000000": 1,
+  "b145d68303000000": 1,
+  "b146268403000000": 1,
+  "b146558603000000": 1,
+  "b1466b8503000000": 1,
+  "b146d68303000000": 1,
+  "b147268403000000": 1,
+  "b147558603000000": 1,
+  "b1476b8503000000": 1,
+  "b147d68303000000": 1,
+  "b148268403000000": 1,
+  "b148558603000000": 1,
+  "b1486b8503000000": 1,
+  "b148d68303000000": 1,
+  "b149268403000000": 1,
+  "b149558603000000": 1,
+  "b149d68303000000": 1,
+  "b14a268403000000": 1,
+  "b14a558603000000": 1,
+  "b14ad68303000000": 1,
+  "b14b268403000000": 1,
+  "b14b558603000000": 1,
+  "b14baf8403000000": 1,
+  "b14bd68303000000": 1,
+  "b14c268403000000": 1,
+  "b14c558603000000": 1,
+  "b14caf8403000000": 1,
+  "b14cd68303000000": 1,
+  "b14cdd7100000000": 1,
+  "b14d268403000000": 1,
+  "b14d558603000000": 1,
+  "b14daf8403000000": 1,
+  "b14dd68303000000": 1,
+  "b14ddd7100000000": 1,
+  "b14e268403000000": 1,
+  "b14e558603000000": 1,
+  "b14eaf8403000000": 1,
+  "b14ed68303000000": 1,
+  "b14edd7100000000": 1,
+  "b14f268403000000": 1,
+  "b14f558603000000": 1,
+  "b14faf8403000000": 1,
+  "b14fd68303000000": 1,
+  "b14fdd7100000000": 1,
+  "b150268403000000": 1,
+  "b150558603000000": 1,
+  "b150af8403000000": 1,
+  "b150d68303000000": 1,
+  "b150dd7100000000": 1,
+  "b151268403000000": 1,
+  "b151558603000000": 1,
+  "b151af8403000000": 1,
+  "b151d68303000000": 1,
+  "b151dd7100000000": 1,
+  "b152268403000000": 1,
+  "b152558603000000": 1,
+  "b152af8403000000": 1,
+  "b152d68303000000": 1,
+  "b152dd7100000000": 1,
+  "b153268403000000": 1,
+  "b153558603000000": 1,
+  "b153698403000000": 1,
+  "b153af8403000000": 1,
+  "b153d68303000000": 1,
+  "b154268403000000": 1,
+  "b154558603000000": 1,
+  "b154698403000000": 1,
+  "b154af8403000000": 1,
+  "b154d68303000000": 1,
+  "b155268403000000": 1,
+  "b155558603000000": 1,
+  "b155698403000000": 1,
+  "b155af8403000000": 1,
+  "b155d68303000000": 1,
+  "b156268403000000": 1,
+  "b156558603000000": 1,
+  "b156698403000000": 1,
+  "b156af8403000000": 1,
+  "b156d68303000000": 1,
+  "b157268403000000": 1,
+  "b157558603000000": 1,
+  "b157698403000000": 1,
+  "b157af8403000000": 1,
+  "b157d68303000000": 1,
+  "b158268403000000": 1,
+  "b158558603000000": 1,
+  "b158698403000000": 1,
+  "b158af8403000000": 1,
+  "b158d68303000000": 1,
+  "b159268403000000": 1,
+  "b159558603000000": 1,
+  "b159698403000000": 1,
+  "b159af8403000000": 1,
+  "b159d68303000000": 1,
+  "b15a268403000000": 1,
+  "b15a558603000000": 1,
+  "b15a698403000000": 1,
+  "b15aaf8403000000": 1,
+  "b15ad68303000000": 1,
+  "b15b268403000000": 1,
+  "b15b558603000000": 1,
+  "b15b698403000000": 1,
+  "b15baf8403000000": 1,
+  "b15bd68303000000": 1,
+  "b15c237200000000": 1,
+  "b15c268403000000": 1,
+  "b15c558603000000": 1,
+  "b15c698403000000": 1,
+  "b15caf8403000000": 1,
+  "b15cd68303000000": 1,
+  "b15d237200000000": 1,
+  "b15d268403000000": 1,
+  "b15d558603000000": 1,
+  "b15d698403000000": 1,
+  "b15daf8403000000": 1,
+  "b15dd68303000000": 1,
+  "b15e237200000000": 1,
+  "b15e268403000000": 1,
+  "b15e558603000000": 1,
+  "b15e698403000000": 1,
+  "b15eaf8403000000": 1,
+  "b15ed68303000000": 1,
+  "b15f237200000000": 1,
+  "b15f268403000000": 1,
+  "b15f558603000000": 1,
+  "b15f698403000000": 1,
+  "b15faf8403000000": 1,
+  "b15fd68303000000": 1,
+  "b160237200000000": 1,
+  "b160268403000000": 1,
+  "b160558603000000": 1,
+  "b160698403000000": 1,
+  "b160af8403000000": 1,
+  "b160d68303000000": 1,
+  "b160f37100000000": 1,
+  "b161237200000000": 1,
+  "b161268403000000": 1,
+  "b161558603000000": 1,
+  "b161698403000000": 1,
+  "b161af8403000000": 1,
+  "b161d68303000000": 1,
+  "b161f37100000000": 1,
+  "b162237200000000": 1,
+  "b162268403000000": 1,
+  "b162558603000000": 1,
+  "b162698403000000": 1,
+  "b162af8403000000": 1,
+  "b162d68303000000": 1,
+  "b162f37100000000": 1,
+  "b163237200000000": 1,
+  "b163268403000000": 1,
+  "b163357200000000": 1,
+  "b163558603000000": 1,
+  "b163698403000000": 1,
+  "b163af8403000000": 1,
+  "b163d68303000000": 1,
+  "b163f37100000000": 1,
+  "b164237200000000": 1,
+  "b164268403000000": 1,
+  "b164357200000000": 1,
+  "b164558603000000": 1,
+  "b164698403000000": 1,
+  "b164af8403000000": 1,
+  "b164d68303000000": 1,
+  "b164f37100000000": 1,
+  "b165268403000000": 1,
+  "b165357200000000": 1,
+  "b165558603000000": 1,
+  "b165698403000000": 1,
+  "b165af8403000000": 1,
+  "b165d68303000000": 1,
+  "b165f37100000000": 1,
+  "b166268403000000": 1,
+  "b166357200000000": 1,
+  "b166558603000000": 1,
+  "b166698403000000": 1,
+  "b166af8403000000": 1,
+  "b166d68303000000": 1,
+  "b166f37100000000": 1,
+  "b167268403000000": 1,
+  "b167357200000000": 1,
+  "b167558603000000": 1,
+  "b167698403000000": 1,
+  "b167af8403000000": 1,
+  "b167d68303000000": 1,
+  "b167f37100000000": 1,
+  "b168268403000000": 1,
+  "b168357200000000": 1,
+  "b168558603000000": 1,
+  "b168698403000000": 1,
+  "b168af8403000000": 1,
+  "b168d68303000000": 1,
+  "b168f37100000000": 1,
+  "b168f78403000000": 1,
+  "b169268403000000": 1,
+  "b169357200000000": 1,
+  "b169558603000000": 1,
+  "b169698403000000": 1,
+  "b169af8403000000": 1,
+  "b169f78403000000": 1,
+  "b16a268403000000": 1,
+  "b16a357200000000": 1,
+  "b16a558603000000": 1,
+  "b16a698403000000": 1,
+  "b16aaf8403000000": 1,
+  "b16af78403000000": 1,
+  "b16b268403000000": 1,
+  "b16b357200000000": 1,
+  "b16b558603000000": 1,
+  "b16b698403000000": 1,
+  "b16baf8403000000": 1,
+  "b16bf78403000000": 1,
+  "b16bfc8303000000": 1,
+  "b16c268403000000": 1,
+  "b16c357200000000": 1,
+  "b16c558603000000": 1,
+  "b16c698403000000": 1,
+  "b16caf8403000000": 1,
+  "b16cf78403000000": 1,
+  "b16cfc8303000000": 1,
+  "b16d268403000000": 1,
+  "b16d357200000000": 1,
+  "b16d558603000000": 1,
+  "b16d698403000000": 1,
+  "b16daf8403000000": 1,
+  "b16df78403000000": 1,
+  "b16dfc8303000000": 1,
+  "b16e268403000000": 1,
+  "b16e558603000000": 1,
+  "b16e698403000000": 1,
+  "b16ef78403000000": 1,
+  "b16efc8303000000": 1,
+  "b16f268403000000": 1,
+  "b16f558603000000": 1,
+  "b16f698403000000": 1,
+  "b16ff78403000000": 1,
+  "b16ffc8303000000": 1,
+  "b170268403000000": 1,
+  "b170558603000000": 1,
+  "b170698403000000": 1,
+  "b170f78403000000": 1,
+  "b170fc8303000000": 1,
+  "b171268403000000": 1,
+  "b171462100000000": 1,
+  "b171558603000000": 1,
+  "b171698403000000": 1,
+  "b171f78403000000": 1,
+  "b171fc8303000000": 1,
+  "b172268403000000": 1,
+  "b172558603000000": 1,
+  "b172698403000000": 1,
+  "b172e67100000000": 1,
+  "b172f78403000000": 1,
+  "b172fc8303000000": 1,
+  "b173017200000000": 1,
+  "b173268403000000": 1,
+  "b173558603000000": 1,
+  "b173698403000000": 1,
+  "b173e67100000000": 1,
+  "b173f78403000000": 1,
+  "b173fc8303000000": 1,
+  "b174017200000000": 1,
+  "b174268403000000": 1,
+  "b174558603000000": 1,
+  "b174698403000000": 1,
+  "b174f78403000000": 1,
+  "b174fc8303000000": 1,
+  "b175017200000000": 1,
+  "b175268403000000": 1,
+  "b175558603000000": 1,
+  "b175698403000000": 1,
+  "b175f78403000000": 1,
+  "b175fc8303000000": 1,
+  "b176017200000000": 1,
+  "b176268403000000": 1,
+  "b176558603000000": 1,
+  "b176698403000000": 1,
+  "b176f78403000000": 1,
+  "b176fc8303000000": 1,
+  "b177017200000000": 1,
+  "b177268403000000": 1,
+  "b177558603000000": 1,
+  "b177698403000000": 1,
+  "b177f78403000000": 1,
+  "b177fc8303000000": 1,
+  "b178017200000000": 1,
+  "b178268403000000": 1,
+  "b178558603000000": 1,
+  "b178698403000000": 1,
+  "b178f78403000000": 1,
+  "b178fc8303000000": 1,
+  "b179268403000000": 1,
+  "b179558603000000": 1,
+  "b179580d00000000": 1,
+  "b179698403000000": 1,
+  "b179f78403000000": 1,
+  "b179fc8303000000": 1,
+  "b17a268403000000": 1,
+  "b17a558603000000": 1,
+  "b17a580d00000000": 1,
+  "b17a698403000000": 1,
+  "b17af78403000000": 1,
+  "b17afc8303000000": 1,
+  "b17b268403000000": 1,
+  "b17b558603000000": 1,
+  "b17b580d00000000": 1,
+  "b17b698403000000": 1,
+  "b17bf78403000000": 1,
+  "b17bfc8303000000": 1,
+  "b17c268403000000": 1,
+  "b17c558603000000": 1,
+  "b17c698403000000": 1,
+  "b17cf78403000000": 1,
+  "b17cfc8303000000": 1,
+  "b17d558603000000": 1,
+  "b17d698403000000": 1,
+  "b17df78403000000": 1,
+  "b17dfc8303000000": 1,
+  "b17e558603000000": 1,
+  "b17e698403000000": 1,
+  "b17ef78403000000": 1,
+  "b17efc8303000000": 1,
+  "b17f558603000000": 1,
+  "b17f698403000000": 1,
+  "b17ffc8303000000": 1,
+  "b180558603000000": 1,
+  "b180698403000000": 1,
+  "b180f87100000000": 1,
+  "b180fc8303000000": 1,
+  "b181558603000000": 1,
+  "b181698403000000": 1,
+  "b181f87100000000": 1,
+  "b181fc8303000000": 1,
+  "b182558603000000": 1,
+  "b182698403000000": 1,
+  "b182918603000000": 1,
+  "b182f87100000000": 1,
+  "b182fc8303000000": 1,
+  "b183558603000000": 1,
+  "b183698403000000": 1,
+  "b183918603000000": 1,
+  "b183f87100000000": 1,
+  "b183fc8303000000": 1,
+  "b184558603000000": 1,
+  "b184698403000000": 1,
+  "b184918603000000": 1,
+  "b184f87100000000": 1,
+  "b184fc8303000000": 1,
+  "b185558603000000": 1,
+  "b185698403000000": 1,
+  "b185918603000000": 1,
+  "b185f87100000000": 1,
+  "b186558603000000": 1,
+  "b186698403000000": 1,
+  "b186918603000000": 1,
+  "b186f87100000000": 1,
+  "b187558603000000": 1,
+  "b187918603000000": 1,
+  "b187f87100000000": 1,
+  "b188558603000000": 1,
+  "b188918603000000": 1,
+  "b188f87100000000": 1,
+  "b189558603000000": 1,
+  "b189918603000000": 1,
+  "b189f87100000000": 1,
+  "b18a558603000000": 1,
+  "b18a918603000000": 1,
+  "b18af87100000000": 1,
+  "b18b558603000000": 1,
+  "b18b918603000000": 1,
+  "b18bf87100000000": 1,
+  "b18c558603000000": 1,
+  "b18c918603000000": 1,
+  "b18d558603000000": 1,
+  "b18d918603000000": 1,
+  "b18e298603000000": 1,
+  "b18e558603000000": 1,
+  "b18e918603000000": 1,
+  "b18f298603000000": 1,
+  "b18f558603000000": 1,
+  "b190298603000000": 1,
+  "b190558603000000": 1,
+  "b191298603000000": 1,
+  "b191558603000000": 1,
+  "b192298603000000": 1,
+  "b192558603000000": 1,
+  "b193298603000000": 1,
+  "b193558603000000": 1,
+  "b194298603000000": 1,
+  "b194558603000000": 1,
+  "b195298603000000": 1,
+  "b195c40b00000000": 1,
+  "b195d17100000000": 1,
+  "b196298603000000": 1,
+  "b1964f2100000000": 1,
+  "b196d17100000000": 1,
+  "b197298603000000": 1,
+  "b1974f2100000000": 1,
+  "b197568503000000": 1,
+  "b197d17100000000": 1,
+  "b198568503000000": 1,
+  "b198d17100000000": 1,
+  "b199568503000000": 1,
+  "b199d17100000000": 1,
+  "b19a568503000000": 1,
+  "b19ad17100000000": 1,
+  "b19b568503000000": 1,
+  "b19c568503000000": 1,
+  "b19cd78403000000": 1,
+  "b19d568503000000": 1,
+  "b19dd78403000000": 1,
+  "b19e568503000000": 1,
+  "b19e582100000000": 1,
+  "b19ed78403000000": 1,
+  "b19f568503000000": 1,
+  "b19f582100000000": 1,
+  "b19fd78403000000": 1,
+  "b1a0568503000000": 1,
+  "b1a0898403000000": 1,
+  "b1a0d78403000000": 1,
+  "b1a1568503000000": 1,
+  "b1a1898403000000": 1,
+  "b1a1d78403000000": 1,
+  "b1a2568503000000": 1,
+  "b1a2898403000000": 1,
+  "b1a2d78403000000": 1,
+  "b1a3568503000000": 1,
+  "b1a3898403000000": 1,
+  "b1a3d78403000000": 1,
+  "b1a3e78503000000": 1,
+  "b1a40d7200000000": 1,
+  "b1a4568503000000": 1,
+  "b1a4898403000000": 1,
+  "b1a4d78403000000": 1,
+  "b1a4e78503000000": 1,
+  "b1a50d7200000000": 1,
+  "b1a5568503000000": 1,
+  "b1a5898403000000": 1,
+  "b1a5d78403000000": 1,
+  "b1a5e78503000000": 1,
+  "b1a62f8503000000": 1,
+  "b1a6568503000000": 1,
+  "b1a6898403000000": 1,
+  "b1a6d78403000000": 1,
+  "b1a6e78503000000": 1,
+  "b1a72f8503000000": 1,
+  "b1a7568503000000": 1,
+  "b1a7898403000000": 1,
+  "b1a7d78403000000": 1,
+  "b1a7e78503000000": 1,
+  "b1a82f8503000000": 1,
+  "b1a8568503000000": 1,
+  "b1a8898403000000": 1,
+  "b1a8d78403000000": 1,
+  "b1a8e78503000000": 1,
+  "b1a92f8503000000": 1,
+  "b1a9560d00000000": 1,
+  "b1a9568503000000": 1,
+  "b1a9898403000000": 1,
+  "b1a9d78403000000": 1,
+  "b1a9e78503000000": 1,
+  "b1aa2f8503000000": 1,
+  "b1aa560d00000000": 1,
+  "b1aa568503000000": 1,
+  "b1aa898403000000": 1,
+  "b1aad78403000000": 1,
+  "b1aae78503000000": 1,
+  "b1ab127200000000": 1,
+  "b1ab2f8503000000": 1,
+  "b1ab560d00000000": 1,
+  "b1ab568503000000": 1,
+  "b1ab898403000000": 1,
+  "b1abd78403000000": 1,
+  "b1abe78503000000": 1,
+  "b1ac127200000000": 1,
+  "b1ac2f8503000000": 1,
+  "b1ac568503000000": 1,
+  "b1ac898403000000": 1,
+  "b1acd78403000000": 1,
+  "b1ace78503000000": 1,
+  "b1ad127200000000": 1,
+  "b1ad2f8503000000": 1,
+  "b1ad397200000000": 1,
+  "b1ad568503000000": 1,
+  "b1ad898403000000": 1,
+  "b1add78403000000": 1,
+  "b1ade78503000000": 1,
+  "b1ae127200000000": 1,
+  "b1ae2f8503000000": 1,
+  "b1ae397200000000": 1,
+  "b1ae568503000000": 1,
+  "b1ae898403000000": 1,
+  "b1aed78403000000": 1,
+  "b1aee78503000000": 1,
+  "b1af127200000000": 1,
+  "b1af2f8503000000": 1,
+  "b1af397200000000": 1,
+  "b1af568503000000": 1,
+  "b1af898403000000": 1,
+  "b1afd78403000000": 1,
+  "b1afe78503000000": 1,
+  "b1b0127200000000": 1,
+  "b1b02f8503000000": 1,
+  "b1b0397200000000": 1,
+  "b1b0568503000000": 1,
+  "b1b0898403000000": 1,
+  "b1b0d78403000000": 1,
+  "b1b0e78503000000": 1,
+  "b1b1127200000000": 1,
+  "b1b12f8503000000": 1,
+  "b1b1397200000000": 1,
+  "b1b13f2100000000": 1,
+  "b1b1568503000000": 1,
+  "b1b1898403000000": 1,
+  "b1b1d78403000000": 1,
+  "b1b1e78503000000": 1,
+  "b1b2127200000000": 1,
+  "b1b22f8503000000": 1,
+  "b1b2397200000000": 1,
+  "b1b23f2100000000": 1,
+  "b1b2568503000000": 1,
+  "b1b2738603000000": 1,
+  "b1b2898403000000": 1,
+  "b1b2d78403000000": 1,
+  "b1b2e78503000000": 1,
+  "b1b3127200000000": 1,
+  "b1b32f8503000000": 1,
+  "b1b3397200000000": 1,
+  "b1b3568503000000": 1,
+  "b1b3738603000000": 1,
+  "b1b3898403000000": 1,
+  "b1b3d78403000000": 1,
+  "b1b3e17100000000": 1,
+  "b1b3e78503000000": 1,
+  "b1b4127200000000": 1,
+  "b1b42f8503000000": 1,
+  "b1b4397200000000": 1,
+  "b1b4568503000000": 1,
+  "b1b4738603000000": 1,
+  "b1b4898403000000": 1,
+  "b1b4d78403000000": 1,
+  "b1b4e78503000000": 1,
+  "b1b5127200000000": 1,
+  "b1b52f8503000000": 1,
+  "b1b5397200000000": 1,
+  "b1b5568503000000": 1,
+  "b1b5738603000000": 1,
+  "b1b5898403000000": 1,
+  "b1b5d78403000000": 1,
+  "b1b5e78503000000": 1,
+  "b1b6127200000000": 1,
+  "b1b62f8503000000": 1,
+  "b1b6397200000000": 1,
+  "b1b64d8403000000": 1,
+  "b1b6568503000000": 1,
+  "b1b6738603000000": 1,
+  "b1b6898403000000": 1,
+  "b1b6d78403000000": 1,
+  "b1b6e78503000000": 1,
+  "b1b72f8503000000": 1,
+  "b1b7397200000000": 1,
+  "b1b74d8403000000": 1,
+  "b1b7568503000000": 1,
+  "b1b7738603000000": 1,
+  "b1b7898403000000": 1,
+  "b1b7d78403000000": 1,
+  "b1b7e78503000000": 1,
+  "b1b82f8503000000": 1,
+  "b1b8397200000000": 1,
+  "b1b84d8403000000": 1,
+  "b1b8568503000000": 1,
+  "b1b8738603000000": 1,
+  "b1b8898403000000": 1,
+  "b1b8d78403000000": 1,
+  "b1b8e78503000000": 1,
+  "b1b92f8503000000": 1,
+  "b1b9397200000000": 1,
+  "b1b94d8403000000": 1,
+  "b1b9568503000000": 1,
+  "b1b9738603000000": 1,
+  "b1b9898403000000": 1,
+  "b1b9d78403000000": 1,
+  "b1b9e78503000000": 1,
+  "b1ba2f8503000000": 1,
+  "b1ba4d8403000000": 1,
+  "b1ba568503000000": 1,
+  "b1ba738603000000": 1,
+  "b1ba898403000000": 1,
+  "b1bad78403000000": 1,
+  "b1bae78503000000": 1,
+  "b1bb2f8503000000": 1,
+  "b1bb4d8403000000": 1,
+  "b1bb568503000000": 1,
+  "b1bb738603000000": 1,
+  "b1bb898403000000": 1,
+  "b1bbd78403000000": 1,
+  "b1bbe78503000000": 1,
+  "b1bc4d8403000000": 1,
+  "b1bc568503000000": 1,
+  "b1bc738603000000": 1,
+  "b1bc898403000000": 1,
+  "b1bcd78403000000": 1,
+  "b1bce78503000000": 1,
+  "b1bd4d8403000000": 1,
+  "b1bd568503000000": 1,
+  "b1bd738603000000": 1,
+  "b1bd898403000000": 1,
+  "b1bdd78403000000": 1,
+  "b1bde78503000000": 1,
+  "b1be4d8403000000": 1,
+  "b1be568503000000": 1,
+  "b1be738603000000": 1,
+  "b1bea48503000000": 1,
+  "b1bed78403000000": 1,
+  "b1bf4d8403000000": 1,
+  "b1bf568503000000": 1,
+  "b1bf738603000000": 1,
+  "b1bfa48503000000": 1,
+  "b1bfd78403000000": 1,
+  "b1c04d8403000000": 1,
+  "b1c0568503000000": 1,
+  "b1c0738603000000": 1,
+  "b1c0a48503000000": 1,
+  "b1c0d78403000000": 1,
+  "b1c1037200000000": 1,
+  "b1c14d8403000000": 1,
+  "b1c1568503000000": 1,
+  "b1c1738603000000": 1,
+  "b1c1a48503000000": 1,
+  "b1c1d78403000000": 1,
+  "b1c2037200000000": 1,
+  "b1c24d8403000000": 1,
+  "b1c2568503000000": 1,
+  "b1c2738603000000": 1,
+  "b1c2a48503000000": 1,
+  "b1c2d78403000000": 1,
+  "b1c3037200000000": 1,
+  "b1c34d8403000000": 1,
+  "b1c3550d00000000": 1,
+  "b1c3568503000000": 1,
+  "b1c3738603000000": 1,
+  "b1c3a48503000000": 1,
+  "b1c4037200000000": 1,
+  "b1c44d8403000000": 1,
+  "b1c4568503000000": 1,
+  "b1c4738603000000": 1,
+  "b1c4a48503000000": 1,
+  "b1c4d87100000000": 1,
+  "b1c5037200000000": 1,
+  "b1c54d8403000000": 1,
+  "b1c5568503000000": 1,
+  "b1c5738603000000": 1,
+  "b1c5a48503000000": 1,
+  "b1c5ca7100000000": 1,
+  "b1c5d87100000000": 1,
+  "b1c6037200000000": 1,
+  "b1c64d8403000000": 1,
+  "b1c6568503000000": 1,
+  "b1c6738603000000": 1,
+  "b1c6a48503000000": 1,
+  "b1c6ca7100000000": 1,
+  "b1c6d87100000000": 1,
+  "b1c7037200000000": 1,
+  "b1c74d8403000000": 1,
+  "b1c7568503000000": 1,
+  "b1c7738603000000": 1,
+  "b1c7a48503000000": 1,
+  "b1c7ca7100000000": 1,
+  "b1c7d87100000000": 1,
+  "b1c8037200000000": 1,
+  "b1c84d8403000000": 1,
+  "b1c8568503000000": 1,
+  "b1c8738603000000": 1,
+  "b1c8a48503000000": 1,
+  "b1c8ca7100000000": 1,
+  "b1c8d87100000000": 1,
+  "b1c9037200000000": 1,
+  "b1c94d8403000000": 1,
+  "b1c9568503000000": 1,
+  "b1c9738603000000": 1,
+  "b1c9a48503000000": 1,
+  "b1c9ca7100000000": 1,
+  "b1c9d87100000000": 1,
+  "b1ca037200000000": 1,
+  "b1ca4d8403000000": 1,
+  "b1ca568503000000": 1,
+  "b1ca610d00000000": 1,
+  "b1ca738603000000": 1,
+  "b1caa48503000000": 1,
+  "b1caca7100000000": 1,
+  "b1cad87100000000": 1,
+  "b1cb037200000000": 1,
+  "b1cb4d8403000000": 1,
+  "b1cb568503000000": 1,
+  "b1cb738603000000": 1,
+  "b1cba48503000000": 1,
+  "b1cbca7100000000": 1,
+  "b1cbd87100000000": 1,
+  "b1cc037200000000": 1,
+  "b1cc4d8403000000": 1,
+  "b1cc568503000000": 1,
+  "b1cc738603000000": 1,
+  "b1cca48503000000": 1,
+  "b1ccca7100000000": 1,
+  "b1ccd87100000000": 1,
+  "b1cd037200000000": 1,
+  "b1cd4d8403000000": 1,
+  "b1cd568503000000": 1,
+  "b1cd738603000000": 1,
+  "b1cda48503000000": 1,
+  "b1cdd87100000000": 1,
+  "b1ce4d8403000000": 1,
+  "b1ce568503000000": 1,
+  "b1ce738603000000": 1,
+  "b1cea48503000000": 1,
+  "b1ced87100000000": 1,
+  "b1cf4d8403000000": 1,
+  "b1cf568503000000": 1,
+  "b1cf738603000000": 1,
+  "b1cfa48503000000": 1,
+  "b1cfd87100000000": 1,
+  "b1d04d8403000000": 1,
+  "b1d0568503000000": 1,
+  "b1d0738603000000": 1,
+  "b1d0a48503000000": 1,
+  "b1d0d87100000000": 1,
+  "b1d14d8403000000": 1,
+  "b1d1568503000000": 1,
+  "b1d15b0d00000000": 1,
+  "b1d1738603000000": 1,
+  "b1d1a48503000000": 1,
+  "b1d1d87100000000": 1,
+  "b1d24d8403000000": 1,
+  "b1d2568503000000": 1,
+  "b1d25b0d00000000": 1,
+  "b1d2738603000000": 1,
+  "b1d2a48503000000": 1,
+  "b1d2d87100000000": 1,
+  "b1d3448503000000": 1,
+  "b1d34d8403000000": 1,
+  "b1d3568503000000": 1,
+  "b1d3738603000000": 1,
+  "b1d3a48503000000": 1,
+  "b1d3d87100000000": 1,
+  "b1d4448503000000": 1,
+  "b1d44d8403000000": 1,
+  "b1d4568503000000": 1,
+  "b1d4738603000000": 1,
+  "b1d4a48503000000": 1,
+  "b1d4d87100000000": 1,
+  "b1d5448503000000": 1,
+  "b1d54d8403000000": 1,
+  "b1d5568503000000": 1,
+  "b1d5738603000000": 1,
+  "b1d5a48503000000": 1,
+  "b1d5d87100000000": 1,
+  "b1d6448503000000": 1,
+  "b1d64d8403000000": 1,
+  "b1d6568503000000": 1,
+  "b1d6738603000000": 1,
+  "b1d6a48503000000": 1,
+  "b1d6d87100000000": 1,
+  "b1d7448503000000": 1,
+  "b1d74d8403000000": 1,
+  "b1d7568503000000": 1,
+  "b1d7738603000000": 1,
+  "b1d7a48503000000": 1,
+  "b1d7d87100000000": 1,
+  "b1d8448503000000": 1,
+  "b1d84d8403000000": 1,
+  "b1d8568503000000": 1,
+  "b1d8738603000000": 1,
+  "b1d8a48503000000": 1,
+  "b1d8d87100000000": 1,
+  "b1d9448503000000": 1,
+  "b1d94d8403000000": 1,
+  "b1d9568503000000": 1,
+  "b1d9738603000000": 1,
+  "b1d9a48503000000": 1,
+  "b1d9d87100000000": 1,
+  "b1da448503000000": 1,
+  "b1da4d8403000000": 1,
+  "b1da568503000000": 1,
+  "b1da738603000000": 1,
+  "b1daa48503000000": 1,
+  "b1dad87100000000": 1,
+  "b1db448503000000": 1,
+  "b1db4d8403000000": 1,
+  "b1db568503000000": 1,
+  "b1db738603000000": 1,
+  "b1dba48503000000": 1,
+  "b1dbd87100000000": 1,
+  "b1dc448503000000": 1,
+  "b1dc4d8403000000": 1,
+  "b1dc568503000000": 1,
+  "b1dc738603000000": 1,
+  "b1dca48503000000": 1,
+  "b1dcd87100000000": 1,
+  "b1dd448503000000": 1,
+  "b1dd4d8403000000": 1,
+  "b1dd568503000000": 1,
+  "b1dd738603000000": 1,
+  "b1dda48503000000": 1,
+  "b1ddd87100000000": 1,
+  "b1de448503000000": 1,
+  "b1de4d8403000000": 1,
+  "b1de568503000000": 1,
+  "b1de738603000000": 1,
+  "b1dea48503000000": 1,
+  "b1decc8503000000": 1,
+  "b1ded87100000000": 1,
+  "b1df448503000000": 1,
+  "b1df4d8403000000": 1,
+  "b1df568503000000": 1,
+  "b1dfa48503000000": 1,
+  "b1dfcc8503000000": 1,
+  "b1e0448503000000": 1,
+  "b1e04d8403000000": 1,
+  "b1e0568503000000": 1,
+  "b1e0cc8503000000": 1,
+  "b1e1448503000000": 1,
+  "b1e14d8403000000": 1,
+  "b1e1568503000000": 1,
+  "b1e1cc8503000000": 1,
+  "b1e2448503000000": 1,
+  "b1e24d8403000000": 1,
+  "b1e2568503000000": 1,
+  "b1e2c60b00000000": 1,
+  "b1e2cc8503000000": 1,
+  "b1e3448503000000": 1,
+  "b1e34d8403000000": 1,
+  "b1e3568503000000": 1,
+  "b1e35e0d00000000": 1,
+  "b1e3b08603000000": 1,
+  "b1e3c60b00000000": 1,
+  "b1e3cc8503000000": 1,
+  "b1e44d8403000000": 1,
+  "b1e4568503000000": 1,
+  "b1e4b08603000000": 1,
+  "b1e4c50b00000000": 1,
+  "b1e4c60b00000000": 1,
+  "b1e4cc8503000000": 1,
+  "b1e52f7200000000": 1,
+  "b1e54d8403000000": 1,
+  "b1e5532100000000": 1,
+  "b1e5568503000000": 1,
+  "b1e5b08603000000": 1,
+  "b1e5c50b00000000": 1,
+  "b1e5cc8503000000": 1,
+  "b1e62f7200000000": 1,
+  "b1e64d8403000000": 1,
+  "b1e6532100000000": 1,
+  "b1e6568503000000": 1,
+  "b1e6b08603000000": 1,
+  "b1e6c50b00000000": 1,
+  "b1e6cc8503000000": 1,
+  "b1e72f7200000000": 1,
+  "b1e74d8403000000": 1,
+  "b1e7532100000000": 1,
+  "b1e7568503000000": 1,
+  "b1e7b08603000000": 1,
+  "b1e7cc8503000000": 1,
+  "b1e82f7200000000": 1,
+  "b1e84d8403000000": 1,
+  "b1e8532100000000": 1,
+  "b1e8568503000000": 1,
+  "b1e8b08603000000": 1,
+  "b1e8cc8503000000": 1,
+  "b1e92f7200000000": 1,
+  "b1e94d8403000000": 1,
+  "b1e9532100000000": 1,
+  "b1e9560d00000000": 1,
+  "b1e9568503000000": 1,
+  "b1e9b08603000000": 1,
+  "b1e9cc8503000000": 1,
+  "b1ea2f7200000000": 1,
+  "b1ea4d8403000000": 1,
+  "b1ea532100000000": 1,
+  "b1ea568503000000": 1,
+  "b1eab08603000000": 1,
+  "b1eacc8503000000": 1,
+  "b1eb2f7200000000": 1,
+  "b1eb432100000000": 1,
+  "b1eb4d8403000000": 1,
+  "b1eb532100000000": 1,
+  "b1eb568503000000": 1,
+  "b1ebb08603000000": 1,
+  "b1ebcc8503000000": 1,
+  "b1ec2f7200000000": 1,
+  "b1ec4d8403000000": 1,
+  "b1ec532100000000": 1,
+  "b1ec568503000000": 1,
+  "b1ecb08603000000": 1,
+  "b1eccc8503000000": 1,
+  "b1ed2f7200000000": 1,
+  "b1ed4d8403000000": 1,
+  "b1ed568503000000": 1,
+  "b1edb08603000000": 1,
+  "b1edcc8503000000": 1,
+  "b1ee2f7200000000": 1,
+  "b1ee4d8403000000": 1,
+  "b1ee568503000000": 1,
+  "b1eeb08603000000": 1,
+  "b1eecc8503000000": 1,
+  "b1ef2f7200000000": 1,
+  "b1ef4d8403000000": 1,
+  "b1ef568503000000": 1,
+  "b1ef858503000000": 1,
+  "b1efb08603000000": 1,
+  "b1efcc8503000000": 1,
+  "b1f02f7200000000": 1,
+  "b1f04d8403000000": 1,
+  "b1f0568503000000": 1,
+  "b1f0858503000000": 1,
+  "b1f0b08603000000": 1,
+  "b1f0cc8503000000": 1,
+  "b1f12f7200000000": 1,
+  "b1f14d8403000000": 1,
+  "b1f1568503000000": 1,
+  "b1f1858503000000": 1,
+  "b1f1b08603000000": 1,
+  "b1f1cc8503000000": 1,
+  "b1f22f7200000000": 1,
+  "b1f24d8403000000": 1,
+  "b1f2568503000000": 1,
+  "b1f2858503000000": 1,
+  "b1f2b08603000000": 1,
+  "b1f2cc8503000000": 1,
+  "b1f32f7200000000": 1,
+  "b1f33b2100000000": 1,
+  "b1f34d8403000000": 1,
+  "b1f3568503000000": 1,
+  "b1f3858503000000": 1,
+  "b1f3b08603000000": 1,
+  "b1f3cc8503000000": 1,
+  "b1f42f7200000000": 1,
+  "b1f43b2100000000": 1,
+  "b1f44d8403000000": 1,
+  "b1f4568503000000": 1,
+  "b1f4858503000000": 1,
+  "b1f4b08603000000": 1,
+  "b1f4cc8503000000": 1,
+  "b1f52f7200000000": 1,
+  "b1f53b2100000000": 1,
+  "b1f54d8403000000": 1,
+  "b1f5568503000000": 1,
+  "b1f5858503000000": 1,
+  "b1f5b08603000000": 1,
+  "b1f5cc8503000000": 1,
+  "b1f62f7200000000": 1,
+  "b1f64d8403000000": 1,
+  "b1f6568503000000": 1,
+  "b1f65d0d00000000": 1,
+  "b1f6858503000000": 1,
+  "b1f6b08603000000": 1,
+  "b1f6cc8503000000": 1,
+  "b1f72f7200000000": 1,
+  "b1f74d2100000000": 1,
+  "b1f74d8403000000": 1,
+  "b1f7568503000000": 1,
+  "b1f7858503000000": 1,
+  "b1f7b08603000000": 1,
+  "b1f7cc8503000000": 1,
+  "b1f82f7200000000": 1,
+  "b1f84d2100000000": 1,
+  "b1f84d8403000000": 1,
+  "b1f8568503000000": 1,
+  "b1f8858503000000": 1,
+  "b1f8b08603000000": 1,
+  "b1f8cc8503000000": 1,
+  "b1f92f7200000000": 1,
+  "b1f94d2100000000": 1,
+  "b1f94d8403000000": 1,
+  "b1f9568503000000": 1,
+  "b1f9858503000000": 1,
+  "b1f9b08603000000": 1,
+  "b1f9cc8503000000": 1,
+  "b1fa2f7200000000": 1,
+  "b1fa4d8403000000": 1,
+  "b1fa568503000000": 1,
+  "b1fa858503000000": 1,
+  "b1fab08603000000": 1,
+  "b1facc8503000000": 1,
+  "b1fb2f7200000000": 1,
+  "b1fb4d8403000000": 1,
+  "b1fb568503000000": 1,
+  "b1fb858503000000": 1,
+  "b1fbb08603000000": 1,
+  "b1fbcc8503000000": 1,
+  "b1fc2f7200000000": 1,
+  "b1fc4d8403000000": 1,
+  "b1fc568503000000": 1,
+  "b1fc858503000000": 1,
+  "b1fcb08603000000": 1,
+  "b1fccc8503000000": 1,
+  "b1fcfd7100000000": 1,
+  "b1fd2f7200000000": 1,
+  "b1fd4d8403000000": 1,
+  "b1fd568503000000": 1,
+  "b1fdb08603000000": 1,
+  "b1fdcc8503000000": 1,
+  "b1fdfd7100000000": 1,
+  "b1fe088603000000": 1,
+  "b1fe2f7200000000": 1,
+  "b1fe4d8403000000": 1,
+  "b1fe568503000000": 1,
+  "b1feb08603000000": 1,
+  "b1fecc8503000000": 1,
+  "b1ff088603000000": 1,
+  "b1ff2f7200000000": 1,
+  "b1ff4d8403000000": 1,
+  "b1ff568503000000": 1,
+  "b1ffb08603000000": 1,
+  "b1ffcc8503000000": 1,
+  "b201000000000000": 2,
+  "b203000000000000": 1,
+  "b20f000000000000": 1,
+  "b213000000000000": 1,
+  "b216000000000000": 1,
+  "b21d000000000000": 1,
+  "b220000000000000": 1,
+  "b221000000000000": 1,
+  "b2677d59323bf16a": 1,
+  "b26b4ca9fc9a2deb": 1,
+  "b2f850c8cc42f767": 3,
+  "b40851471384ad08": 239,
+  "b43dae7c19c12593": 4,
+  "b4762cf9a6192851": 5,
+  "b56f79458d712695": 6,
+  "b79fda6e3ddc4101": 4,
+  "b7d0b67690187112": 1,
+  "b95be92f6be69593": 5,
+  "bad6484bd484ff80": 3,
+  "bbd4bcbbb71d6b98": 1,
+  "bd619feb8805018d": 285,
+  "bec245cc1e56b5a3": 1,
+  "bfbe69abc591d2a9": 9,
+  "c00e31b900000000": 2,
+  "c077f5c137dfc332": 1,
+  "c1c1943226bd5990": 1,
+  "c22025c56e993e65": 2,
+  "c58fd6b928c5205c": 1,
+  "c5bc770bb1a2b0b4": 5,
+  "c6eb591700000000": 1,
+  "ca13f7da92aff3c9": 1,
+  "caf2e41c25c23422": 4,
+  "cbfbc80843fe2996": 3,
+  "cc541bb03bbef008": 18,
+  "ce57114f2d29d53d": 1,
+  "d02f268697e0cf25": 1,
+  "d0bf836ead300702": 2,
+  "d0d436bcf647eb58": 1,
+  "d13392ce587f7045": 2,
+  "d2ae83d528b6536e": 1,
+  "d3e3a80e206fbdd2": 2,
+  "d8d6eb46133b3162": 39,
+  "d95e20b2b99ece87": 5,
+  "db167ce33ae13756": 90,
+  "db9d9044f4347c0c": 14,
+  "dcde40c9049e1236": 2,
+  "de0b713c930f44d9": 32,
+  "df60510a9c631a3b": 1,
+  "df79698301d505f1": 2,
+  "df8b887b0b65b711": 11,
+  "e001e53ffe3cbe9f": 12,
+  "e09126a800000000": 2,
+  "e1ca49af932ba096": 2426,
+  "e23f922637578ea7": 1,
+  "e2d6f62107f293e5": 9,
+  "e3bed7ceb0b4a584": 157,
+  "e4e3ee63f5a0e88f": 2,
+  "e8384e7b4d4091fb": 1,
+  "e8e5ff8865bd0fdc": 2,
+  "e8f5c2eeeada3a59": 2,
+  "e9fcac7468acc136": 3,
+  "eab2e90f9b42814d": 4,
+  "eb879e3709beb03e": 1,
+  "ec0abdd9ad668355": 2,
+  "ecfcb51f1f9d4156": 1,
+  "ed4d657b482b957b": 3,
+  "ed7094e63954b4a2": 19,
+  "edaff3e693756579": 5,
+  "f1ce4287028f109b": 1,
+  "f24178dff64f1f86": 1,
+  "f403e7973c653737": 1,
+  "f804b70e0614189a": 49,
+  "f817c97f216f0dfc": 1,
+  "f834569f00000000": 1,
+  "f85a106d5a9b2284": 1,
+  "fd43e9315ce8f34e": 1,
+  "fe8a09c6c03da587": 9,
+  "ff9fea2a42ab4eab": 1,
+  "short": 228
+ }
+}

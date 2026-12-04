@@ -1,0 +1,86 @@
+{
+ "n_wsol": 34,
+ "item1": {
+  "counts_n_of_n": {
+   "sol_amount==pool_quote_amount==quote_amount_in": 34,
+   "mint_amount==pool_base_amount==base_amount_in": 34,
+   "initial_liquidity==isqrt(pool_base*pool_quote)": 34,
+   "pool_migration_fee==15000001": 34,
+   "creator_fee_bps==0": 34
+  },
+  "n": 34,
+  "failing_sigs": [],
+  "verdict": "MET"
+ },
+ "item2": {
+  "CompletePumpAmmMigrationEvent": {
+   "n": 40,
+   "compared": 360,
+   "unequal": 0,
+   "frozen_none": 0
+  },
+  "CreatePoolEvent": {
+   "n": 42,
+   "compared": 126,
+   "unequal": 0,
+   "frozen_none": 0
+  },
+  "undecodable_lines_successful": 14,
+  "lines_checked": {
+   "failed_same_blocks": 381,
+   "successful_sampled": 13272
+  },
+  "walker_short(layout_short)": 0,
+  "verdict": "NOT MET"
+ },
+ "item3": {
+  "non_mayhem_sol_out_of_range": [],
+  "mayhem_sol_out_of_range": [],
+  "below_5SOL_not_mayhem": [],
+  "mint_out_of_range": [],
+  "liquidity_out_of_union": [],
+  "missing_mayhem_flag": [],
+  "union_initial_liquidity": [
+   51023626810,
+   4193388436247
+  ],
+  "verdict": "MET"
+ },
+ "item4": {
+  "readable": 34,
+  "unreadable_pools": [],
+  "mismatches": [],
+  "rpc_attempts": 1,
+  "verdict": "MET"
+ },
+ "report_only": {
+  "mayhem_share": 0.5294117647058824,
+  "n_mayhem": 18,
+  "all": {
+   "n": 34,
+   "median_sol_amount": 3793628473.5,
+   "median_mint_amount": 206900000000000.0,
+   "median_initial_liquidity": 868318853429.0
+  },
+  "mayhem": {
+   "n": 18,
+   "median_sol_amount": 756233908.5,
+   "median_mint_amount": 206900000000000.0,
+   "median_initial_liquidity": 394780614588.5
+  },
+  "non_mayhem": {
+   "n": 16,
+   "median_sol_amount": 84990359323.0,
+   "median_mint_amount": 206900000000000.0,
+   "median_initial_liquidity": 4193388287847.0
+  },
+  "first_print_V": {
+   "n": 8,
+   "min": 0,
+   "median": 0.0,
+   "max": 17584505332
+  },
+  "first_print_not_observed": 12
+ },
+ "all_items": "NOT MET"
+}

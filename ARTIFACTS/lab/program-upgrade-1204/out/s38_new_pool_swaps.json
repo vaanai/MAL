@@ -1,0 +1,188 @@
+{
+ "N2": {
+  "buy_exact_quote_in": {
+   "all_expected_shape": false,
+   "derive_errors": 0,
+   "discriminator": {
+    "c62e1552b4d9e870": 660
+   },
+   "distinct_new_pools": 51,
+   "expected": [
+    25,
+    26
+   ],
+   "fixed_positions_equal_executor": 660,
+   "n_success_new_pools": 660,
+   "pda_positions_equal_executor": 653,
+   "shape_(data_len,accounts)": {
+    "(24, 26)": 306,
+    "(25, 26)": 351,
+    "(26, 26)": 3
+   }
+  },
+  "sell": {
+   "all_expected_shape": false,
+   "derive_errors": 0,
+   "discriminator": {
+    "33e685a4017f83ad": 571
+   },
+   "distinct_new_pools": 53,
+   "expected": [
+    24,
+    24
+   ],
+   "fixed_positions_equal_executor": 571,
+   "n_success_new_pools": 571,
+   "pda_positions_equal_executor": 556,
+   "shape_(data_len,accounts)": {
+    "(24, 23)": 9,
+    "(24, 24)": 562
+   }
+  }
+ },
+ "failed_share": {
+  "NEW|buy_exact_quote_in": {
+   "failed": 109,
+   "failed_share": 0.14174252275682706,
+   "failed_share_ex_slippage": 0.04486251808972504,
+   "n": 769,
+   "per_hour_n_failed_slip": {
+    "2026-12-04T18Z": [
+     152,
+     66,
+     65
+    ],
+    "2026-12-04T19Z": [
+     304,
+     23,
+     5
+    ],
+    "2026-12-04T20Z": [
+     313,
+     20,
+     8
+    ]
+   },
+   "slippage_failed": 78,
+   "success": 660,
+   "words": {
+    "InstructionError:Custom=1": 31,
+    "InstructionError:Custom=6040": 78
+   }
+  },
+  "NEW|sell": {
+   "failed": 244,
+   "failed_share": 0.29938650306748466,
+   "failed_share_ex_slippage": 0.19690576652601968,
+   "n": 815,
+   "per_hour_n_failed_slip": {
+    "2026-12-04T18Z": [
+     215,
+     46,
+     38
+    ],
+    "2026-12-04T19Z": [
+     235,
+     53,
+     20
+    ],
+    "2026-12-04T20Z": [
+     365,
+     145,
+     46
+    ]
+   },
+   "slippage_failed": 104,
+   "success": 571,
+   "words": {
+    "InstructionError:Custom=1": 7,
+    "InstructionError:Custom=100": 1,
+    "InstructionError:Custom=13": 29,
+    "InstructionError:Custom=15": 4,
+    "InstructionError:Custom=3": 2,
+    "InstructionError:Custom=3012": 30,
+    "InstructionError:Custom=6": 7,
+    "InstructionError:Custom=6000": 5,
+    "InstructionError:Custom=6001": 52,
+    "InstructionError:Custom=6004": 104,
+    "InstructionError:Custom=6013": 2,
+    "InstructionError:Custom=8": 1
+   }
+  },
+  "OLD|buy_exact_quote_in": {
+   "failed": 79,
+   "failed_share": 0.1036745406824147,
+   "failed_share_ex_slippage": 0.05532503457814661,
+   "n": 762,
+   "per_hour_n_failed_slip": {
+    "2026-12-04T18Z": [
+     300,
+     22,
+     8
+    ],
+    "2026-12-04T19Z": [
+     246,
+     47,
+     29
+    ],
+    "2026-12-04T20Z": [
+     216,
+     10,
+     2
+    ]
+   },
+   "slippage_failed": 39,
+   "success": 683,
+   "words": {
+    "InstructionError:Custom=1": 34,
+    "InstructionError:Custom=3": 1,
+    "InstructionError:Custom=6001": 4,
+    "InstructionError:Custom=6009": 1,
+    "InstructionError:Custom=6040": 39
+   }
+  },
+  "OLD|sell": {
+   "failed": 175,
+   "failed_share": 0.341796875,
+   "failed_share_ex_slippage": 0.33661417322834647,
+   "n": 512,
+   "per_hour_n_failed_slip": {
+    "2026-12-04T18Z": [
+     174,
+     27,
+     1
+    ],
+    "2026-12-04T19Z": [
+     195,
+     102,
+     0
+    ],
+    "2026-12-04T20Z": [
+     143,
+     46,
+     3
+    ]
+   },
+   "slippage_failed": 4,
+   "success": 337,
+   "words": {
+    "InstructionError:Custom=0": 3,
+    "InstructionError:Custom=1": 6,
+    "InstructionError:Custom=11": 2,
+    "InstructionError:Custom=15": 4,
+    "InstructionError:Custom=3012": 14,
+    "InstructionError:Custom=6000": 1,
+    "InstructionError:Custom=6001": 74,
+    "InstructionError:Custom=6004": 4,
+    "InstructionError:Custom=6013": 67
+   }
+  }
+ },
+ "n_distinct_pools": 179,
+ "pool_class_counts": {
+  "NEW": 67,
+  "OLD": 111,
+  "UNKNOWN": 1
+ },
+ "rpc_attempts": 182
+}

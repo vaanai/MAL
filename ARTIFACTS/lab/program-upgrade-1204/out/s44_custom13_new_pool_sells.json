@@ -1,0 +1,39 @@
+{
+ "n_custom13_new_pool_sells": 29,
+ "raiser": {
+  "Au4HEtTkwKz4eTbskbaUCsKyRCWNMuUqySkDSY5n2384": 29
+ },
+ "ix_program": {
+  "Au4HEtTk": 29
+ },
+ "ix_index": {
+  "3": 29
+ },
+ "distinct_pools": 1,
+ "distinct_mints": 1,
+ "mint_owner_and_extensions": {
+  "Token-2022|[18, 19]": 1
+ },
+ "failing_txs_by_mint_owner": {
+  "Token-2022": 29
+ },
+ "successful_sells_on_the_same_pools": 2,
+ "pools_with_failure_and_a_success": 1,
+ "sells_by_class_and_success_all_new_old": {
+  "OLD|failed": 175,
+  "OLD|ok": 337,
+  "UNKNOWN|ok": 3,
+  "NEW|ok": 571,
+  "NEW|failed": 244
+ },
+ "amm_sell_where": {
+  "top": 29
+ },
+ "amm_invoked_in_logs": 0,
+ "amm_success_in_logs": 0,
+ "n_log_truncated": 0,
+ "n_amm_sell_ixs_per_tx": {
+  "1": 29
+ },
+ "rpc_attempts": 1
+}
