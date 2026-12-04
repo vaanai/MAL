@@ -30,15 +30,15 @@ As of 2026-10-20T08:26:00Z. One row per idea in [`ideas.jsonl`](ideas.jsonl). Th
 | `live-canary` | 1 | 0 | 0 |
 | `forward-test` | 4 | 0 | 0 |
 | `explored-survivor-unconfirmed` | 10 | 0 | 0 |
-| `parked` | 13 | 3 | 0 |
+| `parked` | 14 | 3 | 0 |
 | `shelved` | 2 | 2 | 0 |
-| `untested` | 51 | 28 | 0 |
+| `untested` | 48 | 28 | 0 |
 | `desk-read` | 4 | 52 | 0 |
-| `explored-no-survivor` | 56 | 18 | 2 |
+| `explored-no-survivor` | 60 | 18 | 2 |
 | `dead-as-frozen` | 80 | 9 | 0 |
-| **all** | 221 | 112 | 2 |
+| **all** | 223 | 112 | 2 |
 
-The file holds 585 rows: the 335 above and 55 rows kept only as duplicates of another row (listed at the end).
+The file holds 587 rows: the 337 above and 55 rows kept only as duplicates of another row (listed at the end).
 
 ## Live and in forward test
 
@@ -86,6 +86,7 @@ Each of these was positive on data the lab had already seen and has no clean for
 | `p28-atrtrail` | ATR-TRAIL: exit trail scaled to the pool's own 30 min range | `parked` | Not run. An exit cannot create edge without an entry edge. Parked until an entry has a positive in-sample cell; then test as an exit upgrade next to exit-upgrade-3/4. | A declared entry with a positive in-sample cell. |
 | `p28-redeploy-fieldcheck` | POST-REDEPLOY FIELD AUDIT: fee_recipient_zero pools and stored V | `parked` | Not counted (arena tape structure count needs a QP ruling). Pricing-honesty check, not a strategy. | QP ruling for an arena-tape structure count; if > 1% of trades, add a V correction to the screen kit. |
 | `p28-sellpreset` | SELL-PRESET: equal-fraction sell bursts as a distribution wave | `parked` | Not countable without wallet-level inventory (FIFO). Veto-only; creator/early-exit rows are dead (A18). | A wallet-inventory table on exploration blocks. |
+| `n1202-floor-legacy` | FLOOR-LEGACY: float-floor option on pump's pre-PumpSwap Raydium AMM v4 graduates (variant … | `parked` | Status updated by manager24 2026-12-04 from the job results named in evidence (figures copied, not recomputed). | A selection rule with about 20x the hit rate on the same pool universe. |
 
 ## Never tested
 
@@ -141,11 +142,8 @@ Each of these was positive on data the lab had already seen and has no clean for
 | `latency-brief-1026` | Latency brief: why 'entry time' keeps growing, and whether cutting it helps (desk compile) | latency (desk compile, 2026-10-26) | None as a lane. Do not re-open a speed question without naming what is new against hunt23-speed-1 and eh1030-paid-speed-track. |
 | `floor-gap-guard-cheap-restart` | FLOOR gap guard v2 and cheap restart (ops lever on the live FLOOR host; stage 1: flags … | FLOOR execution (ops lever) | #1332 verdicts, then DEC-035 Amendment 7, the md5 replay proof job, a HELM-ASK, and one host restart. |
 | `stack-sweep-1112-floor-clones` | Library sweep 2026-11-12: FLOOR clones on other venues and pool classes | library sweep (desk read) | None; the r4-b follow-up is the r4bt-tip row. |
-| `n1202-floor-legacy` | FLOOR-LEGACY: float-floor option on pump's pre-PumpSwap Raydium AMM v4 graduates (variant … | FLOOR sibling (new venue, same floor mechanism) | Step 0 RPC count job (pool list from the migration authority, getMultipleAccounts on pool, vaults, LP mint, token mint): bar a stock of >= 15 alive drained eligible pools; then a 14-day Helius backfill in-sample [2026-11-18T00, 2026-12-02T00) and a forward holdout with its own HOLDOUT_LEDGER row. |
-| `n1202-floor-redrain` | RE-DRAIN: FLOOR entry on pools that revived (>= 1.5x floor) and drained again inside 6 h … | FLOOR sibling (disjoint entries, same universe) | COUNTS on the hunt23 exploration OUTCOMES blocks with the kit FLOOR port plus one rule flag; price per RULES.md; then an OSB variant book from a future start instant after the manager checks the JUP-ORGANIC holdout overlap. |
 | `n1202-revival-contagion` | REVIVAL-CONTAGION: buy drained alive floor-universe pools when revivals cluster across … | floor universe, cross-pool clock | Step 0 on exploration blocks: dispersion index of hourly revival counts and the conditional 6 h hazard ratio (wave hour vs other hour); bar ratio >= 2 on explore-0814 and on September pooled; else kill as the dead floor-hold. |
 | `n1202-floor-stake-pace` | STAKE-PACE: take busy-day FLOOR triggers at a smaller stake instead of missing them | FLOOR capital lever (sizing under the limit layer) | Pinned board-level allocator (QP line) that replays the post-Am.18 limit layer over osb-a entry/exit instants, fixed 0.75 vs paced, per-day totals only. Rungs above 0.25 are extrapolated: a screen, never a basis for a stake step. |
-| `n1202-floor-backrun-exit` | BACKRUN-EXIT: FLOOR time exit fires on the first external buy print from hour 20, else at … | FLOOR exit lever (capital and fill) | DECLARE, then a run_grid.py backrun20 policy on the four exploration OUTCOMES blocks at 0.25 and 0.75 vs base; kill if mean per trade is not above base under both fail models on explore-0814 and September pooled. |
 
 ## Owner ideas
 
@@ -652,6 +650,10 @@ Rows written by research agents on 2026-10-13. A judge read each web agent's who
 | `n1120-floor-drain-veto` | DRAIN-VETO: drain-flag veto on FLOOR entries | `dead-as-frozen` | KILLED at step 0, 2026-11-23: the flagged share (1.00 at top-1 and top-3) is outside the declared 5-40% band, so it was killed before pricing. Step 1 was not run. |
 | `n1120-floor-spike-tp` | SPIKE-TP: take-profit on short TP spikes for FLOOR positions | `dead-as-frozen` | KILLED at step 0, 2026-11-23, by both declared clauses (8 of 9 runs longer than 5 s; 0 runs in 0.5-5 s). |
 | `n1120-floor-rotate` | FLOOR-ROTATE: rotation variants (6 h, 12 h) against flat first-come | `dead-as-frozen` | KILLED at step 1, 2026-11-20: the worse variant fails items 1-3 in all 16 combos. No re-tune. |
+| `n1202-floor-redrain` | RE-DRAIN: FLOOR entry on pools that revived (>= 1.5x floor) and drained again inside 6 h … | `explored-no-survivor` | Note: Status updated by manager24 2026-12-04 from the job results named in evidence (figures copied, not recomputed). Killed 2026-12-02 (#3813, in-sample screen on the 4 exploration blocks): redrain_v2 n 135, flat -2.77%/trade, CI lower -4.50%, 0 of 14 days positive, 0 of 4 blocks; the v4 variant also KILL. |
+| `n1202-floor-backrun-exit` | BACKRUN-EXIT: FLOOR time exit fires on the first external buy print from hour 20, else at … | `explored-no-survivor` | Note: Status updated by manager24 2026-12-04 from the job results named in evidence (figures copied, not recomputed). Killed 2026-12-02 per DECLARE v2 section 7: at 0.75 on explore-0814 backrun20 6.008 vs base 6.098 SOL flat (4.705 vs 4.781 pressure); only 24 of 408 exits were event exits; Sept pooled above but underpowered (3 event exits). In-sample. |
+| `n1204-jup-organic` | JUP-ORGANIC (EXP-030): organic-flow entry on graduated pools with Jupiter-routed buys | `explored-no-survivor` | K2 KILL 2026-12-02: picked cell b\|E1d\|H1h_SL15 n 1,742 scored -0.00909 SOL/trade; every eligible cell had pressure mean <= 0 (-0.007 to -0.012 SOL/trade at 0.25). In-sample design; holdout never opened. |
+| `n1204-osb-oq-v1` | osb-oq-v1: FLOOR-style float-floor entry on pump pools quoted in another mint … | `explored-no-survivor` | Retired 2026-12-04 at the R2 deciding read (card section 6): NOT_DECIDABLE (excluded share 12.66% > 5%), and every leg negative: at 0.10 n 69 over 11 days, 0 positive days, flat -4.342 SOL, pressure -3.641, flat before conversion costs -4.179. Paper open sim, not a gate read. |
 
 ## Duplicate rows
 
