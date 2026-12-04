@@ -1,8 +1,8 @@
 {
   "schema": "pump_structure_pins.v1",
   "note": "Written by tools/pump_structure_monitor.py --write-pins from a live public-RPC read. Re-pin only after reviewing the change that halted the monitor.",
-  "pinned_utc": "2026-11-28T09:19:55Z",
-  "pinned_at_slot": 474900081,
+  "pinned_utc": "2026-12-04T21:23:51Z",
+  "pinned_at_slot": 477523506,
   "accounts": {
     "bonding_fee_config": {
       "address": "8Wf5TiAheLUqBrKXeYg2JtAFFMWtKdG2BSFgqUcPVwTt",
@@ -23,16 +23,16 @@
   "programs": {
     "pump": {
       "program_id": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
-      "deploy_slot": 474715515,
-      "deploy_utc": "2026-11-27T22:20:22Z",
-      "sha256": "c6dd30fdf0645a455d4c82fa8fd374f0b5b52f1348828dc93f110f526fca51a3",
+      "deploy_slot": 477469970,
+      "deploy_utc": "2026-12-04T18:11:59Z",
+      "sha256": "ce1f8c2fd95de67d04fbf80ba55fb9ae7278edadae43257e81b319cac2794173",
       "data_len": 10485760
     },
     "pumpswap": {
       "program_id": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
-      "deploy_slot": 471854493,
-      "deploy_utc": "2026-11-20T19:28:12Z",
-      "sha256": "92d73e652befd8495a83af09958f333ceff7507ec102c7e6beef1edf47efa6d1",
+      "deploy_slot": 477469907,
+      "deploy_utc": "2026-12-04T18:11:46Z",
+      "sha256": "a893b91a78340db4a857d038d527a4b16292e64136760739e06b7889bd8f6ee0",
       "data_len": 10485760
     },
     "fees": {
