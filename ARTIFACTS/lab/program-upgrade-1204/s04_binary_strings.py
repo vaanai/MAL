@@ -4,9 +4,9 @@ Strings = printable-ASCII runs >= 8 bytes, split at 'Instruction: '. A reading a
 import hashlib, json, re, difflib
 from pathlib import Path
 P = Path("/data2/mal/scratch/a3-repin-1204")
-PREV = {"pump": P / "prev/pump_old.bin"}   # the 471854454 binary (kept from the 2026-11-20 review)
-NEW = {"pump": P / "pd/pump.bin"}
-IDL = {k: json.load(open(P / f"docs/{k}.main.json")) for k in ("pump",)}
+PREV = {"pump": P / "prev/pump_old.bin", "pumpswap": P / "prev/pumpswap_old.bin"}   # the 474715515 pump (c6dd30fd) and 471854493 PumpSwap (92d73e65) binaries (kept from the 2026-11-27 / 11-20 reviews)
+NEW = {"pump": P / "pd/pump.bin", "pumpswap": P / "pd/pumpswap.bin"}
+IDL = {k: json.load(open(P / f"docs/{k}.main.json")) for k in ("pump", "pump_amm")}
 IDLNAME = {"pump": "pump", "pumpswap": "pump_amm", "fees": "pump_fees"}
 OUT = Path(__file__).resolve().parent / "out"
 RUN = re.compile(rb"[\x20-\x7e]{8,}")
@@ -60,6 +60,6 @@ def diff(name):
     res["n_only_new_runs"] = len(nn); res["n_only_old_runs"] = len(oo)
     return res
 
-res = {k: diff(k) for k in ("pump",)}
+res = {k: diff(k) for k in ("pump", "pumpswap")}
 print(json.dumps(res, indent=1)[:6000])
 (OUT / "s04_binary_strings.json").write_text(json.dumps(res, indent=1, sort_keys=True) + "\n")

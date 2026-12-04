@@ -1,0 +1,132 @@
+{
+ "pump": {
+  "changed_runs_diff": [],
+  "instruction_pieces": {
+   "n_only_new": 0,
+   "n_only_old": 0
+  },
+  "n_only_new_runs": 0,
+  "n_only_old_runs": 0,
+  "new_len": 10485760,
+  "new_sha256": "ce1f8c2fd95de67d04fbf80ba55fb9ae7278edadae43257e81b319cac2794173",
+  "new_standalone_runs": [],
+  "new_vs_idl": {
+   "binary_instruction_tokens_not_idl_names": [
+    "AddQuoteControlMintBuybackFeeRecipientNotAuthorizedA",
+    "BuyCreateV2Disabled",
+    "IdlCloseAccount",
+    "IdlCreateAccount",
+    "IdlSetBuffer",
+    "IdlWrite",
+    "UpdateBuybackConfigAn"
+   ],
+   "idl_errors_missing_in_binary": [],
+   "idl_names_without_bare_occurrence": [
+    "AddQuoteControlMint",
+    "Buy",
+    "SetQuoteControlMintReserves",
+    "UpdateBuybackConfig"
+   ],
+   "n_idl_errors": 114,
+   "n_idl_instructions": 57
+  },
+  "old_len": 10485760,
+  "old_sha256": "c6dd30fdf0645a455d4c82fa8fd374f0b5b52f1348828dc93f110f526fca51a3",
+  "old_standalone_runs": [],
+  "old_vs_idl": {
+   "binary_instruction_tokens_not_idl_names": [
+    "AddQuoteControlMintBuybackFeeRecipientNotAuthorizedA",
+    "BuyCreateV2Disabled",
+    "IdlCloseAccount",
+    "IdlCreateAccount",
+    "IdlSetBuffer",
+    "IdlWrite",
+    "UpdateBuybackConfigAn"
+   ],
+   "idl_errors_missing_in_binary": [],
+   "idl_names_without_bare_occurrence": [
+    "AddQuoteControlMint",
+    "Buy",
+    "SetQuoteControlMintReserves",
+    "UpdateBuybackConfig"
+   ],
+   "n_idl_errors": 114,
+   "n_idl_instructions": 57
+  },
+  "pages_4k": {
+   "differing": 474,
+   "total": 2560
+  },
+  "pieces_only_new": [],
+  "pieces_only_old": [],
+  "runs": {
+   "new": 63,
+   "old": 63,
+   "only_new": 0,
+   "only_old": 0
+  }
+ },
+ "pumpswap": {
+  "changed_runs_diff": [],
+  "instruction_pieces": {
+   "n_only_new": 0,
+   "n_only_old": 0
+  },
+  "n_only_new_runs": 0,
+  "n_only_old_runs": 0,
+  "new_len": 10485760,
+  "new_sha256": "a893b91a78340db4a857d038d527a4b16292e64136760739e06b7889bd8f6ee0",
+  "new_standalone_runs": [],
+  "new_vs_idl": {
+   "binary_instruction_tokens_not_idl_names": [
+    "ClaimCashbacksol_destinationbufferidltoIdlAccount",
+    "IdlCloseAccount",
+    "IdlCreateAccountanchor",
+    "IdlResizeAccountdata_len",
+    "IdlSetBuffer",
+    "IdlWrite",
+    "UpdateBuybackConfigAn"
+   ],
+   "idl_errors_missing_in_binary": [],
+   "idl_names_without_bare_occurrence": [
+    "ClaimCashback",
+    "UpdateBuybackConfig"
+   ],
+   "n_idl_errors": 88,
+   "n_idl_instructions": 38
+  },
+  "old_len": 10485760,
+  "old_sha256": "92d73e652befd8495a83af09958f333ceff7507ec102c7e6beef1edf47efa6d1",
+  "old_standalone_runs": [],
+  "old_vs_idl": {
+   "binary_instruction_tokens_not_idl_names": [
+    "ClaimCashbacksol_destinationbufferidltoIdlAccount",
+    "IdlCloseAccount",
+    "IdlCreateAccountanchor",
+    "IdlResizeAccountdata_len",
+    "IdlSetBuffer",
+    "IdlWrite",
+    "UpdateBuybackConfigAn"
+   ],
+   "idl_errors_missing_in_binary": [],
+   "idl_names_without_bare_occurrence": [
+    "ClaimCashback",
+    "UpdateBuybackConfig"
+   ],
+   "n_idl_errors": 88,
+   "n_idl_instructions": 38
+  },
+  "pages_4k": {
+   "differing": 311,
+   "total": 2560
+  },
+  "pieces_only_new": [],
+  "pieces_only_old": [],
+  "runs": {
+   "new": 58,
+   "old": 58,
+   "only_new": 0,
+   "only_old": 0
+  }
+ }
+}
