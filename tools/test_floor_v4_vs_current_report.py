@@ -718,3 +718,36 @@ def test_proxy_refused_when_recon_window_starts_after_switch_before_1204(tmp_pat
     assert len(ln) == 1 and "not computable (recon window starts 2026-12-03T20:00:00Z, after the switch 2026-12-03T16:44:11Z)" in ln[0]
     assert "live v4 total" not in ln[0]
     assert any(l.startswith("- test 3 (osb-a vs osb-ce1") and "not computable" not in l for l in lines)
+
+
+def _near_post(tmp_path, flag, net=-0.02):
+    c = [ptrade("osb-ce1", 1, "2026-12-01T10:00:00Z", "2026-12-01T12:00:00Z", 0.06), ptrade("osb-ce1", 2, "2026-12-01T13:00:00Z", "2026-12-01T14:00:00Z", -0.01, "time_24h")]
+    a = [ptrade("osb-a", 1, "2026-12-01T10:00:00Z", "2026-12-01T12:00:00Z", 0.02), ptrade("osb-a", 2, "2026-12-01T13:00:03Z", "2026-12-01T14:00:00Z", 0.01)]
+    rr = [mrow("v1", "osb-ce1-00001", "2026-12-01T10:00:03Z", 0.15, "osb-a-00001", 0.0, "ok", 0.02, exit_dt_ms=1000),
+          mrow("v2", "osb-ce1-00002", "2026-12-01T13:00:00Z", net, "osb-a-00002", 3.0, flag, 0.01, exit_dt_ms=1000, reason="time_24h")]
+    base = write(tmp_path, board(a, c), recon(rr, book="osb-ce1", arm="l1-floor-v4", peer="osb-a"))
+    rc, t = run(tmp_path, base, ["--switch-utc", SWITCH, "--baseline-sol-per-day", "0.25"])
+    assert rc == 0
+    L = t.splitlines()
+    return t, [l for l in L if l.startswith("- test 2 binding")][0], [l for l in L if l.startswith("- test 2, near-key widened")][0], [l for l in L if l.startswith("- test 2 result")][0]
+
+
+def test_near_key_row_is_summed_into_the_widened_set_only(tmp_path):
+    t, reg, wid, res = _near_post(tmp_path, "near_key")
+    assert "registered set (exact pool/trigger key" in reg and "n 1;" in reg and "live v4 total +0.150000 SOL" in reg
+    assert "n 2 (exact 1, near-key 1; left out: near_key_ambiguous 0, near_key_after_send 0);" in wid and "live v4 total +0.130000 SOL" in wid  # +0.15 and -0.02
+    assert "not tripped" in res
+    assert "cumulative, near-key widened set, matched set" in t and "cumulative, registered set (exact pool/trigger key), matched set" in t
+
+
+def test_either_set_negative_trips_test_2(tmp_path):
+    t, reg, wid, res = _near_post(tmp_path, "near_key", net=-0.9)  # registered stays positive, the widened set goes negative
+    assert res.startswith("- test 2 result: TRIPPED") and "TRIPPED if EITHER" in res
+
+
+def test_near_key_ambiguous_and_after_send_are_left_out_and_counted(tmp_path):
+    for flag, cnt in (("near_key_ambiguous", "near_key_ambiguous 1, near_key_after_send 0"), ("near_key_after_send", "near_key_ambiguous 0, near_key_after_send 1")):
+        (tmp_path / flag).mkdir()
+        t, reg, wid, res = _near_post(tmp_path / flag, flag)
+        assert "n 1 (exact 1, near-key 0; left out: %s);" % cnt in wid and "live v4 total +0.150000 SOL" in wid
+        assert "of which %s" % cnt in t
