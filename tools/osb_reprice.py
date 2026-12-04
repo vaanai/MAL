@@ -44,7 +44,8 @@ def state_of(calc_lat: Mapping[str, Any], lat: str) -> dict[str, Any]:
 def reprice(trade_row: Mapping[str, Any], stake_sol: float, rule: str, lat: str, cfg: "AP.StackConfig | None" = None, rungs: "Sequence[float] | None" = None) -> dict[str, Any]:
     """-> {flat, press, state, ...} in lamports (the ledger's net_lamports units). Unpriced rows give flat None, press None, state "unpriced".
     cfg None = the row's own stack block. stake_sol must be a finite positive number, at most MAX_STAKE_SOL (ValueError above).
-    stake_mode: "rung" when stake_sol is one of `rungs` (default cfg.stakes_sol, i.e. the book's manifest rungs when the caller passes them), else "repriced"."""
+    stake_mode: "rung" when stake_sol is one of `rungs` (the book's manifest stakes_sol, which the caller must pass), else "repriced". With rungs None the mode is
+    unknown and stake_mode is None: it is never guessed from a default ladder."""
     if not (isinstance(stake_sol, (int, float)) and not isinstance(stake_sol, bool) and math.isfinite(stake_sol) and stake_sol > 0):
         raise ValueError("stake_sol must be a finite positive number")
     if stake_sol > MAX_STAKE_SOL:
@@ -56,7 +57,7 @@ def reprice(trade_row: Mapping[str, Any], stake_sol: float, rule: str, lat: str,
     cl = calc[lat]
     cfg = cfg if cfg is not None else cfg_from_row(trade_row)
     stake_l = float(round(stake_sol * 1e9))
-    mode = "rung" if stake_sol in (mode_rungs if mode_rungs is not None else cfg.stakes_sol) else "repriced"
+    mode = None if mode_rungs is None else "rung" if stake_sol in mode_rungs else "repriced"
     r = AP.price_leg(trade_row["prog"], stake_l, state_of(cl, lat), lat, cfg, rule)
     p_row = (cl.get("by_rule") or {}).get(rule, {}).get("p_press_provisional")
     return {"flat": r["flat"], "press": r["press"], "state": r["state"], "stake_lamports": stake_l, "pnl_nofail": r["pnl"], "filled": r["filled"], "strand": r["strand"], "e1_extra": r["e1_extra"], "stake_mode": mode,

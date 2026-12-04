@@ -173,3 +173,25 @@ def test_missing_ledger_is_a_usage_error(tmp_path, capsys):
     mp = tmp_path / "m.json"
     mp.write_text(json.dumps({"stakes_sol": [0.1]}))
     assert P.main(["--book", str(tmp_path / "empty"), "--manifest", str(mp), "--snap-root", str(tmp_path)]) == 2
+
+
+def test_press_leg_state_tampered_fails(tmp_path, capsys):
+    rows = rows_fixture()
+    next(r for r in rows if r.get("position_id") == "p0" and r.get("stake_sol") == 0.5)["legs"]["total"]["press_1p9"]["state"] = "TAMPERED"
+    rc, out, _ = run(tmp_path, rows, capsys)
+    assert rc == 1 and "RESULT FAIL" in out and re.search(r"rule=total lat=1p9 field=state_press equal_priced=\d+ both_unpriced=\d+ differ=[1-9]", out)
+
+
+def test_by_rule_state_tampered_fails(tmp_path, capsys):
+    rows = rows_fixture()
+    next(r for r in rows if r.get("position_id") == "p0" and r.get("stake_sol") == 0.5)["calc"]["1p3"]["by_rule"]["sc"]["state"] = "TAMPERED"
+    rc, out, _ = run(tmp_path, rows, capsys)
+    assert rc == 1 and re.search(r"rule=sc lat=1p3 field=state_by_rule equal_priced=\d+ both_unpriced=\d+ differ=[1-9]", out)
+
+
+@pytest.mark.parametrize("key,val", [("exit_lag_s", 9.9), ("guard", 9.9)])
+def test_stack_constants_mismatch_fails(tmp_path, capsys, key, val):
+    rows = rows_fixture()
+    next(r for r in rows if r.get("position_id") == "p0" and r.get("stake_sol") == 0.5)["stack"][key] = val
+    rc, out, _ = run(tmp_path, rows, capsys)
+    assert rc == 1 and "stack_mismatch=1" in out

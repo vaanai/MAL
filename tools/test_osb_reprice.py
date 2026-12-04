@@ -153,7 +153,8 @@ def test_e1_extra_is_nonzero_on_a_filled_row_and_reproduced():
 
 def test_cap_and_stake_mode():
     row = engine_rows(synth_state())[0]
-    assert R.reprice(row, 1.5, "total", LAT, CFG)["stake_mode"] == "repriced"
+    assert R.reprice(row, 1.5, "total", LAT, CFG, rungs=RUNGS)["stake_mode"] == "repriced"
+    assert R.reprice(row, 0.5, "total", LAT, CFG)["stake_mode"] is None  # no rungs given: never guessed from a default ladder (0.5 is a default-ladder value)
     with pytest.raises(ValueError):
         R.reprice(row, 1.5000001, "total", LAT, CFG)
     assert R.reprice(row, 0.5, "total", LAT, CFG, rungs=RUNGS)["stake_mode"] == "rung"

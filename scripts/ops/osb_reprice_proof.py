@@ -14,7 +14,7 @@ grouping as floor_nov_pnl.main. No other path is opened.
 Usage: osb_reprice_proof.py --book <out_root>/book --manifest MANIFEST.json [--rule R] [--lat L] [--snap-root DIR]   (--rule / --lat restrict; default every one in the ledger)
 Prints ONLY counts, manifest stakes, rule / latency / field names, code blob ids and two md5s (sorted tuples (position_id, source_stake, stake, rule, lat, field, repr(value)) over the
 priced comparisons, ledger side and re-priced side). Never a price, reserve, pool, mint or value.
-Exit 0 iff no priced comparison differs, at least one priced comparison is equal, no row is refused, no line is unparseable and no stack.send differs from the manifest; 1 otherwise;
+Exit 0 iff no priced comparison differs, at least one priced comparison is equal, no row is refused, no line is unparseable and no stack.send differs from the manifest or stack.exit_lag_s / stack.guard from the engine constants; 1 otherwise;
 2 on a usage or read error, or a rule / latency / key the ledger rows do not have.
 """
 import argparse
@@ -32,8 +32,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts" / "research"))
 from tools import osb_reprice as R  # noqa: E402
 
-FIELDS = ("flat", "press", "state", "pnl_nofail", "filled", "strand", "e1_extra", "p")
-LEG_KEYS_COMPARED = {"state", "net_lamports"}
+FIELDS = ("flat", "press", "state", "state_press", "state_by_rule", "pnl_nofail", "filled", "strand", "e1_extra", "p")
+LEG_KEYS_COMPARED = {"state", "net_lamports"}  # state is compared on the flat leg, the press leg and by_rule (fields state, state_press, state_by_rule)
 BY_RULE_KEYS_COMPARED = {"pnl_nofail", "filled", "state", "strand", "e1_extra", "p_press_provisional"}
 
 
@@ -74,7 +74,7 @@ def ledger_fields(row, rule, lat):
         return {f: None for f in FIELDS}
     leg, press = row["legs"][rule]["flat_%s" % lat], row["legs"][rule]["press_%s" % lat]
     br = row["calc"][lat]["by_rule"][rule]
-    return {"flat": _num(leg["net_lamports"]), "press": _num(press["net_lamports"]), "state": leg["state"], "pnl_nofail": _num(br["pnl_nofail"]), "filled": br["filled"],
+    return {"flat": _num(leg["net_lamports"]), "press": _num(press["net_lamports"]), "state": leg["state"], "state_press": press["state"], "state_by_rule": br["state"], "pnl_nofail": _num(br["pnl_nofail"]), "filled": br["filled"],
             "strand": br["strand"], "e1_extra": _num(br["e1_extra"]), "p": _num(br["p_press_provisional"])}
 
 
@@ -82,6 +82,7 @@ def reprice_fields(src, stake, rule, lat, rungs):
     out = R.reprice(src, stake, rule, lat, None, rungs=rungs)
     if out["state"] == R.UNPRICED:
         return {f: None for f in FIELDS}
+    out = dict(out, state_press=out["state"], state_by_rule=out["state"])  # the engine writes one state to all three places
     return {f: _num(out[f]) for f in FIELDS}
 
 
@@ -136,10 +137,10 @@ def compare(trades, excl, stakes, rules, lats):
     return {"counts": c, "md5_ledger": md(ledger_t), "md5_repriced": md(repriced_t), "n_priced": len(ledger_t)}
 
 
-def render(summary, n_open, n_bad, stakes, rules, lats, n_send_mismatch, nc, code_ids):
+def render(summary, n_open, n_bad, stakes, rules, lats, n_send_mismatch, n_stack_mismatch, nc, code_ids):
     c = summary["counts"]
     g = lambda kind, key: c[(kind, key)]  # noqa: E731
-    lines = ["rows=%d priced=%d excluded=%d trade_unpriced=%d open_rows=%d bad_lines=%d refused=%d send_mismatch=%d" % (c["rows"], c["priced"], c["excluded"], c["trade_unpriced"], n_open, n_bad, c["refused"], n_send_mismatch),
+    lines = ["rows=%d priced=%d excluded=%d trade_unpriced=%d open_rows=%d bad_lines=%d refused=%d send_mismatch=%d stack_mismatch=%d" % (c["rows"], c["priced"], c["excluded"], c["trade_unpriced"], n_open, n_bad, c["refused"], n_send_mismatch, n_stack_mismatch),
              "rules=%s lats=%s stakes=%s" % (list(rules), list(lats), list(stakes)),
              "priced_comparisons=%d equal_priced=%d differ=%d both_unpriced=%d" % (summary["n_priced"], g("equal_priced", "all"), g("differ", "all"), g("both_unpriced", "all")),
              "own equal_priced=%d differ=%d; cross equal_priced=%d differ=%d" % (g("equal_priced", "o:own"), g("differ", "o:own"), g("equal_priced", "o:cross"), g("differ", "o:cross")),
@@ -156,7 +157,7 @@ def render(summary, n_open, n_bad, stakes, rules, lats, n_send_mismatch, nc, cod
                     lines.append("rule=%s lat=%s stake=%s leg=%s equal_priced=%d both_unpriced=%d differ=%d" % (rule, lat, s, f, g("equal_priced", k), g("both_unpriced", k), g("differ", k)))
     lines.append("md5_ledger=%s" % summary["md5_ledger"])
     lines.append("md5_repriced=%s" % summary["md5_repriced"])
-    ok = (g("differ", "all") == 0 and g("equal_priced", "all") > 0 and c["refused"] == 0 and n_bad == 0 and n_send_mismatch == 0
+    ok = (g("differ", "all") == 0 and g("equal_priced", "all") > 0 and c["refused"] == 0 and n_bad == 0 and n_send_mismatch == 0 and n_stack_mismatch == 0
           and summary["md5_ledger"] == summary["md5_repriced"])
     lines.append("RESULT %s" % ("PASS" if ok else "FAIL"))
     return ok, "\n".join(lines)
@@ -197,13 +198,14 @@ def main(argv=None):
             print("refused: no trade rows with legs and calc", file=sys.stderr)
             return 2
         n_send_mismatch = sum(1 for by in trades.values() for x in by.values() if (x.get("stack") or {}).get("send") != send)
+        n_stack_mismatch = sum(1 for by in trades.values() for x in by.values() if (x.get("stack") or {}).get("exit_lag_s") != R.AP.F.EXIT_LAG_S or (x.get("stack") or {}).get("guard") != R.AP.F.GUARD)
         summary = compare(trades, excl, stakes, rules, lats)
         nc = not_compared(trades)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
         print("refused: %s" % type(e).__name__, file=sys.stderr)
         return 2
     code_ids = (blob_id(ROOT / "tools" / "arena_paper.py"), blob_id(ROOT / "tools" / "arena_stack.py"))
-    ok, text = render(summary, n_open, n_bad, stakes, rules, lats, n_send_mismatch, nc, code_ids)
+    ok, text = render(summary, n_open, n_bad, stakes, rules, lats, n_send_mismatch, n_stack_mismatch, nc, code_ids)
     print(text)
     return 0 if ok else 1
 
