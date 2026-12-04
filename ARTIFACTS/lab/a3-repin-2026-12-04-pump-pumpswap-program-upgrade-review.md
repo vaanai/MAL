@@ -6,7 +6,17 @@ Standard: `/data/mal/hunt-1008/ops/QP-RULING-1204-a3-repin-dual.md` (sha256 456b
 
 ## Verdict
 
-(to be filled after the stage-1 run; this commit is the sample rule only)
+**STAGE 1: NOT CLEAN (items 1 to 4 below).** Everything else is MET or SHORT within the ruling's (S) allowances. All numbers are from `program-upgrade-1204/out/*.json`; the fetch ran 2026-12-04T21:00:56Z to 21:13:02Z (>= 21:00Z, as the rule requires); `s02` pins read at slot 477523506 (2026-12-04T21:23:51Z), after the last sample block (477516099).
+
+1. **T4 NOT MET: pump Global `block0_tax_bps` = 100, must be 0.** `s37` read the Global account at finalized slot 477523382 (offset 1096, same offset as the 1128 review, which read 0 at slot 474898618): `block0_tax_bps` 100, `min_configurable_creator_fee_bps` 30, len 1104 = IDL size, sha256 bc556ef5.... The IDL is unchanged and no program write explains it, so this is a config change by the pump admin after the 1128 read. Event-level evidence in A: `TradeEvent` block0_fee field nonzero 0 of 3033. It is not shown here whether a 100 bps block-0 tax touches FLOOR (aged PumpSwap pools). **To QP.**
+2. **T4 also: `quote_transfer_fee` nonzero on 17 of 3033 pump TradeEvents in A** (`s39`). Not traced further by this builder (the 17 coincides in count with item 4's 17 token-quoted events; not verified to be the same events). To QP.
+3. **(c3) NOT MET as written.** `s11`: the 24 pool accounts of the 1114 review (about 20 days old, so not in the 24-200 h range) re-read: 24 of 24 same owner, length and discriminator; 10 post pools: owner pAMMBay6..., len 301, disc f19a6d0411b16dbc, coin_creator set 10 of 10, base mint and creator equal to the event 10 of 10. `s41`: M_pre pools (34, canonical address equal 34 of 34) were re-read, but not 12 aged 24-200 h pools that FLOOR trades. The keyless sim #3917 simulated 6 pools aged 29.6 to 56.0 h at the new binary, 6 of 6 `err null`. Needs a stage-2 read of >= 12 aged pools or a QP reading.
+4. **1116 D2 item 2 NOT MET as run, MET under the 1128 ADD1 section 3 scope reading.** `s26` item 2: `undecodable_lines_successful` 14, every one `pump_fees` discriminator 83a3d1707b8569eb (unknown event) with ix `228edb706d368517`; `s40`: 2 transactions, top-level fees-program instruction, tx contains neither pump nor pump_amm (post; pre 0), so outside the pump/PumpSwap decode scope exactly as the 1128 review's 6 lines. The 1128 count was 6, now 14 (same two discriminators). QP to confirm the scope reading. `s25` (ADD1 D median clause) prints NOT MET (median sol_amount and initial_liquidity differ from pre's); that clause was replaced by D2 (1121); D2 items 1, 3, 4 and the product test (`s43`: 16 of 16 non-mayhem post within 1e-6, max rel distance 2.06e-08) are MET; every post value is inside the union range.
+
+Disclosures, not failures: 17 PumpSwap Buy/Sell events in A have a NONZERO 8-byte trailing field, all on token-quoted (Prewe...) events, 1 of them in a mixed tx; WSOL-only events: 0 nonzero of 4,223 (pre 0 nonzero). No docs commit came with this redeploy (T1). IDL unchanged, so appended-only checks are vacuous for the IDL (T5): trailing bytes pump TradeEvent 0 of 3033; PumpSwap BuyEvent / SellEvent / WithdrawEvent 8 (4615 / 4454 / 4), others 0, equal to pre and to `a3_redeploy_pins.json`.
+
+
+(the bars table is in section 5-7 at the end of this file)
 
 ## 3. Sample rule and stage-2 declaration, DECLARED BEFORE ANY SAMPLE FETCH (ruling Q1 item 1, Q2)
 
@@ -71,3 +81,44 @@ Log `/data/mal/hunt-1008/ops/manager24/keyless-sim-1204b-job3917.txt` (sha256 21
 
 ## 4a. T4 plan (tax read)
 `s37_t3_tax_idl_global.py` reads the pump Global account (PDA ["global"]) at a finalized slot AFTER the last sample block is fetched and prints `block0_tax_bps` (must be 0); `s39_tax_fields_cpi.py` checks tax and fee fields n of n in A and M; `s42` reads `tax_exempt_creator` on the BondingCurve of M's WSOL mints. Results in section 6.
+
+## 5-7. Stage-1 results (bars table; each number from the named out file)
+
+| Bar | Result | Status |
+|---|---|---|
+| A1: >= 120 blocks from D+150 | 240 blocks, slots 477470120 to 477516099 (`s05_plan_a1`) | MET |
+| A1: >= 3 distinct UTC hours | 3 (18, 19, 20) (`s13`) | MET |
+| A1: >= 6,000 successful pump/PumpSwap txs | 27,864 (all three programs; `s13`) | MET |
+| A1: >= 1,000 WSOL Buy+Sell | 4,224 (`s24` / `s28`; pre 2,402) | MET |
+| A1: CreateEvent >= 10 | 40 | MET |
+| P: >= 100 blocks, >= 5 hours | 120 blocks, hours 14 to 18, 12,720 txs, ends slot 477469316 < D_swap-150 | MET |
+| M / M_pre | 40 / 40 candidates kept, 34 WSOL each (bar 10 / 5 stage 1) | MET |
+| Parity, 0 unexplained non-decode | N5 143 (137 cap-explained; 6 = `boost_buy_and_burn` BuyEvent, pre 3, plus 1 multi-hop tx post-only, `s21`); N2 14 and N4 14 = the pump_fees lines of item 4; 1128 had the same classes (N1 CPI-only 10 not seen now) | MET (as 1128, item 4 scope) |
+| C3' PumpSwap prefix parity, every event type | 0 inequalities in `fields_compared` Buy 4480, Sell 4317, Trade 3033; types in P absent from A1: ExtendAccountEvent (named, not failed); SweepPoolFeeEvent only post | MET |
+| Trailing counts | see disclosures above | MET |
+| 8-byte field 0 (WSOL-only) | 0 nonzero of 4,223 | MET (disclosure above) |
+| Reserves / virtual reserves (s11 first-print V) | post median 0, max 17584505332; pre median 0, max 17584506093 | MET |
+| Token-2022 + WSOL mint owner | base mints Token-2022 (TokenzQd..., extensions 18, 19) post and pre, quote WSOL owner TokenkegQ (`s08`, `s41`) | MET |
+| (c1) successful WSOL shapes | post buy_exact_quote_in len25/26 accounts 545, len24/26 771; sell 24/24 885; pre 391 / 336 / 610; PDA positions equal executor 653 of 660 (buy), 556 of 571 (sell) on new pools (`s18`, `s38`) | MET (>= 20 + 20), variants disclosed |
+| (c1) failed share ex-slippage (6004 sell, 6040 buy) | sell post 0.2545 (n 1222) vs pre 0.2182; by hour post 18Z 0.097, 19Z 0.328, 20Z 0.309; pre 14Z-18Z 0.136, 0.219, 0.160, 0.338, 0.066. Buy post 0.0502 vs pre 0.0829 (`s30`) | reported, +3.6 points on sells |
+| F4 pfee CPI share | get_fees(_with_quote_mint) CPI on 2717 post and 1723 pre swap txs, shapes equal in kind (`s27`, `s29`) | MET (reading) |
+| F5 fee triples | 0 outside R'; 4 post triples (20,5,0; 20,5,23; 20,5,25; 20,5,28) in R' but not in P + M_pre; total bps above R' max 320: 0 events; mean 95.33 post vs 94.51 pre (+0.82 bps <= 5) (`s24`, `s28`) | MET |
+| ADD1 C CompleteEvent | post 8 kept, pre 5 kept, field inequalities 0, blob 144 B, trailing 0, unknown disc 0 (`s22`) | MET |
+| N1 pools | post 10 WSOL pools: owner, len 301, disc, creator set, mayhem byte equals event, canonical address 10 of 10; pre 34 of 34 canonical (`s41`) | MET |
+| N2 third-party swaps on new-binary pools | success buy_exact_quote_in 660 on 51 pools, sell 571 on 53 pools (`s38`) | MET |
+| N3 failed share, NEW vs OLD pools | sell NEW 0.2994 (ex-slip 0.1969) vs OLD 0.3418 (0.3366); buy NEW 0.1417 (0.0449) vs OLD 0.1037 (0.0553); per hour in `s38` | MET (as numbers) |
+| N4 >= 20 mints | 67 new-binary pools (one mint per pool; 179 distinct pools in the swap sample, `s38`) | MET |
+| T1, T2, T3 | docs unchanged; IDL sha equal pins; no diff | MET |
+| T4 | block0_tax_bps 100 | NOT MET |
+| T6 CPI program set | listed in `s39` (cpi_programs_under_pump_top_level_ix); not compared to 1128 by this builder | reported |
+| Write enumeration | exactly 1 write each (job #3914) | MET |
+| (c2) keyless sim | #3917 6 of 6, (i), (ii) as printed | MET |
+| Pins diff | exactly 8 changed values: pump and PumpSwap deploy_slot, deploy_utc, sha256 each, plus pinned_utc, pinned_at_slot (data_len equal so not in the diff; the ruling's "10 values" counts it); `unexpected: []`. Pins file committed. `pytest -q tools/test_pump_structure_monitor.py tools/test_a3_redeploy_check.py`: 244 passed | MET |
+| Failed-sell oddity (report-only) | 29 failed sells with Custom=13 on ONE new pool (Token-2022 mint, `s44`) | reported |
+| M economics (D2 item 1, 3, 4) | MET; item 2 see item 4 | see above |
+
+SHORT (S) allowances used: none needed; M 40, ADD1 C 8, N2 well above the stage-1 floors.
+
+Stage 2 (declared in section 3, due 2026-12-05T15:00:00Z) is unchanged; item 3 (c3) and item 1 (T4 re-read after A2) must be addressed there or by QP.
+
+Not checked: tape, ledger, book, fills, P&L; any FLOOR file; the lane's open pools; the write enumeration was the manager's job.
