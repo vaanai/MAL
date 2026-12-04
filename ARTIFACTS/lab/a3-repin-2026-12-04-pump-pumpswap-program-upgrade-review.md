@@ -45,3 +45,24 @@ Source: `/data/mal/hunt-1008/ops/manager24/a3-enum-1204-job3914.txt` (sha256 150
 - Neither run reported an authority mismatch or SetAuthority. Bar (exactly one write each): MET on the manager's log.
 
 (Earlier placeholder "manager job (pending)" is superseded by the above.)
+
+## 1. Chain facts read before the fetch (s01, s03, s04; ruling T1, T2)
+
+Source: `program-upgrade-1204/out/s01_programdata.json`, `s03_docs_idl.json`, `s04_binary_strings.json` (public RPC, finalized, read at slots 477500240 to 477500269, about 2026-12-04T20:0xZ).
+- pump programdata B5MvUwX...: deploy_slot 477469970, sha256 ce1f8c2fd95de67d04fbf80ba55fb9ae7278edadae43257e81b319cac2794173, data_len 10485760, authority present; pinned value 474715515 / c6dd30fd... (not equal, as expected).
+- PumpSwap programdata 6naEzKeU...: deploy_slot 477469907, sha256 a893b91a78340db4a857d038d527a4b16292e64136760739e06b7889bd8f6ee0, data_len 10485760; pinned 471854493 / 92d73e65... (not equal, as expected).
+- fees programdata 75Uu23mq...: deploy_slot 471854409, sha256 519e166e..., equals pin. The three account pins (bonding_fee_config, pumpswap_fee_config, pumpswap_global_config) equal their pins.
+- **T1.** pump-public-docs main = e244b35ba70864c029411e81ed1bbd4dee4d2926 (2026-11-27T23:20:10Z), compare to the pinned head: `identical`, 0 commits ahead, no files changed. `docs_changed` false. **Disclosure: this redeploy came with NO docs commit.**
+- **T2.** IDL sha256 main = a6c28543... (pump), b7d8c57a... (pump_amm), 6b9fa3ec... (pump_fees): all three equal the pins. **T3:** no IDL changed, so there is no diff to report (instructions, accounts, events, types, errors: 0 added, removed or changed in `pump_idl_structure_diff_old_vs_new`). Consequence: the IDL cannot tell us what the new binaries do, so decode safety rests on the sample parity of sections 5 to 7; and `buy_exact_quote_in`, `sell`, CreatePool, BuyEvent, SellEvent and the pool account are unchanged on paper only.
+- **Binary strings (report-only, s04).** pump c6dd30fd -> ce1f8c2f: printable-run sets identical (63 vs 63, 0 only-old, 0 only-new); 474 of 2560 4 KiB pages differ. PumpSwap 92d73e65 -> a893b91a: 58 vs 58 runs, 0 only-old, 0 only-new; 311 of 2560 pages differ. The string sets did not change; the code did. This is a reading aid, not proof of equal behaviour.
+
+## 11a. Keyless-sim evidence, manager job #3913 (not re-run; ruling Q1 (c2))
+
+Log `/data/mal/hunt-1008/ops/manager24/keyless-sim-1204-job3913.txt` (sha256 cb0e951a320b731c6cfe0abb0dfc7a91085599bfa717c2c989bb548f05b51bbe, 1317 bytes). Quoted lines: `HEAD=b58c512e7aaeb2dac3c35a494274d1bfa0f07d74 dirty=0`; `script_sha256=632e659063d044b06858f74c3ec1f7ef9a7e71956c12d8b66350fc50a6af755d`; `run_utc 2026-12-04T19:45:52Z rpc public`; `blocks read 140; pools with a matching WSOL sell (top-level or inner) 60`; `age-checked 60; aged 24-200 h 13`; six `SIM` lines, all `err null`, `error_log_lines 0`; final `KEYLESS-SIM sells 3 of 3 buys 3 of 3 err_null 6 of 6 rpc_calls 473 distinct_sell_pools 3 -> PASS`.
+Shapes in the log: sells `33e685a4017f83ad` 24 bytes 24 accounts; buys `c62e1552b4d9e870` 25 bytes 26 accounts, matching K3 / section 3.
+- **Condition (i), 3 distinct pools per side.** The log prints `distinct_sell_pools 3` and per-line pool ages: sells 43.1, 89.8, 178.9 h; buys 43.1, 63.4, 89.8 h. Three different ages per side are consistent with 3 distinct pools per side, but the log prints no pool address and no distinct-buy-pool count, so for buys this is inferred from ages, not shown. Sell side: shown (`distinct_sell_pools 3`).
+- **Condition (ii), no lane position or wallet as seller, and simulation slot above 477469970.** The log does NOT show the simulation slot, any context slot, or any seller or pool identity. It shows only `run_utc 2026-12-04T19:45:52Z` and `buyer holds at least 0.05 SOL: True`. That run time is 1 h 34 min after the 18:11:59Z pump write, so the slot is above 477469970 by timing, but the log does not print it. Neither fact in (ii) can be confirmed from the log; this review says so plainly and leaves (ii) to the manager's script source (632e6590...) or to QP.
+- Disclosed limits (ruling): a simulation is not a landed send; all six pools were aged 43.1 to 178.9 h, so created by the OLD pump binary (nothing here on N1-N3).
+
+## 4a. T4 plan (tax read)
+`s37_t3_tax_idl_global.py` reads the pump Global account (PDA ["global"]) at a finalized slot AFTER the last sample block is fetched and prints `block0_tax_bps` (must be 0); `s39_tax_fields_cpi.py` checks tax and fee fields n of n in A and M; `s42` reads `tax_exempt_creator` on the BondingCurve of M's WSOL mints. Results in section 6.
