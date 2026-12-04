@@ -127,7 +127,16 @@ Not checked: tape, ledger, book, fills, P&L; any FLOOR file; the lane's open poo
 
 ## QP-RULING-1204-a3-repin-dual-ADD1 and the stage-1 verdict (manager edit, 2026-12-04)
 
-Addendum: `/data/mal/hunt-1008/ops/QP-RULING-1204-a3-repin-dual-ADD1.md`, sha256 3c302e69950f05e752a807e5ccdbd9fc0b763875d817c689e477893574a3ab7d. Its CLEAN conditions: (a) #3919 meets item 3: yes (29 of 29, >= 12, 0 mayhem); (b) the T6 pre/post table is in with no QP referral open: yes (same 8 programs post and pre); (c) this edit; (d) QP OK and REVIEWER APPROVE at the new head (pending).
+Addendum: `/data/mal/hunt-1008/ops/QP-RULING-1204-a3-repin-dual-ADD1.md`, sha256 3c302e69950f05e752a807e5ccdbd9fc0b763875d817c689e477893574a3ab7d. Its CLEAN conditions: (a) #3919 meets item 3: yes (29 of 29, >= 12, 0 mayhem);
+
+#3919 log lines quoted verbatim (from `keyless-sim/c3-reread-1204-job3919.txt`):
+
+```
+C3 shapes {"len 301 disc f19a6d0411b16dbc mayhem False": 29}
+C3 aged 24-200 h pools re-read 29, all checks true 29, lane open skipped 0, age-checked 107, rpc_calls 875 -> MET (bar >= 12)
+```
+
+Lane open-position count at the #3919 submit (2026-12-04T21:29:33Z), from a source other than the bridge log: the lane's own daily report (`tools.lane_daily_report` with the live config, run inside the manager's hourly jobs) printed `2026-12-04 floor-lane-1: sends 9 landed 6 failed 3 (cost 0.000000000 SOL), exits 4, realized 0.726599024 SOL after all fees, open 6 (basis 4.510043040 SOL)` in job #3918 (2026-12-04T20:42:45Z) and the same line in job #3920 (21:51:05Z); no buy or sell landed between them (v4 bridge kinds unchanged: buy_landed 10, sell_landed 4 in both). So the lane count at submit is 6, and it EQUALS the 6 digests the job loaded (`lane open-position mint digests loaded: 6`). (b) the T6 pre/post table is in with no QP referral open: yes (same 8 programs post and pre); (c) this edit; (d) QP OK and REVIEWER APPROVE at the new head (pending).
 
 Pins file `tools/pump_structure_pins.json` sha256 ac3fb8d14c7117cbdf8aceeb1a411bf2418167c1f7824ff6faf32a0e1d7ee28e (the s02 read at slot 477523506, after the last A1 block 477516099; 8 changed values, `unexpected: []`).
 
