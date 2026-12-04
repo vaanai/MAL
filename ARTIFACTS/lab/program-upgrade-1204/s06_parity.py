@@ -13,7 +13,7 @@ PID = {"pump": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P", "pump_amm": "pAMMB
 PNAME = {v: k for k, v in PID.items()}
 # 2026-11-27 pump redeploy: the pump IDL changed (TradeEvent +16 trailing bytes etc.). PUMP_IDL picks the pump IDL used by the independent walker:
 # "main" = docs e244b35 (new), "639b87f" = the pinned old one. Default: old for the pre samples, new for post. PumpSwap and fees IDLs are unchanged (byte-equal).
-PUMP_IDL = os.environ.get("PUMP_IDL") or ("639b87f" if os.environ.get("SAMPLE") in ("pre", "premig") else "main")
+PUMP_IDL = os.environ.get("PUMP_IDL") or "main"   # 2026-12-04: all three IDLs byte-equal to the pins (docs head e244b35 unchanged), so one IDL for pre and post
 IDL = {k: json.load(open(DOCS / f"{k}.{PUMP_IDL if k == 'pump' else 'main'}.json")) for k in PID}
 TYPES = {k: {t["name"]: t for t in IDL[k]["types"]} for k in IDL}
 EV = {}   # disc bytes -> (idl, name)

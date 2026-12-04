@@ -1,4 +1,4 @@
-"""QP-RULING-1128 T3 (complete pump IDL diff, old pinned 639b87f vs new e244b35) and T4 part 1 (the pump Global account read: where the tax rate lives, its value).
+"""QP-RULING-1128 T3 (complete pump IDL diff, pinned e244b35 vs main (identical expected, T2/T3)) and T4 part 1 (the pump Global account read: where the tax rate lives, its value).
 Offline for the IDL part (saved docs); one getAccountInfo for Global (PDA ["global"] under pump) at a finalized slot. Public RPC, 0 credits. Structure only.
 Run from this directory after the last sample block was fetched (T4 requires a read after the last sample)."""
 import base64, hashlib, json, struct
@@ -6,7 +6,7 @@ from pathlib import Path
 from common import OUT, LClient
 from solders.pubkey import Pubkey
 D = Path("/data2/mal/scratch/a3-repin-1204/docs")
-old = json.load(open(D / "pump.639b87f.json")); new = json.load(open(D / "pump.main.json"))
+old = json.load(open(D / "pump.e244b35.json")); new = json.load(open(D / "pump.main.json"))
 PUMP = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
 
 

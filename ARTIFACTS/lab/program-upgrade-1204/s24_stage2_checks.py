@@ -174,8 +174,24 @@ for label in ("post", "pre"):
     res[label] = {"tx_sources": dict(srcs), "field_by_field": fbf, "undecodable_program_data": und_out, "deposit_event": {"count": deposit["count"], "trailing": dict(deposit["trailing"]), "blob_len": dict(deposit["blob_len"])},
                   "event_counts": dict(ev_names), "trailing_by_type": {k: dict(v) for k, v in trail_by_type.items()}, "wsol_only_fee_triples": dict(trip)}
 
-# fee rule R: DROPPED by QP-RULING-1128 (PumpSwap and fees unchanged; F5 report-only). The WSOL-only fee triples per side stay in res[...]["wsol_only_fee_triples"].
-rule = {"dropped": "QP-RULING-1128"}; tot = 0
+# fee rule R (ADD1 B)
+s19 = json.load(open(Path("out") / "s19_fee_triples_extended_pre.json"))     # stage-1 file (read-only input): extended pre set from the 2026-11-14 cached chain blocks
+ext = {k.split("|")[0] for k in s19["triples"]}
+s17pre = res["pre"]["wsol_only_fee_triples"]; pre_set = set(s17pre)
+R = pre_set | ext | {"20,0,5"}
+comps = [set(), set(), set()]
+for t in R:
+    for i, v in enumerate(t.split(",")): comps[i].add(v)
+post = res["post"]["wsol_only_fee_triples"]; tot = sum(post.values())
+rule = {"n_post_wsol_only_buy_sell_events": tot, "declared_pre_set_n": len(pre_set), "ext_set_n": len(ext), "R_n": len(R), "post_distinct": len(post), "counts_per_triple_post": dict(sorted(post.items(), key=lambda kv: -kv[1])),
+        "counts_per_triple_pre": dict(sorted(s17pre.items(), key=lambda kv: -kv[1])), "in_R": sorted(t for t in post if t in R), "outside_R": []}
+for t, n in post.items():
+    if t in R: continue
+    cs = t.split(",")
+    rule["outside_R"].append({"triple": t, "count": n, "share_pct": 100 * n / tot, "components_all_in_R": all(cs[i] in comps[i] for i in range(3))})
+rule["post_minus_declared_pre"] = sorted(set(post) - pre_set)
+rule["post_in_R_but_not_declared_pre"] = sorted((set(post) - pre_set) & R)
+rule["verdict"] = "MET" if all(o["components_all_in_R"] and o["share_pct"] <= 0.5 for o in rule["outside_R"]) else "NOT MET"
 res["fee_triple_rule_R"] = rule
 (OUTD / "s24_stage2_checks.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=str))
 for lab in ("post", "pre"):

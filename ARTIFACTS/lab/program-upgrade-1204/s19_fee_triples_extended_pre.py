@@ -16,6 +16,9 @@ def txs_dir(root):
 B14 = Path("/data2/mal/scratch/a3-repin-1114"); B15 = Path("/data2/mal/scratch/a3-repin-1115")
 ROOTS = {f"1114/{r}": B14 / r for r in ("raw", "raw_pre", "raw_pre2")}
 ROOTS.update({f"1115/{r}": B15 / r for r in ("raw", "raw_a2", "raw_pre")})
+for tag in ("1121", "1128"):   # 2026-12-04 addition (declared in the review section 3): the 11-20 and 11-27 reviews' cached blocks, all before the 2026-12-04T18:11:46Z PumpSwap redeploy
+    for r in ("raw", "raw_a2", "raw_pre"):
+        if (Path(f"/data2/mal/scratch/a3-repin-{tag}") / r / "sample_index.json").exists(): ROOTS[f"{tag}/{r}"] = Path(f"/data2/mal/scratch/a3-repin-{tag}") / r
 trip = collections.Counter(); n_tx = 0; ntrig_by_root = {}
 for r, root in ROOTS.items():
     t0 = sum(trip.values())

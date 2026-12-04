@@ -7,10 +7,11 @@ OUTD = Path(os.environ.get("UPGRADE_OUT", "out"))
 new = json.load(open(OUTD / "s11_migration_economics.json")); old = json.load(open("../program-upgrade-1114/out/s11_migration_economics.json"))
 old15 = json.load(open("../program-upgrade-1115/out_stage2/s11_migration_economics.json"))
 old21 = json.load(open("../program-upgrade-1121/out/s11_migration_economics.json"))   # 2026-11-20 review: its M_pre and M, all before the 2026-11-27T22:20:22Z pump redeploy (PumpSwap changed at 11-20 but the migration economics bar compares the migrate path under the previous pump binaries)
+old28 = json.load(open("../program-upgrade-1128/out/s11_migration_economics.json"))   # 2026-11-27 review: M_pre and M, all under the pump 474715515 binary, before 2026-12-04T18:11:46Z
 K = ("sol_amount", "mint_amount", "initial_liquidity", "pool_migration_fee")
 post_all = new["post"]["rows"]
 sets = {"M": post_all}
-pre_new = new["pre"]["rows"]; pre_old = old["pre"]["rows"] + old["post"]["rows"] + old15["pre"]["rows"] + old15["post"]["rows"] + old21["pre"]["rows"] + old21["post"]["rows"]   # the 1114 and 1115 reviews: all before 2026-11-27T22:20:22Z
+pre_new = new["pre"]["rows"]; pre_old = old["pre"]["rows"] + old["post"]["rows"] + old15["pre"]["rows"] + old15["post"]["rows"] + old21["pre"]["rows"] + old21["post"]["rows"] + old28["pre"]["rows"] + old28["post"]["rows"]   # the 1114 and 1115 reviews: all before 2026-11-27T22:20:22Z
 union = pre_new + pre_old
 def vals(rows, k): return [r[k] for r in rows if r.get(k) is not None]
 res = {"n_pre_this_review": len(pre_new), "n_1114_pre": len(old["pre"]["rows"]), "n_1114_M": len(old["post"]["rows"]), "n_1115_pre": len(old15["pre"]["rows"]), "n_1115_M_plus_M2": len(old15["post"]["rows"]), "union_range": {k: [min(vals(union, k)), max(vals(union, k))] for k in K},
