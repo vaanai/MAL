@@ -783,7 +783,7 @@ def attach_peer(res, ex_rows, sim, peer, peer_arm, near_ms=0):
     """Adds peer_* fields to EVERY recon row (matched, sim_only, live_only) from the peer book's trade on the SAME exact key (pool, trigger slot, trigger ms) recon uses; one peer trade per row at most,
     nearest in entry time (peer decision instant minus the row's, seconds), ties by row order then peer order. Ambiguity (several peer entries on the key, or several rows on it) is named in peer_flag.
     Second pass (near_ms > 0, --peer-near-ms, default 0 = off, the v4 recon passes NEAR_MS=2000; output byte-identical to the exact-only join): a row the exact pass left as no_peer takes an unused peer entry on the SAME pool whose
-    decision ms is within +-near_ms of the row's, nearest |dms| first, ties by row order then peer order, one-to-one; rows of class matched take first, a peer in range of a matched row is closed to other rows; flag near_key (near_key_ambiguous also when several rows of one priority level are in range of the peer; a row that loses is peer_taken; a candidate decided after the row's send_ms (no send: its decision ms) is never taken and flags the row near_key_after_send; near_key_ambiguous when more than one unused peer entry on that pool is in the window; the nearest is still taken).
+    decision ms is within +-near_ms of the row's, nearest |dms| first, ties by row order then peer order, one-to-one; rows of class matched take first, a peer in range of a matched row is closed to other rows; flag near_key (near_key_ambiguous when the row had more than one peer in range decided not after its send, or several rows of one priority level are in range of the peer; peers decided after the row's send never count toward ambiguity; a row that loses is peer_taken; a candidate decided after the row's send_ms (no send: its decision ms) is never taken and flags the row near_key_after_send; near_key_ambiguous when more than one unused peer entry on that pool is in the window; the nearest is still taken).
     Exact-key results are never changed by this pass. n_rows_joined stays exact-only; n_rows_joined_near counts the near pairs; peer_only excludes near-joined peers.
     Also writes: peer_only (peer entries in the window that no row took), host_open_ghosts and host_slot_hourly (see host_slot_view). Reads the extract rows and the two books already loaded; never the extract file again."""
     head = ex_rows[0]
@@ -1205,8 +1205,6 @@ def run(a, roots=None, out_roots=None, now_ms=None):
         peer = read_sim(peer_manifest, roots, None, peer_arm)
         if peer["book_id"] != peer_id or peer["book_id"] == sim["book_id"]:
             raise Refusal("peer manifest: book_id is not the --peer-book id, or is the main book")
-        if getattr(a, "peer_near_ms", 0) < 0:
-            raise Refusal("--peer-near-ms must be >= 0")
         attach_peer(res, ex_rows, sim, peer, peer_arm, near_ms=getattr(a, "peer_near_ms", 0))
     md = recon_md(res)
     check_output(res, md)
@@ -1269,6 +1267,9 @@ def main(argv=None, **kw):
     ap.add_argument("--lt-s-end-utc", default=None, help="latency-twin mode: S window end YYYY-MM-DDTHH:MM:SSZ, the first differing executor start line (an input from the manager); default open")
     ap.add_argument("--lt-window2", action="store_true", help="latency-twin mode, S window 2 (QP-RULING-1116-recon-latency-twin-ADD1): start %s, the 0.25 rung only, twin pinned to %s; writes recon-lt-a-w2.json / .md only" % (LT_W2_START_UTC, LT_W2_TWIN_ID))
     a = ap.parse_args(argv)
+    if a.peer_near_ms < 0:
+        print("osb_recon: refused: --peer-near-ms must be >= 0", file=sys.stderr, flush=True)
+        return 2
     if a.lt_window2 and not a.lt_twin_manifest:
         print("osb_recon: refused: --lt-window2 needs --lt-twin-manifest", file=sys.stderr, flush=True)
         return 2

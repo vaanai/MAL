@@ -1591,4 +1591,13 @@ def test_b2d_already_bought_is_a_listed_executor_word(tmp_path):
 def test_near_negative_window_is_refused(tmp_path):
     specs, live = peer_fixture()
     rc, _out = run_peer(tmp_path, specs, live, [("m1", 0, 7_000_000, 0)], extra=["--peer-near-ms", "-1"])
-    assert rc != 0
+    assert rc == 2
+    rc, _out = run_peer(tmp_path / "nopeer", specs, live, peer_id=None, extra=["--peer-near-ms", "-1"])  # refused also without --peer-book
+    assert rc == 2
+
+
+def test_near_peer_after_send_does_not_make_a_matched_row_ambiguous(tmp_path):
+    # Lx1 has one peer 300 ms before its decision and one 500 ms after (after its send): only the first counts, so Lx1 is a clean near_key and enters test 2 (DEC-035 Am.16 Erratum 1 item 1)
+    res = contend_world(tmp_path, REFUSED, peers_ms=(-300, 500))
+    m, _o = lx(res)
+    assert m["peer_flag"] == "near_key" and m["peer_dt_s"] == -0.3
