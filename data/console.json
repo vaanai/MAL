@@ -1,8 +1,24 @@
 {
  "schema_version": "console.v1",
- "updated_utc": "2026-11-16T07:20:00Z",
+ "updated_utc": "2026-12-04T04:31:17Z",
  "review_windows": [],
  "events": [
+  {
+   "id": "floor-v4-live-1203",
+   "kind": "record",
+   "atUtc": "2026-12-03T15:57:29Z",
+   "approx": false,
+   "title": "FLOOR switched to the v4 rule at 15:57Z (0.75 SOL stake, 8.00 budget)",
+   "detail": "Executor PID 51793, tree b58c512e; new entries allowed from 16:44:11Z. The old rule keeps running as paper book osb-a so the two can be compared on the same signals (DEC-035 Am.16). Step-back read at 30 closed v4 trades or 2026-12-12."
+  },
+  {
+   "id": "osb-oq-v1-retired-1204",
+   "kind": "record",
+   "atUtc": "2026-12-04T04:03:56Z",
+   "approx": false,
+   "title": "Paper book osb-oq-v1 (FLOOR on other-quote pools) retired at its deciding read",
+   "detail": "R2 read job #3515: NOT_DECIDABLE (excluded share 12.66% > 5%); at 0.10 n 69 over 11 days, 0 positive days, flat -4.342 SOL, pressure -3.641. Paper open sim, not a gate read. Follower #3403 stopped, rows kept."
+  },
   {
    "id": "lane-stop-removed-1116",
    "kind": "record",
