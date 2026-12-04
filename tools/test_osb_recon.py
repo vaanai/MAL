@@ -1586,3 +1586,9 @@ def test_b2d_already_bought_is_a_listed_executor_word(tmp_path):
     res = load(out)
     assert res["counts_by_reason"] == {"sim_only:executor:already_bought": 1, "sim_only:unexplained": 1} and res["executor_unlisted"] == 1
     assert R.executor_code("already_bought") == "executor:already_bought" and R.executor_code("already_bought_x") is None
+
+
+def test_near_negative_window_is_refused(tmp_path):
+    specs, live = peer_fixture()
+    rc, _out = run_peer(tmp_path, specs, live, [("m1", 0, 7_000_000, 0)], extra=["--peer-near-ms", "-1"])
+    assert rc != 0

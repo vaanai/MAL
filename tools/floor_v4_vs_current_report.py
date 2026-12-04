@@ -18,7 +18,7 @@ Pairing: this tool does no time-window matching itself. Every pairing is recon's
 recon's peer_tid, peer_dt_s and peer_flag unchanged. A row with a flag other than ok is excluded from the matched-set sums and counted.
 Post-switch only: the day and the cumulative matched sets are each printed twice. (i) The registered set: exact pool/trigger key (flag ok). (ii) A near-key widened set: flag ok or near_key (same pool,
 peer decision within the recon's --peer-near-ms window, not after the live send), which can only tighten test 2: test 2 is TRIPPED if EITHER set shows live minus peer at the live stake < 0. near_key_ambiguous,
-near_key_after_send and every other flag stay out and are counted. The near-key rule is not registered text; it is pending a DEC record. Pre-switch output is unchanged.
+near_key_after_send and every other flag stay out and are counted. The near-key rule is recorded in DEC-035 Am.16 install record Erratum 1 (tightens test 2 only; window fixed at 2000 ms for the v4 recon). Pre-switch output is unchanged.
 Booking: net SOL is booked on the exit (close) UTC day, like the board. Live net = recon net_live_sol (the lane ledger net after fees and rent). The recon row carries no live exit instant, so it is
 derived: the main book's board exit instant (by tid) + recon exit_dt_ms (live close minus sim close); where either is missing the trade is listed as "closed, exit instant missing" and not booked.
 Exit codes: 0 written; 2 missing / malformed / stale / disagreeing input (the report file says which); 3 an input needed by the checkpoint line was not given.
@@ -354,7 +354,7 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
     w("- day coverage: board tape through %s; the day is %s (the board counts a day complete 90 min after its end)." % (tape, "complete on the tape" if complete else "PARTIAL: figures can still change"))
     w("- booking: net SOL on the exit (close) UTC day, like the board. Live exit instant is derived (board exit of the tid + recon exit_dt_ms). Paper = flat 15% fail leg unless marked pressure.")
     if post:
-        w("- pairing: recon's own join (peer_tid, peer_dt_s, peer_flag printed per row): exact pool/trigger key (flag ok) or near_key = same pool, peer decision within the recon's --peer-near-ms window (QP ruling pending). Rows whose flag is not %s or %s are left out of the matched-set sums." % (PEER_OK, PEER_NEAR))
+        w("- pairing: recon's own join (peer_tid, peer_dt_s, peer_flag printed per row): exact pool/trigger key (flag ok) or near_key = same pool, peer decision within the recon's --peer-near-ms window and not after the live send (DEC-035 Am.16 install record Erratum 1). The registered set sums rows flagged %s only; the near-key widened set sums rows flagged %s or %s; near_key_ambiguous, near_key_after_send, peer_taken and every other flag are left out of both." % (PEER_OK, PEER_OK, PEER_NEAR))
     else:
         w("- pairing: recon's own pool-key join (peer_tid, peer_dt_s, peer_flag printed per row); no time-window matching here. Rows whose flag is not %s are left out of the matched-set sums." % PEER_OK)
     w("- board unpriced_entries: %s %s, %s %s (counted, not valued)" % (main_id, rm.get("unpriced_entries"), peer_id, rp.get("unpriced_entries")))
@@ -670,7 +670,7 @@ def _part(args, board, day, d0, d1, post, switch_ms, recon_path, now_utc, nested
     elif post:
         w("- test 2 binding, registered set (exact pool/trigger key; %s, the peer book, on the matched same-signal set vs live v4; cumulative since the switch): n %d; live v4 total %s SOL; %s at the live stake %s SOL; live minus peer at live stake %s SOL (positive = live v4 ahead; test 2 trips when the peer is ahead, i.e. this is negative)." % (
             peer_id, nm, f6(ml), peer_id, f6(mp), f6(ml - mp if ml is not None and mp is not None else None)))
-        w("- test 2, near-key widened set (tightens only; same pool, peer decision within the recon's --peer-near-ms window and not after the live send; QP ruling pending): n %d (exact %d, near-key %d; left out: near_key_ambiguous %d, near_key_after_send %d); live v4 total %s SOL; %s at the live stake %s SOL; live minus peer at live stake %s SOL." % (
+        w("- test 2, near-key widened set (tightens only; same pool, peer decision within the recon's --peer-near-ms window and not after the live send; DEC-035 Am.16 install record Erratum 1): n %d (exact %d, near-key %d; left out: near_key_ambiguous %d, near_key_after_send %d); live v4 total %s SOL; %s at the live stake %s SOL; live minus peer at live stake %s SOL." % (
             nw, wsplit[0], wsplit[1], wsplit[2], wsplit[3], f6(wl), peer_id, f6(wp), f6(wl - wp if wl is not None and wp is not None else None)))
         d_reg = ml - mp if ml is not None and mp is not None else None
         d_wid = wl - wp if wl is not None and wp is not None else None

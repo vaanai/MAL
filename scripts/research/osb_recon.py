@@ -1205,6 +1205,8 @@ def run(a, roots=None, out_roots=None, now_ms=None):
         peer = read_sim(peer_manifest, roots, None, peer_arm)
         if peer["book_id"] != peer_id or peer["book_id"] == sim["book_id"]:
             raise Refusal("peer manifest: book_id is not the --peer-book id, or is the main book")
+        if getattr(a, "peer_near_ms", 0) < 0:
+            raise Refusal("--peer-near-ms must be >= 0")
         attach_peer(res, ex_rows, sim, peer, peer_arm, near_ms=getattr(a, "peer_near_ms", 0))
     md = recon_md(res)
     check_output(res, md)
