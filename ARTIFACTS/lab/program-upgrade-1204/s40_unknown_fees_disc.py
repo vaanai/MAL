@@ -5,7 +5,7 @@ from pathlib import Path
 sys.argv = [sys.argv[0]]
 exec(open("s06_parity.py").read().split("acc = dict(")[0])
 from common import OUT
-BASE = Path("/data2/mal/scratch/a3-repin-1204"); res = {}
+BASE = Path(os.environ.get("A3_BASE", "/data2/mal/scratch/a3-repin-1204")); res = {}
 FEES = PID["pump_fees"]
 for label, root in (("post", "raw"), ("pre", "raw_pre")):
     n = 0; top = collections.Counter(); caller = collections.Counter(); has_pump = 0; has_amm = 0; dl = collections.Counter(); first_slot = None; n_txs_all = 0

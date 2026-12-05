@@ -1,0 +1,289 @@
+{
+ "mode": "post",
+ "K": 8,
+ "n_kept": 8,
+ "n_candidates_tried": 8,
+ "kept": [
+  {
+   "migration_slot": 477471162,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477471162,
+   "sig": "5CGCqdUMBLFD4gLG7bU1GR511e6fUFuhoczuzeYajfJn9GW3GqrZSmwRFrvWq4A5oJxh1TEs3bF1PGHuC8gpmrjw",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477471313,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477471313,
+   "sig": "2RN3NpsX1kEKAtxzmEqLCtwHwg7K57HwdLT5BMT2SutLcChJaQmfJkiEWj74shA5w6mco6sEFLtRj1hrFXmyrGbN",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477471789,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477471787,
+   "sig": "3vpQQfj6pg6BJixHH7zUkYayWqdDRBfj7ZwzRKWE9mVVZ63hAduu4Vm7LAiSk6APKN3UjHuJe4EVSYQXwttcYGKv",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477472171,
+   "bc_sigs_listed": 1,
+   "fetched": 1,
+   "found": true,
+   "slot": 477472171,
+   "sig": "imd3VtN8kdiwD2DeEZjcd9HXwxcdv31rY4Gq7AriVnEyvxHMQTeqVt9h4AKBkfRkZmpy3EdowL7EW8PDE3Xn9RL",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477473497,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477473495,
+   "sig": "4LnnkJDXRg2zYvBLcW2zks74LvtX5MmSMtwDF1xG2z7MXYdBLA8VbdvXJVWnoQo2mAVM5HVF6Q8YDJn26XxHX7UA",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477474104,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477474103,
+   "sig": "Foeuyr5tVzJLV85GFYGku2bLCn5EnjMv3nFUvpoHD8TCmuuNuT8KEKfxQmgL6vqHF6eDm4BuKdbF54moGMRcdbK",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477474405,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477474405,
+   "sig": "3d5RFnf6Ru2vdGb66kSCDt4QrUfnyVMWv2v96yksqoN57ekyrKfdQiqM2zpRtz4aJ3x78wQWyKbS7jzSvSpEvqTp",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477475497,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477475495,
+   "sig": "NNNyWGAPVXHkAZewiQyd7qPchsVxbztYJ2dQ9xdHWMBCqsxipnDs1iPKMJPTKfUbBDYUug1BPwCoVWt4UYxH6N3",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  }
+ ],
+ "tried": [
+  {
+   "migration_slot": 477471162,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477471162,
+   "sig": "5CGCqdUMBLFD4gLG7bU1GR511e6fUFuhoczuzeYajfJn9GW3GqrZSmwRFrvWq4A5oJxh1TEs3bF1PGHuC8gpmrjw",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477471313,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477471313,
+   "sig": "2RN3NpsX1kEKAtxzmEqLCtwHwg7K57HwdLT5BMT2SutLcChJaQmfJkiEWj74shA5w6mco6sEFLtRj1hrFXmyrGbN",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477471789,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477471787,
+   "sig": "3vpQQfj6pg6BJixHH7zUkYayWqdDRBfj7ZwzRKWE9mVVZ63hAduu4Vm7LAiSk6APKN3UjHuJe4EVSYQXwttcYGKv",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477472171,
+   "bc_sigs_listed": 1,
+   "fetched": 1,
+   "found": true,
+   "slot": 477472171,
+   "sig": "imd3VtN8kdiwD2DeEZjcd9HXwxcdv31rY4Gq7AriVnEyvxHMQTeqVt9h4AKBkfRkZmpy3EdowL7EW8PDE3Xn9RL",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477473497,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477473495,
+   "sig": "4LnnkJDXRg2zYvBLcW2zks74LvtX5MmSMtwDF1xG2z7MXYdBLA8VbdvXJVWnoQo2mAVM5HVF6Q8YDJn26XxHX7UA",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477474104,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477474103,
+   "sig": "Foeuyr5tVzJLV85GFYGku2bLCn5EnjMv3nFUvpoHD8TCmuuNuT8KEKfxQmgL6vqHF6eDm4BuKdbF54moGMRcdbK",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477474405,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477474405,
+   "sig": "3d5RFnf6Ru2vdGb66kSCDt4QrUfnyVMWv2v96yksqoN57ekyrKfdQiqM2zpRtz4aJ3x78wQWyKbS7jzSvSpEvqTp",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  },
+  {
+   "migration_slot": 477475497,
+   "bc_sigs_listed": 100,
+   "fetched": 1,
+   "found": true,
+   "slot": 477475495,
+   "sig": "NNNyWGAPVXHkAZewiQyd7qPchsVxbztYJ2dQ9xdHWMBCqsxipnDs1iPKMJPTKfUbBDYUug1BPwCoVWt4UYxH6N3",
+   "slot_ok": true,
+   "blob_len": [
+    144
+   ],
+   "trailing": [
+    0
+   ],
+   "unmatched": [],
+   "unknown_disc": 0
+  }
+ ],
+ "bars": {
+  "field_inequalities": 0,
+  "blob_len_not_144": 0,
+  "trailing_nonzero": 0,
+  "unknown_disc": 0
+ },
+ "rpc_attempts": 8
+}

@@ -175,7 +175,7 @@ for label in ("post", "pre"):
                   "event_counts": dict(ev_names), "trailing_by_type": {k: dict(v) for k, v in trail_by_type.items()}, "wsol_only_fee_triples": dict(trip)}
 
 # fee rule R (ADD1 B)
-s19 = json.load(open(Path("out") / "s19_fee_triples_extended_pre.json"))     # stage-1 file (read-only input): extended pre set from the 2026-11-14 cached chain blocks
+s19 = json.load(open((OUTD if (OUTD / "s19_fee_triples_extended_pre.json").exists() else Path("out")) / "s19_fee_triples_extended_pre.json"))     # stage-1 file (read-only input): extended pre set from the 2026-11-14 cached chain blocks
 ext = {k.split("|")[0] for k in s19["triples"]}
 s17pre = res["pre"]["wsol_only_fee_triples"]; pre_set = set(s17pre)
 R = pre_set | ext | {"20,0,5"}

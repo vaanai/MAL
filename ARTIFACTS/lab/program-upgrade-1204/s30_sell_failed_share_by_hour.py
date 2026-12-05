@@ -43,5 +43,4 @@ for label, g in out.items():
     for cls in ("sell", "buy_exact_quote_in"):
         a = g[cls]["ALL"]; print(f"{label} {cls} ALL: failed {a['failed']} of {a['n']} share {a['share']:.4f}; slip {a['slip']}; ex-slip {a['ex_slip_failed']} of {a['ex_slip_n']} share {a['ex_slip_share']:.4f}")
     for hr, r in g["sell"]["hours"].items(): print(f"   {label} sell {hr}: {r['failed']}/{r['n']} share {r['share']:.4f} slip {r['slip']} ex-slip {r['ex_slip_share']:.4f}")
-a = out["A (1121 post)"]["sell"]["hours"]["2026-11-21T02Z"]; t = out["A (1121 post)"]["sell"]["ALL"]
-n, f = t["n"] - a["n"], t["failed"] - a["failed"]; print(f"A sell without 2026-11-21T02Z: {f} of {n} share {f/n:.4f}")
+

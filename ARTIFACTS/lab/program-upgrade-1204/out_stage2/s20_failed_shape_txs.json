@@ -1,0 +1,98 @@
+{
+ "post": {
+  "buy_exact_quote_in": {
+   "success": 2531,
+   "failed": 610,
+   "failed_share": 0.1942056669850366,
+   "words": {
+    "InstructionError:Custom=6040": 417,
+    "InstructionError:Custom=1": 99,
+    "InstructionError:Custom=6009": 1,
+    "InstructionError:Custom=6001": 22,
+    "InstructionError:Custom=3": 2,
+    "InstructionError:Custom=6003": 1,
+    "InstructionError:ComputationalBudgetExceeded": 1,
+    "InstructionError:Custom=15": 5,
+    "InstructionError:Custom=6000": 17,
+    "InstructionError:Custom=18": 1,
+    "InstructionError:Custom=6024": 2,
+    "InstructionError:ProgramFailedToComplete": 4,
+    "InstructionError:Custom=8": 2,
+    "InstructionError:Custom=3012": 1,
+    "InstructionError:Custom=5": 34,
+    "InstructionError:Custom=6002": 1
+   }
+  },
+  "sell": {
+   "success": 2045,
+   "failed": 889,
+   "failed_share": 0.30299931833674165,
+   "words": {
+    "InstructionError:Custom=6013": 142,
+    "InstructionError:Custom=1": 26,
+    "InstructionError:Custom=6004": 131,
+    "InstructionError:Custom=6000": 11,
+    "InstructionError:Custom=3012": 124,
+    "InstructionError:Custom=11": 8,
+    "InstructionError:Custom=15": 10,
+    "InstructionError:Custom=8": 5,
+    "InstructionError:Custom=6001": 280,
+    "InstructionError:Custom=3": 6,
+    "InstructionError:Custom=13": 117,
+    "InstructionError:Custom=6": 7,
+    "InstructionError:Custom=100": 1,
+    "InstructionError:Custom=0": 3,
+    "InstructionError:Custom=2": 12,
+    "InstructionError:Custom=6014": 3,
+    "InstructionError:Custom=1510211585": 1,
+    "InstructionError:Custom=14": 2
+   }
+  }
+ },
+ "pre": {
+  "buy_exact_quote_in": {
+   "success": 730,
+   "failed": 562,
+   "failed_share": 0.43498452012383904,
+   "words": {
+    "InstructionError:Custom=1": 22,
+    "InstructionError:Custom=6040": 496,
+    "InstructionError:Custom=6009": 3,
+    "InstructionError:Custom=6000": 4,
+    "InstructionError:Custom=6001": 3,
+    "InstructionError:Custom=6": 1,
+    "InstructionError:Custom=6002": 2,
+    "InstructionError:Custom=512": 1,
+    "InstructionError:Custom=42334": 1,
+    "InstructionError:Custom=6038": 7,
+    "InstructionError:Custom=3": 1,
+    "InstructionError:Custom=6042": 8,
+    "InstructionError:Custom=6023": 1,
+    "InstructionError:Custom=6006": 3,
+    "InstructionError:Custom=3012": 9
+   }
+  },
+  "sell": {
+   "success": 620,
+   "failed": 471,
+   "failed_share": 0.4317140238313474,
+   "words": {
+    "InstructionError:Custom=6013": 43,
+    "InstructionError:Custom=6004": 298,
+    "InstructionError:Custom=1": 6,
+    "InstructionError:Custom=6009": 1,
+    "InstructionError:Custom=6000": 2,
+    "InstructionError:Custom=3": 1,
+    "InstructionError:Custom=6002": 1,
+    "InstructionError:Custom=512": 1,
+    "InstructionError:Custom=6033": 1,
+    "InstructionError:Custom=3012": 25,
+    "InstructionError:Custom=6014": 4,
+    "InstructionError:Custom=11": 1,
+    "InstructionError:Custom=6001": 86,
+    "InstructionError:Custom=6036": 1
+   }
+  }
+ },
+ "note": "a transaction counts once per instruction; a failed tx counts every matching instruction it carries"
+}

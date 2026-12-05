@@ -1,0 +1,28 @@
+{
+ "w1_slot": 477290312,
+ "global_read_slot": 477638608,
+ "pages": 1,
+ "sigs_since_w1_slot": 1,
+ "successful": 1,
+ "setter_hits": [
+  {
+   "slot": 477516894,
+   "blockTime": 1796418013,
+   "utc": "2026-12-04T21:00:13Z",
+   "top_programs": [
+    "Comput",
+    "Comput",
+    "111111",
+    "SQDS4e"
+   ],
+   "pump_top": [],
+   "pump_inner": [
+    "set_block0_tax_bps"
+   ]
+  }
+ ],
+ "set_block0_tax_bps_hits": 1,
+ "T_tax_candidate": "2026-12-04T21:00:13Z",
+ "T_tax_slot_candidate": 477516894,
+ "rpc_calls": 3
+}

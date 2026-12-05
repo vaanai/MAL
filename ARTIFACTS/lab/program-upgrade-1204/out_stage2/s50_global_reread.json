@@ -1,0 +1,12 @@
+{
+ "Global_pda": "4wTV1YmiEkRvAtNtsSGPtUrqRYQMe5SKy2uB4Jjaxnjf",
+ "ctx_slot": 477640360,
+ "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+ "len": 1104,
+ "sha256": "bc556ef56844abf3580516e9b7f24b291ce4041328a9f2b7c6eea87f934a7e5b",
+ "disc": "a7e8e8b1c86c727f",
+ "block0_tax_bps": 100,
+ "block0_tax_bps_offset": 1096,
+ "rpc_attempts": 1,
+ "read_utc": "2026-12-05T04:21:20Z"
+}

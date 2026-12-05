@@ -1,0 +1,607 @@
+{
+ "classifier_selftest": {
+  "bad_base64": "bad_base64",
+  "layout_short": "layout_short",
+  "ok_complete_event": null,
+  "shorter_than_8": "shorter_than_8",
+  "trailing_other": "trailing_other",
+  "unknown_disc": "unknown_disc"
+ },
+ "fee_triple_rule_R": {
+  "R_n": 34,
+  "counts_per_triple_post": {
+   "2,93,30": 3
+  },
+  "counts_per_triple_pre": {
+   "0,0,0": 9,
+   "0,5,0": 1,
+   "2,93,0": 1,
+   "2,93,30": 192,
+   "20,5,15": 4,
+   "20,5,18": 5,
+   "20,5,20": 1,
+   "20,5,30": 2,
+   "20,5,35": 34,
+   "20,5,40": 27,
+   "20,5,45": 16,
+   "20,5,5": 499,
+   "20,5,50": 21,
+   "20,5,55": 26,
+   "20,5,60": 19,
+   "20,5,65": 37,
+   "20,5,70": 62,
+   "20,5,75": 94,
+   "20,5,80": 27,
+   "20,5,85": 74,
+   "20,5,90": 209,
+   "20,5,95": 1026,
+   "25,5,0": 16
+  },
+  "declared_pre_set_n": 23,
+  "ext_set_n": 34,
+  "in_R": [
+   "2,93,30"
+  ],
+  "n_post_wsol_only_buy_sell_events": 3,
+  "outside_R": [],
+  "post_distinct": 1,
+  "post_in_R_but_not_declared_pre": [],
+  "post_minus_declared_pre": [],
+  "verdict": "MET"
+ },
+ "post": {
+  "deposit_event": {
+   "blob_len": {},
+   "count": 0,
+   "trailing": {}
+  },
+  "event_counts": {
+   "pump.CompleteEvent": 8,
+   "pump.CompletePumpAmmMigrationEvent": 40,
+   "pump.CreateEvent": 1,
+   "pump.TradeEvent": 15,
+   "pump_amm.BuyEvent": 3,
+   "pump_amm.CreatePoolEvent": 40,
+   "pump_amm.InitBoostEvent": 25
+  },
+  "field_by_field": {
+   "CompleteEvent": {
+    "fields": {
+     "bonding_curve": {
+      "compared": 8,
+      "equal": 8,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "event_ts": {
+      "compared": 8,
+      "equal": 8,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "mint": {
+      "compared": 8,
+      "equal": 8,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "quote_mint": {
+      "compared": 8,
+      "equal": 8,
+      "mapped_zero_to_wsol": 8,
+      "unequal": 0
+     },
+     "trader": {
+      "compared": 8,
+      "equal": 8,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     }
+    },
+    "frozen_none": 0,
+    "idl_fields_not_emitted_by_frozen": [],
+    "n": 8,
+    "total_compared": 40,
+    "total_unequal": 0,
+    "unequal_examples": [],
+    "walker_short": 0
+   },
+   "CompletePumpAmmMigrationEvent": {
+    "fields": {
+     "bonding_curve": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "event_ts": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "migration_fee": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "mint": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "pool": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "quote_mint": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 34,
+      "unequal": 0
+     },
+     "sol_lamports": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "token_raw": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "trader": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     }
+    },
+    "frozen_none": 0,
+    "idl_fields_not_emitted_by_frozen": [],
+    "n": 40,
+    "total_compared": 360,
+    "total_unequal": 0,
+    "unequal_examples": [],
+    "walker_short": 0
+   },
+   "CreatePoolEvent": {
+    "fields": {
+     "base_mint": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "pool": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "quote_mint": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     }
+    },
+    "frozen_none": 0,
+    "idl_fields_not_emitted_by_frozen": [
+     "timestamp",
+     "index",
+     "creator",
+     "base_mint_decimals",
+     "quote_mint_decimals",
+     "base_amount_in",
+     "quote_amount_in",
+     "pool_base_amount",
+     "pool_quote_amount",
+     "minimum_liquidity",
+     "initial_liquidity",
+     "lp_token_amount_out",
+     "pool_bump",
+     "lp_mint",
+     "user_base_token_account",
+     "user_quote_token_account",
+     "coin_creator",
+     "is_mayhem_mode",
+     "creator_fee_bps",
+     "can_edit_creator_fee",
+     "is_holder_reward"
+    ],
+    "n": 40,
+    "total_compared": 120,
+    "total_unequal": 0,
+    "unequal_examples": [],
+    "walker_short": 0
+   }
+  },
+  "trailing_by_type": {
+   "pump.CompleteEvent": {
+    "0": 8
+   },
+   "pump.CompletePumpAmmMigrationEvent": {
+    "0": 40
+   },
+   "pump.CreateEvent": {
+    "0": 1
+   },
+   "pump.TradeEvent": {
+    "0": 15
+   },
+   "pump_amm.BuyEvent": {
+    "8": 3
+   },
+   "pump_amm.CreatePoolEvent": {
+    "0": 40
+   },
+   "pump_amm.InitBoostEvent": {
+    "0": 25
+   }
+  },
+  "tx_sources": {
+   "C": 8,
+   "M": 40
+  },
+  "undecodable_program_data": {
+   "failed_same_blocks": {},
+   "hits": [],
+   "lines_checked": {
+    "successful_sampled": 64
+   },
+   "no_stack_program_lines": 0,
+   "other_program_ids": {
+    "MAyhSmzXzV1pTf7LsNkrNwkWKTo4ougAJ1PPg47MD4e": 2
+   },
+   "other_program_lines": 2,
+   "successful_sampled": {},
+   "total_hits_failed_same_blocks": 0,
+   "total_hits_successful_sampled": 0
+  },
+  "wsol_only_fee_triples": {
+   "2,93,30": 3
+  }
+ },
+ "pre": {
+  "deposit_event": {
+   "blob_len": {},
+   "count": 0,
+   "trailing": {}
+  },
+  "event_counts": {
+   "pump.ClaimCashbackEvent": 1,
+   "pump.CloseUserVolumeAccumulatorEvent": 21,
+   "pump.CollectCreatorFeeEvent": 9,
+   "pump.CompletePumpAmmMigrationEvent": 40,
+   "pump.CreateEvent": 45,
+   "pump.DistributeCreatorFeesEvent": 3,
+   "pump.DistributeFeeToHoldersEvent": 47,
+   "pump.ExtendAccountEvent": 1,
+   "pump.InitUserVolumeAccumulatorEvent": 10,
+   "pump.MigrateBondingCurveCreatorEvent": 1,
+   "pump.SweepBondingCurveFeeEvent": 8,
+   "pump.TradeEvent": 1608,
+   "pump_amm.BoostBuyAndBurnEvent": 3,
+   "pump_amm.BuyEvent": 2743,
+   "pump_amm.ClaimCashbackEvent": 1,
+   "pump_amm.CloseUserVolumeAccumulatorEvent": 127,
+   "pump_amm.CollectCoinCreatorFeeEvent": 1,
+   "pump_amm.CreatePoolEvent": 40,
+   "pump_amm.ExtendAccountEvent": 2,
+   "pump_amm.InitBoostEvent": 25,
+   "pump_amm.InitUserVolumeAccumulatorEvent": 29,
+   "pump_amm.SellEvent": 2731,
+   "pump_fees.CreateFeeSharingConfigEvent": 1,
+   "pump_fees.DonationFeePdaCreated": 1,
+   "pump_fees.SweepBuybackEvent": 1,
+   "pump_fees.UpdateFeeSharesEvent": 1,
+   "pump_fees.WithdrawEvent": 2
+  },
+  "field_by_field": {
+   "CompleteEvent": {
+    "fields": {
+     "bonding_curve": {
+      "compared": 0,
+      "equal": 0,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "event_ts": {
+      "compared": 0,
+      "equal": 0,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "mint": {
+      "compared": 0,
+      "equal": 0,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "quote_mint": {
+      "compared": 0,
+      "equal": 0,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "trader": {
+      "compared": 0,
+      "equal": 0,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     }
+    },
+    "frozen_none": 0,
+    "idl_fields_not_emitted_by_frozen": [],
+    "n": 0,
+    "total_compared": 0,
+    "total_unequal": 0,
+    "unequal_examples": [],
+    "walker_short": 0
+   },
+   "CompletePumpAmmMigrationEvent": {
+    "fields": {
+     "bonding_curve": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "event_ts": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "migration_fee": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "mint": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "pool": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "quote_mint": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 34,
+      "unequal": 0
+     },
+     "sol_lamports": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "token_raw": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "trader": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     }
+    },
+    "frozen_none": 0,
+    "idl_fields_not_emitted_by_frozen": [],
+    "n": 40,
+    "total_compared": 360,
+    "total_unequal": 0,
+    "unequal_examples": [],
+    "walker_short": 0
+   },
+   "CreatePoolEvent": {
+    "fields": {
+     "base_mint": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "pool": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     },
+     "quote_mint": {
+      "compared": 40,
+      "equal": 40,
+      "mapped_zero_to_wsol": 0,
+      "unequal": 0
+     }
+    },
+    "frozen_none": 0,
+    "idl_fields_not_emitted_by_frozen": [
+     "timestamp",
+     "index",
+     "creator",
+     "base_mint_decimals",
+     "quote_mint_decimals",
+     "base_amount_in",
+     "quote_amount_in",
+     "pool_base_amount",
+     "pool_quote_amount",
+     "minimum_liquidity",
+     "initial_liquidity",
+     "lp_token_amount_out",
+     "pool_bump",
+     "lp_mint",
+     "user_base_token_account",
+     "user_quote_token_account",
+     "coin_creator",
+     "is_mayhem_mode",
+     "creator_fee_bps",
+     "can_edit_creator_fee",
+     "is_holder_reward"
+    ],
+    "n": 40,
+    "total_compared": 120,
+    "total_unequal": 0,
+    "unequal_examples": [],
+    "walker_short": 0
+   }
+  },
+  "trailing_by_type": {
+   "pump.ClaimCashbackEvent": {
+    "0": 1
+   },
+   "pump.CloseUserVolumeAccumulatorEvent": {
+    "0": 21
+   },
+   "pump.CollectCreatorFeeEvent": {
+    "0": 9
+   },
+   "pump.CompletePumpAmmMigrationEvent": {
+    "0": 40
+   },
+   "pump.CreateEvent": {
+    "0": 45
+   },
+   "pump.DistributeCreatorFeesEvent": {
+    "0": 3
+   },
+   "pump.DistributeFeeToHoldersEvent": {
+    "0": 47
+   },
+   "pump.ExtendAccountEvent": {
+    "0": 1
+   },
+   "pump.InitUserVolumeAccumulatorEvent": {
+    "0": 10
+   },
+   "pump.MigrateBondingCurveCreatorEvent": {
+    "0": 1
+   },
+   "pump.SweepBondingCurveFeeEvent": {
+    "0": 8
+   },
+   "pump.TradeEvent": {
+    "0": 1608
+   },
+   "pump_amm.BoostBuyAndBurnEvent": {
+    "0": 3
+   },
+   "pump_amm.BuyEvent": {
+    "8": 2743
+   },
+   "pump_amm.ClaimCashbackEvent": {
+    "0": 1
+   },
+   "pump_amm.CloseUserVolumeAccumulatorEvent": {
+    "0": 127
+   },
+   "pump_amm.CollectCoinCreatorFeeEvent": {
+    "0": 1
+   },
+   "pump_amm.CreatePoolEvent": {
+    "0": 40
+   },
+   "pump_amm.ExtendAccountEvent": {
+    "0": 2
+   },
+   "pump_amm.InitBoostEvent": {
+    "0": 25
+   },
+   "pump_amm.InitUserVolumeAccumulatorEvent": {
+    "0": 29
+   },
+   "pump_amm.SellEvent": {
+    "8": 2731
+   },
+   "pump_fees.CreateFeeSharingConfigEvent": {
+    "0": 1
+   },
+   "pump_fees.DonationFeePdaCreated": {
+    "0": 1
+   },
+   "pump_fees.SweepBuybackEvent": {
+    "0": 1
+   },
+   "pump_fees.UpdateFeeSharesEvent": {
+    "0": 1
+   },
+   "pump_fees.WithdrawEvent": {
+    "0": 2
+   }
+  },
+  "tx_sources": {
+   "A": 12720,
+   "FAILED": 15057,
+   "M": 40
+  },
+  "undecodable_program_data": {
+   "failed_same_blocks": {},
+   "hits": [],
+   "lines_checked": {
+    "failed_same_blocks": 219,
+    "successful_sampled": 7473
+   },
+   "no_stack_program_lines": 0,
+   "other_program_ids": {
+    "BiSoNHVpsVZW2F7rx2eQ59yQwKxzU5NvBcmKshCSUypi": 63,
+    "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK": 107,
+    "DF1ow4tspfHX9JwWJsAb9epbkA8hmpSEAtxXy1V27QBH": 34,
+    "DRVSpZ2YUYYKgZP8XtLhAGtT1zYSCKzeHfb4DgRnrgqD": 79,
+    "E3tVofnj13TetbHCvwVabtSP6yPhY776W96HHLFJYYcE": 329,
+    "EDQiHJMLtwv3ZSM2Rjirr4WadgVXwn46GsUihe5AwLdN": 147,
+    "Gpo37B5d7U9esuRezX2KKnm15Z43GDGcpwBVmMFDna72": 439,
+    "HpNfyc2Saw7RKkQd8nEL4khUcuPhQ7WwY1B2qjx8jxFq": 39,
+    "MAyhSmzXzV1pTf7LsNkrNwkWKTo4ougAJ1PPg47MD4e": 522,
+    "Prism8hsRo6Ww5jiN5Zeh3YDPLZHqHduCPSAV7JF7qv": 171,
+    "jupeiUmn818Jg1ekPURTpr4mFo29p46vygyykFJ3wZC": 54,
+    "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc": 229
+   },
+   "other_program_lines": 2452,
+   "successful_sampled": {},
+   "total_hits_failed_same_blocks": 0,
+   "total_hits_successful_sampled": 0
+  },
+  "wsol_only_fee_triples": {
+   "0,0,0": 9,
+   "0,5,0": 1,
+   "2,93,0": 1,
+   "2,93,30": 192,
+   "20,5,15": 4,
+   "20,5,18": 5,
+   "20,5,20": 1,
+   "20,5,30": 2,
+   "20,5,35": 34,
+   "20,5,40": 27,
+   "20,5,45": 16,
+   "20,5,5": 499,
+   "20,5,50": 21,
+   "20,5,55": 26,
+   "20,5,60": 19,
+   "20,5,65": 37,
+   "20,5,70": 62,
+   "20,5,75": 94,
+   "20,5,80": 27,
+   "20,5,85": 74,
+   "20,5,90": 209,
+   "20,5,95": 1026,
+   "25,5,0": 16
+  }
+ }
+}

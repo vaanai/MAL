@@ -1,0 +1,90 @@
+{
+ "n_wsol": 34,
+ "item1": {
+  "counts_n_of_n": {
+   "sol_amount==pool_quote_amount==quote_amount_in": 34,
+   "mint_amount==pool_base_amount==base_amount_in": 34,
+   "initial_liquidity==isqrt(pool_base*pool_quote)": 34,
+   "pool_migration_fee==15000001": 34,
+   "creator_fee_bps==0": 34
+  },
+  "n": 34,
+  "failing_sigs": [],
+  "verdict": "MET"
+ },
+ "item2": {
+  "CompletePumpAmmMigrationEvent": {
+   "n": 40,
+   "compared": 360,
+   "unequal": 0,
+   "frozen_none": 0
+  },
+  "CreatePoolEvent": {
+   "n": 40,
+   "compared": 120,
+   "unequal": 0,
+   "frozen_none": 0
+  },
+  "undecodable_lines_successful": 0,
+  "lines_checked": {
+   "successful_sampled": 64
+  },
+  "walker_short(layout_short)": 0,
+  "verdict": "MET"
+ },
+ "item3": {
+  "non_mayhem_sol_out_of_range": [],
+  "mayhem_sol_out_of_range": [
+   [
+    "5V9pxnohrbB3G4vgJ4PwniqzthFLWMXXQ6X5a7LwrKnr8PsYA5Bxdd9VJAwCx72nTAdRX9BiLuCUAwjUrocMTgLH",
+    13393449908
+   ]
+  ],
+  "below_5SOL_not_mayhem": [],
+  "mint_out_of_range": [],
+  "liquidity_out_of_union": [],
+  "missing_mayhem_flag": [],
+  "union_initial_liquidity": [
+   51023626810,
+   4193388436247
+  ],
+  "verdict": "NOT MET"
+ },
+ "item4": {
+  "readable": 34,
+  "unreadable_pools": [],
+  "mismatches": [],
+  "rpc_attempts": 1,
+  "verdict": "MET"
+ },
+ "report_only": {
+  "mayhem_share": 0.4117647058823529,
+  "n_mayhem": 14,
+  "all": {
+   "n": 34,
+   "median_sol_amount": 84990359086.0,
+   "median_mint_amount": 206900000000000.0,
+   "median_initial_liquidity": 4193388283344.0
+  },
+  "mayhem": {
+   "n": 14,
+   "median_sol_amount": 717746440.0,
+   "median_mint_amount": 206900000000000.0,
+   "median_initial_liquidity": 382806123001.5
+  },
+  "non_mayhem": {
+   "n": 20,
+   "median_sol_amount": 84990359531.0,
+   "median_mint_amount": 206900000000000.0,
+   "median_initial_liquidity": 4193388288105.5
+  },
+  "first_print_V": {
+   "n": 11,
+   "min": 0,
+   "median": 0,
+   "max": 17584506057
+  },
+  "first_print_not_observed": 9
+ },
+ "all_items": "NOT MET"
+}

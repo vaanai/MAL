@@ -1,0 +1,736 @@
+{
+ "A (1121 post)": {
+  "sell": {
+   "ALL": {
+    "n": 2934,
+    "failed": 889,
+    "share": 0.30299931833674165,
+    "slip": 131,
+    "ex_slip_failed": 758,
+    "ex_slip_n": 2803,
+    "ex_slip_share": 0.27042454513021763
+   },
+   "hours": {
+    "2026-12-04T18Z": {
+     "n": 391,
+     "failed": 73,
+     "share": 0.1867007672634271,
+     "slip": 39,
+     "ex_slip_failed": 34,
+     "ex_slip_n": 352,
+     "ex_slip_share": 0.09659090909090909
+    },
+    "2026-12-04T19Z": {
+     "n": 431,
+     "failed": 155,
+     "share": 0.35962877030162416,
+     "slip": 20,
+     "ex_slip_failed": 135,
+     "ex_slip_n": 411,
+     "ex_slip_share": 0.3284671532846715
+    },
+    "2026-12-04T20Z": {
+     "n": 508,
+     "failed": 191,
+     "share": 0.37598425196850394,
+     "slip": 49,
+     "ex_slip_failed": 142,
+     "ex_slip_n": 459,
+     "ex_slip_share": 0.3093681917211329
+    },
+    "2026-12-04T21Z": {
+     "n": 184,
+     "failed": 26,
+     "share": 0.14130434782608695,
+     "slip": 0,
+     "ex_slip_failed": 26,
+     "ex_slip_n": 184,
+     "ex_slip_share": 0.14130434782608695
+    },
+    "2026-12-04T22Z": {
+     "n": 335,
+     "failed": 222,
+     "share": 0.6626865671641791,
+     "slip": 1,
+     "ex_slip_failed": 221,
+     "ex_slip_n": 334,
+     "ex_slip_share": 0.6616766467065869
+    },
+    "2026-12-04T23Z": {
+     "n": 273,
+     "failed": 47,
+     "share": 0.17216117216117216,
+     "slip": 12,
+     "ex_slip_failed": 35,
+     "ex_slip_n": 261,
+     "ex_slip_share": 0.13409961685823754
+    },
+    "2026-12-05T00Z": {
+     "n": 175,
+     "failed": 18,
+     "share": 0.10285714285714286,
+     "slip": 0,
+     "ex_slip_failed": 18,
+     "ex_slip_n": 175,
+     "ex_slip_share": 0.10285714285714286
+    },
+    "2026-12-05T01Z": {
+     "n": 209,
+     "failed": 50,
+     "share": 0.23923444976076555,
+     "slip": 10,
+     "ex_slip_failed": 40,
+     "ex_slip_n": 199,
+     "ex_slip_share": 0.20100502512562815
+    },
+    "2026-12-05T02Z": {
+     "n": 142,
+     "failed": 23,
+     "share": 0.1619718309859155,
+     "slip": 0,
+     "ex_slip_failed": 23,
+     "ex_slip_n": 142,
+     "ex_slip_share": 0.1619718309859155
+    },
+    "2026-12-05T03Z": {
+     "n": 207,
+     "failed": 72,
+     "share": 0.34782608695652173,
+     "slip": 0,
+     "ex_slip_failed": 72,
+     "ex_slip_n": 207,
+     "ex_slip_share": 0.34782608695652173
+    },
+    "2026-12-05T04Z": {
+     "n": 79,
+     "failed": 12,
+     "share": 0.1518987341772152,
+     "slip": 0,
+     "ex_slip_failed": 12,
+     "ex_slip_n": 79,
+     "ex_slip_share": 0.1518987341772152
+    }
+   }
+  },
+  "buy_exact_quote_in": {
+   "ALL": {
+    "n": 3141,
+    "failed": 610,
+    "share": 0.1942056669850366,
+    "slip": 417,
+    "ex_slip_failed": 193,
+    "ex_slip_n": 2724,
+    "ex_slip_share": 0.07085168869309838
+   },
+   "hours": {
+    "2026-12-04T18Z": {
+     "n": 452,
+     "failed": 88,
+     "share": 0.19469026548672566,
+     "slip": 73,
+     "ex_slip_failed": 15,
+     "ex_slip_n": 379,
+     "ex_slip_share": 0.0395778364116095
+    },
+    "2026-12-04T19Z": {
+     "n": 550,
+     "failed": 70,
+     "share": 0.12727272727272726,
+     "slip": 34,
+     "ex_slip_failed": 36,
+     "ex_slip_n": 516,
+     "ex_slip_share": 0.06976744186046512
+    },
+    "2026-12-04T20Z": {
+     "n": 529,
+     "failed": 30,
+     "share": 0.05671077504725898,
+     "slip": 10,
+     "ex_slip_failed": 20,
+     "ex_slip_n": 519,
+     "ex_slip_share": 0.038535645472061654
+    },
+    "2026-12-04T21Z": {
+     "n": 232,
+     "failed": 8,
+     "share": 0.034482758620689655,
+     "slip": 2,
+     "ex_slip_failed": 6,
+     "ex_slip_n": 230,
+     "ex_slip_share": 0.02608695652173913
+    },
+    "2026-12-04T22Z": {
+     "n": 155,
+     "failed": 26,
+     "share": 0.16774193548387098,
+     "slip": 3,
+     "ex_slip_failed": 23,
+     "ex_slip_n": 152,
+     "ex_slip_share": 0.1513157894736842
+    },
+    "2026-12-04T23Z": {
+     "n": 137,
+     "failed": 30,
+     "share": 0.21897810218978103,
+     "slip": 15,
+     "ex_slip_failed": 15,
+     "ex_slip_n": 122,
+     "ex_slip_share": 0.12295081967213115
+    },
+    "2026-12-05T00Z": {
+     "n": 130,
+     "failed": 29,
+     "share": 0.2230769230769231,
+     "slip": 23,
+     "ex_slip_failed": 6,
+     "ex_slip_n": 107,
+     "ex_slip_share": 0.056074766355140186
+    },
+    "2026-12-05T01Z": {
+     "n": 383,
+     "failed": 191,
+     "share": 0.49869451697127937,
+     "slip": 147,
+     "ex_slip_failed": 44,
+     "ex_slip_n": 236,
+     "ex_slip_share": 0.1864406779661017
+    },
+    "2026-12-05T02Z": {
+     "n": 183,
+     "failed": 38,
+     "share": 0.20765027322404372,
+     "slip": 24,
+     "ex_slip_failed": 14,
+     "ex_slip_n": 159,
+     "ex_slip_share": 0.0880503144654088
+    },
+    "2026-12-05T03Z": {
+     "n": 303,
+     "failed": 99,
+     "share": 0.32673267326732675,
+     "slip": 86,
+     "ex_slip_failed": 13,
+     "ex_slip_n": 217,
+     "ex_slip_share": 0.059907834101382486
+    },
+    "2026-12-05T04Z": {
+     "n": 87,
+     "failed": 1,
+     "share": 0.011494252873563218,
+     "slip": 0,
+     "ex_slip_failed": 1,
+     "ex_slip_n": 87,
+     "ex_slip_share": 0.011494252873563218
+    }
+   }
+  }
+ },
+ "P (1121 pre)": {
+  "sell": {
+   "ALL": {
+    "n": 1091,
+    "failed": 471,
+    "share": 0.4317140238313474,
+    "slip": 298,
+    "ex_slip_failed": 173,
+    "ex_slip_n": 793,
+    "ex_slip_share": 0.21815889029003782
+   },
+   "hours": {
+    "2026-12-04T14Z": {
+     "n": 164,
+     "failed": 75,
+     "share": 0.4573170731707317,
+     "slip": 61,
+     "ex_slip_failed": 14,
+     "ex_slip_n": 103,
+     "ex_slip_share": 0.13592233009708737
+    },
+    "2026-12-04T15Z": {
+     "n": 290,
+     "failed": 183,
+     "share": 0.6310344827586207,
+     "slip": 153,
+     "ex_slip_failed": 30,
+     "ex_slip_n": 137,
+     "ex_slip_share": 0.21897810218978103
+    },
+    "2026-12-04T16Z": {
+     "n": 213,
+     "failed": 56,
+     "share": 0.26291079812206575,
+     "slip": 26,
+     "ex_slip_failed": 30,
+     "ex_slip_n": 187,
+     "ex_slip_share": 0.16042780748663102
+    },
+    "2026-12-04T17Z": {
+     "n": 333,
+     "failed": 151,
+     "share": 0.45345345345345345,
+     "slip": 58,
+     "ex_slip_failed": 93,
+     "ex_slip_n": 275,
+     "ex_slip_share": 0.3381818181818182
+    },
+    "2026-12-04T18Z": {
+     "n": 91,
+     "failed": 6,
+     "share": 0.06593406593406594,
+     "slip": 0,
+     "ex_slip_failed": 6,
+     "ex_slip_n": 91,
+     "ex_slip_share": 0.06593406593406594
+    }
+   }
+  },
+  "buy_exact_quote_in": {
+   "ALL": {
+    "n": 1292,
+    "failed": 562,
+    "share": 0.43498452012383904,
+    "slip": 496,
+    "ex_slip_failed": 66,
+    "ex_slip_n": 796,
+    "ex_slip_share": 0.0829145728643216
+   },
+   "hours": {
+    "2026-12-04T14Z": {
+     "n": 107,
+     "failed": 6,
+     "share": 0.056074766355140186,
+     "slip": 1,
+     "ex_slip_failed": 5,
+     "ex_slip_n": 106,
+     "ex_slip_share": 0.04716981132075472
+    },
+    "2026-12-04T15Z": {
+     "n": 169,
+     "failed": 29,
+     "share": 0.17159763313609466,
+     "slip": 5,
+     "ex_slip_failed": 24,
+     "ex_slip_n": 164,
+     "ex_slip_share": 0.14634146341463414
+    },
+    "2026-12-04T16Z": {
+     "n": 416,
+     "failed": 211,
+     "share": 0.5072115384615384,
+     "slip": 197,
+     "ex_slip_failed": 14,
+     "ex_slip_n": 219,
+     "ex_slip_share": 0.0639269406392694
+    },
+    "2026-12-04T17Z": {
+     "n": 507,
+     "failed": 288,
+     "share": 0.5680473372781065,
+     "slip": 274,
+     "ex_slip_failed": 14,
+     "ex_slip_n": 233,
+     "ex_slip_share": 0.060085836909871244
+    },
+    "2026-12-04T18Z": {
+     "n": 93,
+     "failed": 28,
+     "share": 0.3010752688172043,
+     "slip": 19,
+     "ex_slip_failed": 9,
+     "ex_slip_n": 74,
+     "ex_slip_share": 0.12162162162162163
+    }
+   }
+  }
+ },
+ "1115 A1": {
+  "sell": {
+   "ALL": {
+    "n": 907,
+    "failed": 331,
+    "share": 0.3649393605292172,
+    "slip": 233,
+    "ex_slip_failed": 98,
+    "ex_slip_n": 674,
+    "ex_slip_share": 0.14540059347181009
+   },
+   "hours": {
+    "2026-11-15T17Z": {
+     "n": 283,
+     "failed": 95,
+     "share": 0.33568904593639576,
+     "slip": 77,
+     "ex_slip_failed": 18,
+     "ex_slip_n": 206,
+     "ex_slip_share": 0.08737864077669903
+    },
+    "2026-11-15T18Z": {
+     "n": 335,
+     "failed": 49,
+     "share": 0.14626865671641792,
+     "slip": 32,
+     "ex_slip_failed": 17,
+     "ex_slip_n": 303,
+     "ex_slip_share": 0.056105610561056105
+    },
+    "2026-11-15T19Z": {
+     "n": 289,
+     "failed": 187,
+     "share": 0.6470588235294118,
+     "slip": 124,
+     "ex_slip_failed": 63,
+     "ex_slip_n": 165,
+     "ex_slip_share": 0.38181818181818183
+    }
+   }
+  },
+  "buy_exact_quote_in": {
+   "ALL": {
+    "n": 1278,
+    "failed": 618,
+    "share": 0.4835680751173709,
+    "slip": 493,
+    "ex_slip_failed": 125,
+    "ex_slip_n": 785,
+    "ex_slip_share": 0.1592356687898089
+   },
+   "hours": {
+    "2026-11-15T17Z": {
+     "n": 456,
+     "failed": 162,
+     "share": 0.35526315789473684,
+     "slip": 122,
+     "ex_slip_failed": 40,
+     "ex_slip_n": 334,
+     "ex_slip_share": 0.11976047904191617
+    },
+    "2026-11-15T18Z": {
+     "n": 377,
+     "failed": 113,
+     "share": 0.29973474801061006,
+     "slip": 65,
+     "ex_slip_failed": 48,
+     "ex_slip_n": 312,
+     "ex_slip_share": 0.15384615384615385
+    },
+    "2026-11-15T19Z": {
+     "n": 445,
+     "failed": 343,
+     "share": 0.7707865168539326,
+     "slip": 306,
+     "ex_slip_failed": 37,
+     "ex_slip_n": 139,
+     "ex_slip_share": 0.26618705035971224
+    }
+   }
+  }
+ },
+ "1115 A2": {
+  "sell": {
+   "ALL": {
+    "n": 1515,
+    "failed": 420,
+    "share": 0.27722772277227725,
+    "slip": 236,
+    "ex_slip_failed": 184,
+    "ex_slip_n": 1279,
+    "ex_slip_share": 0.14386239249413604
+   },
+   "hours": {
+    "2026-11-15T19Z": {
+     "n": 38,
+     "failed": 3,
+     "share": 0.07894736842105263,
+     "slip": 2,
+     "ex_slip_failed": 1,
+     "ex_slip_n": 36,
+     "ex_slip_share": 0.027777777777777776
+    },
+    "2026-11-15T20Z": {
+     "n": 138,
+     "failed": 79,
+     "share": 0.572463768115942,
+     "slip": 67,
+     "ex_slip_failed": 12,
+     "ex_slip_n": 71,
+     "ex_slip_share": 0.16901408450704225
+    },
+    "2026-11-15T21Z": {
+     "n": 220,
+     "failed": 58,
+     "share": 0.2636363636363636,
+     "slip": 28,
+     "ex_slip_failed": 30,
+     "ex_slip_n": 192,
+     "ex_slip_share": 0.15625
+    },
+    "2026-11-15T22Z": {
+     "n": 454,
+     "failed": 63,
+     "share": 0.13876651982378854,
+     "slip": 2,
+     "ex_slip_failed": 61,
+     "ex_slip_n": 452,
+     "ex_slip_share": 0.13495575221238937
+    },
+    "2026-11-15T23Z": {
+     "n": 232,
+     "failed": 122,
+     "share": 0.5258620689655172,
+     "slip": 102,
+     "ex_slip_failed": 20,
+     "ex_slip_n": 130,
+     "ex_slip_share": 0.15384615384615385
+    },
+    "2026-11-16T00Z": {
+     "n": 114,
+     "failed": 11,
+     "share": 0.09649122807017543,
+     "slip": 0,
+     "ex_slip_failed": 11,
+     "ex_slip_n": 114,
+     "ex_slip_share": 0.09649122807017543
+    },
+    "2026-11-16T01Z": {
+     "n": 117,
+     "failed": 47,
+     "share": 0.4017094017094017,
+     "slip": 33,
+     "ex_slip_failed": 14,
+     "ex_slip_n": 84,
+     "ex_slip_share": 0.16666666666666666
+    },
+    "2026-11-16T02Z": {
+     "n": 119,
+     "failed": 9,
+     "share": 0.07563025210084033,
+     "slip": 2,
+     "ex_slip_failed": 7,
+     "ex_slip_n": 117,
+     "ex_slip_share": 0.05982905982905983
+    },
+    "2026-11-16T03Z": {
+     "n": 83,
+     "failed": 28,
+     "share": 0.3373493975903614,
+     "slip": 0,
+     "ex_slip_failed": 28,
+     "ex_slip_n": 83,
+     "ex_slip_share": 0.3373493975903614
+    }
+   }
+  },
+  "buy_exact_quote_in": {
+   "ALL": {
+    "n": 1673,
+    "failed": 461,
+    "share": 0.2755528989838613,
+    "slip": 281,
+    "ex_slip_failed": 180,
+    "ex_slip_n": 1392,
+    "ex_slip_share": 0.12931034482758622
+   },
+   "hours": {
+    "2026-11-15T19Z": {
+     "n": 55,
+     "failed": 2,
+     "share": 0.03636363636363636,
+     "slip": 1,
+     "ex_slip_failed": 1,
+     "ex_slip_n": 54,
+     "ex_slip_share": 0.018518518518518517
+    },
+    "2026-11-15T20Z": {
+     "n": 178,
+     "failed": 73,
+     "share": 0.4101123595505618,
+     "slip": 60,
+     "ex_slip_failed": 13,
+     "ex_slip_n": 118,
+     "ex_slip_share": 0.11016949152542373
+    },
+    "2026-11-15T21Z": {
+     "n": 300,
+     "failed": 74,
+     "share": 0.24666666666666667,
+     "slip": 39,
+     "ex_slip_failed": 35,
+     "ex_slip_n": 261,
+     "ex_slip_share": 0.13409961685823754
+    },
+    "2026-11-15T22Z": {
+     "n": 225,
+     "failed": 9,
+     "share": 0.04,
+     "slip": 4,
+     "ex_slip_failed": 5,
+     "ex_slip_n": 221,
+     "ex_slip_share": 0.02262443438914027
+    },
+    "2026-11-15T23Z": {
+     "n": 199,
+     "failed": 59,
+     "share": 0.2964824120603015,
+     "slip": 35,
+     "ex_slip_failed": 24,
+     "ex_slip_n": 164,
+     "ex_slip_share": 0.14634146341463414
+    },
+    "2026-11-16T00Z": {
+     "n": 240,
+     "failed": 50,
+     "share": 0.20833333333333334,
+     "slip": 37,
+     "ex_slip_failed": 13,
+     "ex_slip_n": 203,
+     "ex_slip_share": 0.06403940886699508
+    },
+    "2026-11-16T01Z": {
+     "n": 273,
+     "failed": 155,
+     "share": 0.5677655677655677,
+     "slip": 84,
+     "ex_slip_failed": 71,
+     "ex_slip_n": 189,
+     "ex_slip_share": 0.37566137566137564
+    },
+    "2026-11-16T02Z": {
+     "n": 138,
+     "failed": 22,
+     "share": 0.15942028985507245,
+     "slip": 15,
+     "ex_slip_failed": 7,
+     "ex_slip_n": 123,
+     "ex_slip_share": 0.056910569105691054
+    },
+    "2026-11-16T03Z": {
+     "n": 65,
+     "failed": 17,
+     "share": 0.26153846153846155,
+     "slip": 6,
+     "ex_slip_failed": 11,
+     "ex_slip_n": 59,
+     "ex_slip_share": 0.1864406779661017
+    }
+   }
+  }
+ },
+ "1115 pre": {
+  "sell": {
+   "ALL": {
+    "n": 307,
+    "failed": 115,
+    "share": 0.3745928338762215,
+    "slip": 107,
+    "ex_slip_failed": 8,
+    "ex_slip_n": 200,
+    "ex_slip_share": 0.04
+   },
+   "hours": {
+    "2026-11-15T13Z": {
+     "n": 14,
+     "failed": 0,
+     "share": 0.0,
+     "slip": 0,
+     "ex_slip_failed": 0,
+     "ex_slip_n": 14,
+     "ex_slip_share": 0.0
+    },
+    "2026-11-15T14Z": {
+     "n": 53,
+     "failed": 0,
+     "share": 0.0,
+     "slip": 0,
+     "ex_slip_failed": 0,
+     "ex_slip_n": 53,
+     "ex_slip_share": 0.0
+    },
+    "2026-11-15T15Z": {
+     "n": 57,
+     "failed": 4,
+     "share": 0.07017543859649122,
+     "slip": 2,
+     "ex_slip_failed": 2,
+     "ex_slip_n": 55,
+     "ex_slip_share": 0.03636363636363636
+    },
+    "2026-11-15T16Z": {
+     "n": 145,
+     "failed": 88,
+     "share": 0.6068965517241379,
+     "slip": 83,
+     "ex_slip_failed": 5,
+     "ex_slip_n": 62,
+     "ex_slip_share": 0.08064516129032258
+    },
+    "2026-11-15T17Z": {
+     "n": 38,
+     "failed": 23,
+     "share": 0.6052631578947368,
+     "slip": 22,
+     "ex_slip_failed": 1,
+     "ex_slip_n": 16,
+     "ex_slip_share": 0.0625
+    }
+   }
+  },
+  "buy_exact_quote_in": {
+   "ALL": {
+    "n": 682,
+    "failed": 334,
+    "share": 0.4897360703812317,
+    "slip": 250,
+    "ex_slip_failed": 84,
+    "ex_slip_n": 432,
+    "ex_slip_share": 0.19444444444444445
+   },
+   "hours": {
+    "2026-11-15T13Z": {
+     "n": 29,
+     "failed": 14,
+     "share": 0.4827586206896552,
+     "slip": 14,
+     "ex_slip_failed": 0,
+     "ex_slip_n": 15,
+     "ex_slip_share": 0.0
+    },
+    "2026-11-15T14Z": {
+     "n": 224,
+     "failed": 115,
+     "share": 0.5133928571428571,
+     "slip": 95,
+     "ex_slip_failed": 20,
+     "ex_slip_n": 129,
+     "ex_slip_share": 0.15503875968992248
+    },
+    "2026-11-15T15Z": {
+     "n": 114,
+     "failed": 24,
+     "share": 0.21052631578947367,
+     "slip": 3,
+     "ex_slip_failed": 21,
+     "ex_slip_n": 111,
+     "ex_slip_share": 0.1891891891891892
+    },
+    "2026-11-15T16Z": {
+     "n": 205,
+     "failed": 107,
+     "share": 0.5219512195121951,
+     "slip": 76,
+     "ex_slip_failed": 31,
+     "ex_slip_n": 129,
+     "ex_slip_share": 0.24031007751937986
+    },
+    "2026-11-15T17Z": {
+     "n": 110,
+     "failed": 74,
+     "share": 0.6727272727272727,
+     "slip": 62,
+     "ex_slip_failed": 12,
+     "ex_slip_n": 48,
+     "ex_slip_share": 0.25
+    }
+   }
+  }
+ }
+}

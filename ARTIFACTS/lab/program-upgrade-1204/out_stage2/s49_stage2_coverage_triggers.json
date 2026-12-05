@@ -1,0 +1,214 @@
+{
+ "A1_last_slot": 477516099,
+ "T_tax_slot": 477516894,
+ "bonding_curve_reads": 2,
+ "coverage": {
+  "A1": {
+   "hours": {
+    "2026-12-04T18Z": 70,
+    "2026-12-04T19Z": 83,
+    "2026-12-04T20Z": 87
+   },
+   "n_blocks": 240,
+   "n_distinct_hours": 3,
+   "n_successful_pump_pumpswap_fees_txs": 27864,
+   "slot_max": 477516099,
+   "slot_min": 477470120,
+   "txs_touching_program": {
+    "pump": 15643,
+    "pump_amm": 12323,
+    "pump_fees": 13104
+   }
+  },
+  "A2": {
+   "hours": {
+    "2026-12-04T21Z": 40,
+    "2026-12-04T22Z": 30,
+    "2026-12-04T23Z": 30,
+    "2026-12-05T00Z": 30,
+    "2026-12-05T01Z": 40,
+    "2026-12-05T02Z": 30,
+    "2026-12-05T03Z": 30,
+    "2026-12-05T04Z": 10
+   },
+   "n_blocks": 240,
+   "n_distinct_hours": 8,
+   "n_successful_pump_pumpswap_fees_txs": 29136,
+   "slot_max": 477637305,
+   "slot_min": 477517090,
+   "txs_touching_program": {
+    "pump": 11854,
+    "pump_amm": 17765,
+    "pump_fees": 10339
+   }
+  }
+ },
+ "coverage_A1_plus_A2": {
+  "all_A1_slots_before_T_tax": true,
+  "all_A2_slots_after_T_tax": true,
+  "hours": {
+   "2026-12-04T18Z": 70,
+   "2026-12-04T19Z": 83,
+   "2026-12-04T20Z": 87,
+   "2026-12-04T21Z": 40,
+   "2026-12-04T22Z": 30,
+   "2026-12-04T23Z": 30,
+   "2026-12-05T00Z": 30,
+   "2026-12-05T01Z": 40,
+   "2026-12-05T02Z": 30,
+   "2026-12-05T03Z": 30,
+   "2026-12-05T04Z": 10
+  },
+  "n_blocks": 480,
+  "n_distinct_hours": 11,
+  "n_distinct_hours_le_2026-12-05T03Z": 10,
+  "n_successful_txs": 57000
+ },
+ "item2_block0_fee_by_source": {
+  "A1": {
+   "block0_fee_n": 3033,
+   "block0_fee_nonzero": 0,
+   "block0_fee_nonzero_by_quote": {},
+   "block0_fee_zero_by_quote": {
+    "other_quote": 514,
+    "wsol_or_native": 2519
+   },
+   "nonzero_class": {},
+   "nonzero_class_by_quote": {},
+   "nonzero_sigs_not_creation": [],
+   "nonzero_top_level_program_shape": {},
+   "quote_transfer_fee_n": 3033,
+   "quote_transfer_fee_nonzero_by_quote": {
+    "other_quote": 17
+   },
+   "quote_transfer_fee_zero_by_quote": {
+    "other_quote": 497,
+    "wsol_or_native": 2519
+   },
+   "trade_events": 3033
+  },
+  "A2": {
+   "block0_fee_n": 2762,
+   "block0_fee_nonzero": 28,
+   "block0_fee_nonzero_by_quote": {
+    "other_quote": 7,
+    "wsol_or_native": 21
+   },
+   "block0_fee_zero_by_quote": {
+    "other_quote": 492,
+    "wsol_or_native": 2242
+   },
+   "nonzero_class": {
+    "in_create_tx": 2,
+    "not_creation_slot": 4,
+    "same_slot_create_event": 22
+   },
+   "nonzero_class_by_quote": {
+    "other_quote|not_creation_slot": 1,
+    "other_quote|same_slot_create_event": 6,
+    "wsol_or_native|in_create_tx": 2,
+    "wsol_or_native|not_creation_slot": 3,
+    "wsol_or_native|same_slot_create_event": 16
+   },
+   "nonzero_sigs_not_creation": [
+    {
+     "created_at_slot": 477521504,
+     "quote": "wsol_or_native",
+     "sig": "3aAmi6LZ3kXQnbaqVGQruYgi3vxmfZWVUUqi51jFLBeg28SE24h5SuKdkZKiLKuVmrhWYvZT7YEGCtupTuhFhiYX",
+     "slot": 477522319
+    },
+    {
+     "created_at_slot": 477521504,
+     "quote": "wsol_or_native",
+     "sig": "3G4ZL1SfsVUrSRrvaUtMdGGJ9UAKLaCQWGBgdpuTwroD4CXYxU9chc7y3WE5Kyz8qJkqTSu8udQYtXf5R5WWgSBv",
+     "slot": 477522319
+    },
+    {
+     "created_at_slot": 477521504,
+     "quote": "wsol_or_native",
+     "sig": "4KjsyF4worK4DpHiNdbkkJwAELzqTcCYVBNuYyHshykmvEgZe8t33zDSzrYAPJvNQWRDXxg9emeyYGiXkGgsTzQ5",
+     "slot": 477522319
+    },
+    {
+     "created_at_slot": 477555845,
+     "quote": "other_quote",
+     "sig": "3SiQNjr1drEKrqHqbJDvkdxw5Rh4c9eiKJZtJ4EMeQfvoGgs6xprZJC2kPsAchWPkJfBUr1QiH57nnbosJFb7szC",
+     "slot": 477564131
+    }
+   ],
+   "nonzero_top_level_program_shape": {
+    "pump_top=False|amm_top=False": 4,
+    "pump_top=False|amm_top=True": 4,
+    "pump_top=True|amm_top=False": 20
+   },
+   "quote_transfer_fee_n": 2762,
+   "quote_transfer_fee_nonzero_by_quote": {
+    "other_quote": 1
+   },
+   "quote_transfer_fee_zero_by_quote": {
+    "other_quote": 498,
+    "wsol_or_native": 2263
+   },
+   "trade_events": 2762
+  },
+  "M": {
+   "block0_fee_n": 0,
+   "block0_fee_nonzero": 0,
+   "block0_fee_nonzero_by_quote": {},
+   "block0_fee_zero_by_quote": {},
+   "nonzero_class": {},
+   "nonzero_class_by_quote": {},
+   "nonzero_sigs_not_creation": [],
+   "nonzero_top_level_program_shape": {},
+   "quote_transfer_fee_n": 0,
+   "quote_transfer_fee_nonzero_by_quote": {},
+   "quote_transfer_fee_zero_by_quote": {},
+   "trade_events": 0
+  }
+ },
+ "pumpswap_trailing8_by_quote": {
+  "other_quote|BuyEvent|nonzero": 5,
+  "other_quote|BuyEvent|zero": 3939,
+  "other_quote|SellEvent|nonzero": 13,
+  "other_quote|SellEvent|zero": 5862,
+  "other_quote|WithdrawEvent|zero": 5,
+  "wsol_only|BuyEvent|zero": 5156,
+  "wsol_only|SellEvent|zero": 3299
+ },
+ "rpc_attempts": 1,
+ "stop_class_trades_pumpswap_top_level_no_pump_top_level": [
+  {
+   "mint_creation_class_filled_below": true,
+   "quote": "wsol_or_native",
+   "sig": "3aAmi6LZ3kXQnbaqVGQruYgi3vxmfZWVUUqi51jFLBeg28SE24h5SuKdkZKiLKuVmrhWYvZT7YEGCtupTuhFhiYX",
+   "slot": 477522319,
+   "src": "A2"
+  },
+  {
+   "mint_creation_class_filled_below": true,
+   "quote": "wsol_or_native",
+   "sig": "3G4ZL1SfsVUrSRrvaUtMdGGJ9UAKLaCQWGBgdpuTwroD4CXYxU9chc7y3WE5Kyz8qJkqTSu8udQYtXf5R5WWgSBv",
+   "slot": 477522319,
+   "src": "A2"
+  },
+  {
+   "mint_creation_class_filled_below": true,
+   "quote": "wsol_or_native",
+   "sig": "4KjsyF4worK4DpHiNdbkkJwAELzqTcCYVBNuYyHshykmvEgZe8t33zDSzrYAPJvNQWRDXxg9emeyYGiXkGgsTzQ5",
+   "slot": 477522319,
+   "src": "A2"
+  },
+  {
+   "mint_creation_class_filled_below": true,
+   "quote": "other_quote",
+   "sig": "3SiQNjr1drEKrqHqbJDvkdxw5Rh4c9eiKJZtJ4EMeQfvoGgs6xprZJC2kPsAchWPkJfBUr1QiH57nnbosJFb7szC",
+   "slot": 477564131,
+   "src": "A2"
+  }
+ ],
+ "tax_like_field_names_seen_on_pumpswap_or_migrate_events": {},
+ "triggers": {
+  "QP-same-day block0_fee nonzero outside a creation slot": 4,
+  "STOP block0_fee nonzero on a trade whose tx has a PumpSwap top-level ix and no pump top-level ix": 4
+ }
+}
