@@ -3,8 +3,8 @@
 
 One public-RPC getAccountInfo (base64) of the pump Global PDA ["global"]. Prints ONE JSON line
 {utc, slot, global_len, global_sha256, block0_tax_bps, status} and exits:
-  0  rate == 0
-  3  rate != 0 (W1 trigger: report to QP the same day)
+  0  rate == EXPECTED_BPS (100; re-baselined per QP-RULING-1204 ADD1, was 0)
+  3  rate != EXPECTED_BPS (W1 trigger: report to QP the same day)
   2  read or shape error (RPC failure, owner != pump program, length != 1104)
 Layout (s37_t3_tax_idl_global.py): block0_tax_bps is u64 little-endian at bytes 1096..1104 of the 1104-byte account.
 RPC URL from env PUMP_TAX_RPC (default public mainnet-beta; no key in code). Stdlib only; python3 -I compatible.
@@ -22,6 +22,7 @@ PUMP_PROGRAM = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
 GLOBAL_PDA = "4wTV1YmiEkRvAtNtsSGPtUrqRYQMe5SKy2uB4Jjaxnjf"  # PDA ["global"] under pump, as s37 derived it
 GLOBAL_LEN = 1104
 RATE_OFF = 1096
+EXPECTED_BPS = 100  # QP-RULING-1204-a3-repin-dual-ADD1: W1 alerts on any value other than 100
 DEFAULT_RPC = "https://api.mainnet-beta.solana.com"
 
 
@@ -43,10 +44,10 @@ def evaluate(owner, raw, slot):
         return rec, 2
     rate = int.from_bytes(raw[RATE_OFF:RATE_OFF + 8], "little")
     rec["block0_tax_bps"] = rate
-    if rate == 0:
-        rec["status"] = "OK_ZERO"
+    if rate == EXPECTED_BPS:
+        rec["status"] = "OK_EXPECTED"
         return rec, 0
-    rec["status"] = "NONZERO"
+    rec["status"] = "ALERT_UNEXPECTED"
     return rec, 3
 
 
