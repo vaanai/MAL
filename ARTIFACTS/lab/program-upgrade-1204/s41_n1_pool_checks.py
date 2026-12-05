@@ -4,7 +4,9 @@ import importlib.util, json, sys
 from pathlib import Path
 spec = importlib.util.spec_from_file_location("pst", "/data2/mal/scratch/a3-repin-1204/pumpswap_tx_e85447f8.py"); pst = importlib.util.module_from_spec(spec); sys.modules["pst"] = pst; spec.loader.exec_module(pst)
 from solders.pubkey import Pubkey
-d = json.load(open("out/s11_migration_economics.json"))
+import os
+OUTD = Path(os.environ.get("UPGRADE_OUT", "out"))
+d = json.load(open(OUTD / "s11_migration_economics.json"))
 rows = {r["pool"]: r for r in d["post"]["rows"]}
 res = {"post_new10": [], "post_rows_canonical": {}, "pre_rows_canonical": {}}
 for i in d["c3_pool_accounts"]["new10"]:
@@ -47,4 +49,4 @@ p_ = res["pre_pools"]
 res["pre_summary"] = {"n_requested": len(pre), "n_read_open": len(p_), "owner_len_disc": sorted({(x["owner"], x["len"], x["disc"]) for x in p_}), "coin_creator_set": sum(x["coin_creator_set"] for x in p_), "mayhem_eq": sum(x["mayhem_byte_eq_event"] for x in p_),
                       "canonical_eq": sum(x["canonical_eq"] for x in p_), "token_program_fields": sorted({(x["base_token_account_owner_program"], x["quote_token_account_owner_program"]) for x in p_}, key=str)}
 res["pre_vs_post_fields_equal"] = res["pre_summary"]["owner_len_disc"] == res["summary"]["owner_len_disc"] and res["pre_summary"]["token_program_fields"] == res["summary"]["token_program_fields"] and res["pre_summary"]["n_read_open"] == res["pre_summary"]["canonical_eq"] == res["pre_summary"]["mayhem_eq"] == res["pre_summary"]["coin_creator_set"]
-Path("out/s41_n1_pool_checks.json").write_text(json.dumps(res, indent=1)); print(json.dumps({k: res[k] for k in ("summary", "pre_summary", "pre_vs_post_fields_equal", "post_rows_canonical", "pre_rows_canonical")}, indent=1))
+(OUTD / "s41_n1_pool_checks.json").write_text(json.dumps(res, indent=1)); print(json.dumps({k: res[k] for k in ("summary", "pre_summary", "pre_vs_post_fields_equal", "post_rows_canonical", "pre_rows_canonical")}, indent=1))

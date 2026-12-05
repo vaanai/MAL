@@ -3,7 +3,7 @@ import collections, gzip, json, sys, os
 from pathlib import Path
 sys.argv = [sys.argv[0]]
 exec(open("s17_pumpswap_events.py").read().split("res = {}")[0])
-B = Path("/data2/mal/scratch/a3-repin-1204")
+B = Path(os.environ.get("A3_BASE", "/data2/mal/scratch/a3-repin-1204"))
 def txs_dir(root):
     idx = json.load(open(root / "sample_index.json"))["a"]
     for p in sorted((root / "blocks").glob("*.json.gz")):
@@ -27,5 +27,5 @@ for side, root in (("post", B / "raw"), ("pre", B / "raw_pre")):
             c[f"{kind}|{nm}|{'nonzero' if nz else 'zero'}"] += 1
             if nz: nzq[",".join(sorted(qm))[:60]] += 1
     res[side] = {"counts": dict(sorted(c.items())), "nonzero_by_quote_set": dict(nzq)}
-Path("out/s45_trail8_quote.json").write_text(json.dumps(res, indent=1))
+Path(os.environ.get("UPGRADE_OUT", "out") + "/s45_trail8_quote.json").write_text(json.dumps(res, indent=1))
 print(json.dumps(res, indent=1))
