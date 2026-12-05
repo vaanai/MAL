@@ -1,0 +1,14 @@
+{
+ "n": 34,
+ "closed_or_absent": 0,
+ "len": {
+  "206": 34
+ },
+ "exempt_equals_creator": 28,
+ "exempt_default": 1,
+ "exempt_other": 5,
+ "created_at_slot_gt_0": 33,
+ "created_at_slot_ge_T_tax_slot_477516894": 0,
+ "created_at_slot_lt_T_tax_slot": 34,
+ "ctx_slot": 477643114
+}

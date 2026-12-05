@@ -1,0 +1,36 @@
+{
+ "post": {
+  "inner_fees_instruction_shapes": {
+   "get_fees_with_quote_mint|9aed8a5ca202a2bb|len=57|accts=2|fee_config_in=True|parent=amm": 5233,
+   "get_fees_with_quote_mint|9aed8a5ca202a2bb|len=57|accts=2|fee_config_in=True|parent=other": 484,
+   "get_fees|e7257e55cf5b3f34|len=34|accts=2|fee_config_in=True|parent=other": 9
+  },
+  "n_txs": 5572,
+  "top_level_fees_ix_in_those_txs": 0,
+  "txs_with_inner_fees_ix": 5572,
+  "txs_with_wsol_amm_buy_sell": {
+   "buy": 1111,
+   "buy+sell": 18,
+   "buy_exact_quote_in": 2527,
+   "buy_exact_quote_in+sell": 3,
+   "sell": 1913
+  }
+ },
+ "pre": {
+  "inner_fees_instruction_shapes": {
+   "get_fees_with_quote_mint|9aed8a5ca202a2bb|len=57|accts=2|fee_config_in=True|parent=amm": 1587,
+   "get_fees_with_quote_mint|9aed8a5ca202a2bb|len=57|accts=2|fee_config_in=True|parent=other": 147,
+   "get_fees|e7257e55cf5b3f34|len=34|accts=2|fee_config_in=True|parent=other": 1
+  },
+  "n_txs": 1723,
+  "top_level_fees_ix_in_those_txs": 0,
+  "txs_with_inner_fees_ix": 1723,
+  "txs_with_wsol_amm_buy_sell": {
+   "buy": 376,
+   "buy+sell": 6,
+   "buy_exact_quote_in": 729,
+   "buy_exact_quote_in+sell": 1,
+   "sell": 611
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "post": {
+  "counts": {
+   "other_quote|BuyEvent|nonzero": 5,
+   "other_quote|BuyEvent|zero": 3940,
+   "other_quote|SellEvent|nonzero": 13,
+   "other_quote|SellEvent|zero": 5862,
+   "other_quote|WithdrawEvent|zero": 5,
+   "wsol_only|BuyEvent|zero": 5156,
+   "wsol_only|SellEvent|zero": 3299
+  },
+  "nonzero_by_quote_set": {
+   "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF": 17,
+   "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF,So11111111111111": 1
+  }
+ },
+ "pre": {
+  "counts": {
+   "other_quote|BuyEvent|zero": 1248,
+   "other_quote|SellEvent|zero": 1824,
+   "wsol_only|BuyEvent|zero": 1494,
+   "wsol_only|SellEvent|zero": 907
+  },
+  "nonzero_by_quote_set": {}
+ }
+}

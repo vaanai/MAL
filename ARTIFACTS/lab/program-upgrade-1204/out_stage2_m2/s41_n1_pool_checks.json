@@ -1,0 +1,321 @@
+{
+ "post_new10": [
+  {
+   "pool": "9NRd84Hhqje4wcKEvf3yq1fjiRSjsCWj6kvSZ9uc5mBD",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "mayhem_byte_eq_event": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "7T17S5SHDzq5JKN9ko1Sc5A9AV4juq9XhbCHVPVBNjpE",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "mayhem_byte_eq_event": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "3F5pqTekr1j9m5nPdD8YzuBvJ9iA6ZwZasJneostvn6K",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "mayhem_byte_eq_event": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "Dtbrq4s573NmB2JuT3MWmXTxmddVRo7hLmfenXCwPX5j",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "mayhem_byte_eq_event": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "GinGERC9Wm1aMkNVCmuwkC1n2husF8r37djcHChKqSSc",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "mayhem_byte_eq_event": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "Bv9Cr5BnTBudhsemYWfbCSdNayTbZQPRnmsN9CTLa8QD",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "mayhem_byte_eq_event": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "F8rBJze8E4YfJxAbTuyk37jPbnwAsZ2Sos7qVWMzadvK",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "mayhem_byte_eq_event": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "9HgwuRvtwbHRdjnvFsTnAxEifd4W5fZJHoETBU3ocU4D",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "mayhem_byte_eq_event": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "Efo8tiEbqQpvb6uF79qkJeDSubPbGBwjfm2jNPu5stgc",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "mayhem_byte_eq_event": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "GPtY9nwTYpskQNgRDJUx2ygeMnoYMPMTGiWhAiMsQq4e",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "mayhem_byte_eq_event": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  }
+ ],
+ "post_rows_canonical": {
+  "n": 34,
+  "canonical_eq": 34
+ },
+ "pre_rows_canonical": {
+  "n": 34,
+  "canonical_eq": 34
+ },
+ "summary": {
+  "n_post": 10,
+  "owner_len_disc": [
+   [
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    301,
+    "f19a6d0411b16dbc"
+   ]
+  ],
+  "coin_creator_set": 10,
+  "mayhem_eq": 10,
+  "canonical_eq": 10,
+  "token_program_fields": [
+   [
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+   ]
+  ]
+ },
+ "pre_ctx_slot": 477643111,
+ "pre_pools": [
+  {
+   "pool": "7bwgLpRPxKQQKRCcz5vJ3mPTa9ZAtocwyXCdfinVggqn",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "coin_creator_eq_event": true,
+   "mayhem_byte_eq_event": true,
+   "base_mint_eq_event_mint": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "2jEnyGsyCNix78gW6BmSHbcythqPADgENechsGjXBdCF",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "coin_creator_eq_event": true,
+   "mayhem_byte_eq_event": true,
+   "base_mint_eq_event_mint": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "Dr5A7VPZJPA1mtianXGo43hfsfZu5wUsRoLFxLD1Zpbx",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "coin_creator_eq_event": true,
+   "mayhem_byte_eq_event": true,
+   "base_mint_eq_event_mint": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "oJZc8YmuVbuyLLqoGYdoY9zKCBxvUxnDMeEtRMhDtK9",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "coin_creator_eq_event": true,
+   "mayhem_byte_eq_event": true,
+   "base_mint_eq_event_mint": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "GieXXZMpafR6LCTxZenpUY6bySk3eEc9uv8jkMnf57JN",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "coin_creator_eq_event": true,
+   "mayhem_byte_eq_event": true,
+   "base_mint_eq_event_mint": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "EsoGnTwRrkRPvnr1JaTfQMo5hubG5qYX2wQxYRZGCicV",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "coin_creator_eq_event": true,
+   "mayhem_byte_eq_event": true,
+   "base_mint_eq_event_mint": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "8mjaoTK2S6GqtJkuY9yNimReiZ7wJV1k3EjLHRqn2k7Y",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "coin_creator_eq_event": true,
+   "mayhem_byte_eq_event": true,
+   "base_mint_eq_event_mint": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "49Rha2kVWRiDAAShe7DeBZ81tzJNgLrrLvTcwf5yaWue",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "coin_creator_eq_event": true,
+   "mayhem_byte_eq_event": true,
+   "base_mint_eq_event_mint": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "856cH4HyixMCYrvbKotYcD1M48FiEYsxVD5V6RDvdFbh",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "coin_creator_eq_event": true,
+   "mayhem_byte_eq_event": true,
+   "base_mint_eq_event_mint": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "BKFBu5qCATGoGMTXxeHcE67FnCY2xT8uNPRP3RqzwPfT",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "coin_creator_eq_event": true,
+   "mayhem_byte_eq_event": true,
+   "base_mint_eq_event_mint": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "4Wk8RHSzGER6ZVTN4oKmSdpdQbNB7mmBueJgDmh11cma",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "coin_creator_eq_event": true,
+   "mayhem_byte_eq_event": true,
+   "base_mint_eq_event_mint": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "pool": "9ZpNX6PT32NkvEXgMpsG7DDiGAVGJbUqy8mWLT6gD81q",
+   "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+   "len": 301,
+   "disc": "f19a6d0411b16dbc",
+   "coin_creator_set": true,
+   "coin_creator_eq_event": true,
+   "mayhem_byte_eq_event": true,
+   "base_mint_eq_event_mint": true,
+   "canonical_eq": true,
+   "base_token_account_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "quote_token_account_owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  }
+ ],
+ "pre_summary": {
+  "n_requested": 12,
+  "n_read_open": 12,
+  "owner_len_disc": [
+   [
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    301,
+    "f19a6d0411b16dbc"
+   ]
+  ],
+  "coin_creator_set": 12,
+  "mayhem_eq": 12,
+  "canonical_eq": 12,
+  "token_program_fields": [
+   [
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+   ]
+  ]
+ },
+ "pre_vs_post_fields_equal": true
+}

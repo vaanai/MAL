@@ -1,0 +1,4258 @@
+{
+ "base_mints": {
+  "n_rows": 242,
+  "n_unique_base_mints": 121,
+  "rows": [
+   {
+    "base_mint": "143bDx5WZVBG81G71WYRgcLUAqKi8cL7NHaQEEiGDZww",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 374,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "143bDx5WZVBG81G71WYRgcLUAqKi8cL7NHaQEEiGDZww",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 374,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "2BznYaCWD4gzkUoTNXUijVWuPUmUfuvKuCzMATaFpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 417,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "2BznYaCWD4gzkUoTNXUijVWuPUmUfuvKuCzMATaFpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 417,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "2EjeHswuXm2wkTchUw77ePyRRHtSBvbw3jowXXfspump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 411,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "2EjeHswuXm2wkTchUw77ePyRRHtSBvbw3jowXXfspump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 411,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "2VW5H9tBCcKv21rHwp2ypBjVAvLrFvCM3pm34R9Ad6zY",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 383,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "XsqE9cRRpzxcGKDXj1BJ7Xmg4GRhZoyY1KpmGSxAWT2",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "2VW5H9tBCcKv21rHwp2ypBjVAvLrFvCM3pm34R9Ad6zY",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 383,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "XsqE9cRRpzxcGKDXj1BJ7Xmg4GRhZoyY1KpmGSxAWT2",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "37BC5bxsejGPqLEuDhtLuGjzGiF2ZsmQeWhKVt8wpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 435,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "37BC5bxsejGPqLEuDhtLuGjzGiF2ZsmQeWhKVt8wpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 435,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "37otcJzbCRCozNY6tHnErsHvbnopK5WcEGYf2SRBpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 418,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "37otcJzbCRCozNY6tHnErsHvbnopK5WcEGYf2SRBpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 418,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3JpsrHbm6VXMLfqctxeRp65JULFVyjYXJB1Zxcq8pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 379,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3JpsrHbm6VXMLfqctxeRp65JULFVyjYXJB1Zxcq8pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 379,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3KaUQRdwEg4eRRd4E4RYSoX3JQNNZm6k7BTf4hWfpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 385,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3KaUQRdwEg4eRRd4E4RYSoX3JQNNZm6k7BTf4hWfpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 385,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3P3B5PQWz3qLbCwXDFVNjQzvTcNfxGQQB5wuqDjppump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 395,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3P3B5PQWz3qLbCwXDFVNjQzvTcNfxGQQB5wuqDjppump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 395,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3RTTVUZkFrJXX6qFkNW1LVhEGD8SYVKq6eXDjHMwpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3RTTVUZkFrJXX6qFkNW1LVhEGD8SYVKq6eXDjHMwpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3TxNZ5GKvmPxLHt42cmHKDEi3cUmRMXiTh6ppMadpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 410,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3TxNZ5GKvmPxLHt42cmHKDEi3cUmRMXiTh6ppMadpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 410,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3ZwQGWeZBfhHm32SvVPFaVid1dbf5jEYgyLDL3dFpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 393,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3ZwQGWeZBfhHm32SvVPFaVid1dbf5jEYgyLDL3dFpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 393,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3aDJ7SP7iuJrZYmKYe4o1fGGeJsTmMSbcArFtfqDpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 394,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3aDJ7SP7iuJrZYmKYe4o1fGGeJsTmMSbcArFtfqDpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 394,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3cfVLhits2HCaY9v2Pebpekf52N9AZyBPEeSmVcCpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 403,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3cfVLhits2HCaY9v2Pebpekf52N9AZyBPEeSmVcCpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 403,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3nRL7QhTp8bHA5iWsnudRAaPsvvPZ6fLMfn8f4RXpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 406,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3nRL7QhTp8bHA5iWsnudRAaPsvvPZ6fLMfn8f4RXpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 406,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3qmw4hME4a3GwKZGLGbfWsc1Gd5WVoxNkNv7v2Ctpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 408,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "3qmw4hME4a3GwKZGLGbfWsc1Gd5WVoxNkNv7v2Ctpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 408,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "4HZ73r5VKk5ukopxwfupUaS2cLqLRFy8PmfqcqFUpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 394,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "4HZ73r5VKk5ukopxwfupUaS2cLqLRFy8PmfqcqFUpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 394,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "4KsjxCsQoeRHz3J32vuZ9phFa2yEi6VeFtsDA2bepump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 410,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "4KsjxCsQoeRHz3J32vuZ9phFa2yEi6VeFtsDA2bepump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 410,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "4PV5AG8LHzprmaeRptWKF1w49iitbTfD3aniWJLapump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 406,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "4PV5AG8LHzprmaeRptWKF1w49iitbTfD3aniWJLapump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 406,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "4qsebdgr6nretAXGezNddQ3x5aBExWvayAxseHeYpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 402,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "4qsebdgr6nretAXGezNddQ3x5aBExWvayAxseHeYpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 402,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5GA1XoMpXP4Nh4cXgrnxiotA8WZgNZAxbU3ykUBbpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 402,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5GA1XoMpXP4Nh4cXgrnxiotA8WZgNZAxbU3ykUBbpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 402,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5MwByHK7aaQ1bXKJU7RiPKErBrUsa5FmWLbYevvkpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 411,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5MwByHK7aaQ1bXKJU7RiPKErBrUsa5FmWLbYevvkpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 411,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5NhmmBESQvXF3yZvH6Xi76MRhheScbbam1KhrXTMpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 381,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5NhmmBESQvXF3yZvH6Xi76MRhheScbbam1KhrXTMpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 381,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5a4bwgSdac7rxHMZ7SDGP4TrkXBT3Ht9g747cb8ypump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 401,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5a4bwgSdac7rxHMZ7SDGP4TrkXBT3Ht9g747cb8ypump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 401,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5pw5jABqGauY2eM34yij1UxvX2r1HGtkqyWRuZF9pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 419,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5pw5jABqGauY2eM34yij1UxvX2r1HGtkqyWRuZF9pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 419,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5tTGx8Si5va8wDYrQ3sfBRgXt3R398MTsUtTw7yapump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 398,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5tTGx8Si5va8wDYrQ3sfBRgXt3R398MTsUtTw7yapump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 398,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5vockRXYTZZ2UamaTQzq3LgqptC7tLHzMy87vhnrpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 425,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "5vockRXYTZZ2UamaTQzq3LgqptC7tLHzMy87vhnrpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 425,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "6bSdBwQ3AjqqdN5hJ84ZYVkDv7yvLjx8oiSzCbfTpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 391,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "6bSdBwQ3AjqqdN5hJ84ZYVkDv7yvLjx8oiSzCbfTpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 391,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "6nwHUDs4y6BuziBhxjhjKQRw84KoucK1aeE9d9Tqpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 418,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "6nwHUDs4y6BuziBhxjhjKQRw84KoucK1aeE9d9Tqpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 418,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "6tUsTkQCDbz3HH7YLnjRSae93itTMY4jRNrwimB9pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 400,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "6tUsTkQCDbz3HH7YLnjRSae93itTMY4jRNrwimB9pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 400,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "6xzJuNJQu3UDkhh3aTjgeP88PLVPiACFWXzwyycapump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 404,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "6xzJuNJQu3UDkhh3aTjgeP88PLVPiACFWXzwyycapump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 404,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "71rz1BykfmpTQxQ8QEuZQvqY82uLn6rFqrqV5MkFpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 378,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "71rz1BykfmpTQxQ8QEuZQvqY82uLn6rFqrqV5MkFpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 378,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7QFaABqNVeTCP5b8KwLSHYXaMKuh8PPFZmnJLZbppump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 413,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7QFaABqNVeTCP5b8KwLSHYXaMKuh8PPFZmnJLZbppump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 413,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7aEx9mQscu5CFxM3oEKorzCgp1kW8Hhkn4aJJsUmpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 401,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7aEx9mQscu5CFxM3oEKorzCgp1kW8Hhkn4aJJsUmpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 401,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7jkPa4iJh3vM5yjWbtxkEPYo4ETrpmZCEnzz2A6ppump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 379,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7jkPa4iJh3vM5yjWbtxkEPYo4ETrpmZCEnzz2A6ppump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 379,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7ssRWZRJ9z6cAPygyTnAXASy4KmqYhsqFosWCFissRdK",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 379,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7ssRWZRJ9z6cAPygyTnAXASy4KmqYhsqFosWCFissRdK",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 379,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7tsr4BQNMkLZpYPjjyyMyJ2r4PHqEigjcJVRPP9Zpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 408,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7tsr4BQNMkLZpYPjjyyMyJ2r4PHqEigjcJVRPP9Zpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 408,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7upB6sPyGDpaRPLquEcomcorMxy8E1DhxSkE8Krnpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7upB6sPyGDpaRPLquEcomcorMxy8E1DhxSkE8Krnpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7ywhYhVpAKvnKnp9XVfiM4nG6YcawBQKiaiMkydbpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 398,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "7ywhYhVpAKvnKnp9XVfiM4nG6YcawBQKiaiMkydbpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 398,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "828TsdGuvEn7t3H4kvvnH37texqWhHqrH1rytf3Jpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 412,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "828TsdGuvEn7t3H4kvvnH37texqWhHqrH1rytf3Jpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 412,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "89eqpWikD4TJRznu1eBLW8v6iUk9TBs8wPmgmEkBpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 416,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "89eqpWikD4TJRznu1eBLW8v6iUk9TBs8wPmgmEkBpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 416,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "8JJ19ycH5G1TGCoAnqYAgMBxKBh7MQuBMpDYe4mL4WJa",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 372,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "8JJ19ycH5G1TGCoAnqYAgMBxKBh7MQuBMpDYe4mL4WJa",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 372,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "8LeqWv7yhpsi2nA5dJBiuzgkDFNU3JpukoegpU9Tpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 382,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "8LeqWv7yhpsi2nA5dJBiuzgkDFNU3JpukoegpU9Tpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 382,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "8McZfsDDy4Ahg9pqRzdTHwLAF68cesRxkd13nP74pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 404,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "8McZfsDDy4Ahg9pqRzdTHwLAF68cesRxkd13nP74pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 404,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "8SYfr6ZC7P3s77J66gVfnyAbbgoBVZXJe73Ce18KNrkg",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 382,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "8SYfr6ZC7P3s77J66gVfnyAbbgoBVZXJe73Ce18KNrkg",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 382,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "8jfATeN8QVcLPEUVsVrexm1sEHr7My4BJe1HFVDwpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 404,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "8jfATeN8QVcLPEUVsVrexm1sEHr7My4BJe1HFVDwpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 404,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "92bMM4LVEhoFWGg2LpFbs1T9pZK6sJJeFS2rB8aLpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 398,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "92bMM4LVEhoFWGg2LpFbs1T9pZK6sJJeFS2rB8aLpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 398,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "99UzVeNFd6VdpZeMxDgnn44DbCMhyKktuRtgxheCpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "99UzVeNFd6VdpZeMxDgnn44DbCMhyKktuRtgxheCpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9EBz6AwyibkJuKYt7Hpko4F8KA5HrKqwrJ6JyzUXpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 412,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9EBz6AwyibkJuKYt7Hpko4F8KA5HrKqwrJ6JyzUXpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 412,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9JuAsMxmBfdjSCkYbGSvvmrbzyD1CWKJgbUP84aupump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 410,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9JuAsMxmBfdjSCkYbGSvvmrbzyD1CWKJgbUP84aupump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 410,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9bmYoEByi4vGJngQNSYsuAchyhs2sxoDaonkabU4pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 395,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9bmYoEByi4vGJngQNSYsuAchyhs2sxoDaonkabU4pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 395,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9f8hKnnu4aJ3bfaX9ecaga1ozS23xRqbCxVmY18dpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 518,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9f8hKnnu4aJ3bfaX9ecaga1ozS23xRqbCxVmY18dpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 518,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9qN88Jg4mrKUabVV5Vth45ogcvXYYFmpcSaxX1afpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 400,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9qN88Jg4mrKUabVV5Vth45ogcvXYYFmpcSaxX1afpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 400,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9so4SiyLkpXy142BpC5ZZRRwpPUfmW7naQBBPzCUpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 398,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9so4SiyLkpXy142BpC5ZZRRwpPUfmW7naQBBPzCUpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 398,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9uxA9rjGbziB6vw9V5T341VTKbStXfWGoFQ5pjaEpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 414,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "9uxA9rjGbziB6vw9V5T341VTKbStXfWGoFQ5pjaEpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 414,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AKNkuRngAQgyf3GNGCmEuAZS5KA5mSbLfmi5UnFNpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 378,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AKNkuRngAQgyf3GNGCmEuAZS5KA5mSbLfmi5UnFNpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 378,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AUw7FN4SDLfWJeZHZB4kWJMAqv4BLWXHhj5w5cLipump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AUw7FN4SDLfWJeZHZB4kWJMAqv4BLWXHhj5w5cLipump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AX4f9s78XzaRPjVm6VoTrnMYQ5zUgAz99p7yj4kXWhzQ",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 375,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AX4f9s78XzaRPjVm6VoTrnMYQ5zUgAz99p7yj4kXWhzQ",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 375,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AYRZEmGgDH9xzu9uHyVX8qi5zSzTYmpaBkQnZ97spump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 417,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AYRZEmGgDH9xzu9uHyVX8qi5zSzTYmpaBkQnZ97spump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 417,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AYnGY554vANHkFLAomL8bKPiVrsqEnqtheZXLpvrpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 374,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AYnGY554vANHkFLAomL8bKPiVrsqEnqtheZXLpvrpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 374,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Ai8KuTH4YKitrxPghzr31sEjiCdekCwtkvUmNEBRpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 416,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Ai8KuTH4YKitrxPghzr31sEjiCdekCwtkvUmNEBRpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 416,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AkW4BgMwLKuPYLJSaTychtWXWJw3WDxzBvm8A9Mapump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 414,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AkW4BgMwLKuPYLJSaTychtWXWJw3WDxzBvm8A9Mapump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 414,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AsPZwrVGqyYQEJvsmLFBWMt7JMuhoGUAxowRUBNzpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 394,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "AsPZwrVGqyYQEJvsmLFBWMt7JMuhoGUAxowRUBNzpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 394,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "BH9iB6xJBP2Gqj8xjbW4wHwKB1CBhBYfC3sVc35epump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 393,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "BH9iB6xJBP2Gqj8xjbW4wHwKB1CBhBYfC3sVc35epump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 393,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "BY3hJm9HDTNhbHdqLw9NxxifyzErAwuiSuN2RqT5LTtu",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 388,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "BY3hJm9HDTNhbHdqLw9NxxifyzErAwuiSuN2RqT5LTtu",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 388,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Bbtv4rerioJJkhSpUgEP1Jp5KGTC67QZhugioRhbpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 397,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Bbtv4rerioJJkhSpUgEP1Jp5KGTC67QZhugioRhbpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 397,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Bc4pwt2MTrh44bay9M3RLSHf3fqLgRv7v6BUMV7Gpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 379,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Bc4pwt2MTrh44bay9M3RLSHf3fqLgRv7v6BUMV7Gpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 379,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "BeLgSJTSoJgMfXB8Lq7nnfDYedrXiYK7m9vvBmUcpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 418,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "8PEXP7r43Cxq7dfgY8St4ropvj55xe8Aa5GQzM5YxMe5",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "BeLgSJTSoJgMfXB8Lq7nnfDYedrXiYK7m9vvBmUcpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 418,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "8PEXP7r43Cxq7dfgY8St4ropvj55xe8Aa5GQzM5YxMe5",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Bry8GokYCtPZYSbstNXoBsHgLZTcnMaEwEDoanBRpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 391,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Bry8GokYCtPZYSbstNXoBsHgLZTcnMaEwEDoanBRpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 391,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CFhpCqU8cwctjgnx4BQypyS58V9drZ67mSZNDgkMSqQr",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 382,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CFhpCqU8cwctjgnx4BQypyS58V9drZ67mSZNDgkMSqQr",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 382,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CNMbiEYPAg4m11jJ4JST1KG8hBjK7BL18ceayfhWpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CNMbiEYPAg4m11jJ4JST1KG8hBjK7BL18ceayfhWpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CRKJ91buB3fvWxxGdmAmqkg9puj6g6rJkGbd2GiFpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 393,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CRKJ91buB3fvWxxGdmAmqkg9puj6g6rJkGbd2GiFpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 393,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CStd5XULiHNobWhvcJQnrGb2j6DLP5Tqj74dv6ANpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CStd5XULiHNobWhvcJQnrGb2j6DLP5Tqj74dv6ANpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CYE9f2dP3hm1Cuio183RQvPvSeZTyrNMSUVPduJUpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 401,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CYE9f2dP3hm1Cuio183RQvPvSeZTyrNMSUVPduJUpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 401,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CegQ9XA9bgqUMiyymgL8xzL6Uik7A5HhdCaeYSu6pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 402,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CegQ9XA9bgqUMiyymgL8xzL6Uik7A5HhdCaeYSu6pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 402,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CjxZogvruK94cX6et1jxbu9FBc3YhUXyyq8YJKLppump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "CjxZogvruK94cX6et1jxbu9FBc3YhUXyyq8YJKLppump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 409,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "ComS8CxjMCHSMHv9N82dzui89nnfhgDHfdZS9KDtpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 369,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "ComS8CxjMCHSMHv9N82dzui89nnfhgDHfdZS9KDtpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 369,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "D5CdV7PiV4AHzr3WKwQWUv3g75Pa5anDMyR2jhN6pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 407,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "D5CdV7PiV4AHzr3WKwQWUv3g75Pa5anDMyR2jhN6pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 407,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "DB8MwYse4myJM3uVon4H5fiDN1XToQ65MQK61uK2pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 391,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "DB8MwYse4myJM3uVon4H5fiDN1XToQ65MQK61uK2pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 391,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "DH13TS4TWbiQfiFgdPQEKEo9QFH7jsegN58cyCfDpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 400,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "DH13TS4TWbiQfiFgdPQEKEo9QFH7jsegN58cyCfDpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 400,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "DHgD1pkECR4efnh9LxpdPMUtrESQGoGBKDN8RxZ8pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 373,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "DHgD1pkECR4efnh9LxpdPMUtrESQGoGBKDN8RxZ8pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 373,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "DRUwAkJbwM47PLn4JisJhuc9myk9v9uqyxhUky7Xpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 406,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "AecoMm2huHTJ98FJYama9bEoE284wjEtGvnfEpDTpump",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "DRUwAkJbwM47PLn4JisJhuc9myk9v9uqyxhUky7Xpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 406,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "AecoMm2huHTJ98FJYama9bEoE284wjEtGvnfEpDTpump",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "DjoK4ehbubiQNpTkVtDzCuPg6hM6r5R3qk2SHBZYpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 521,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "DjoK4ehbubiQNpTkVtDzCuPg6hM6r5R3qk2SHBZYpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 521,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Dkbos6U52J1Qoy2qi6hH5eaZ7HRMmmxuyMupNufApump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 519,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Dkbos6U52J1Qoy2qi6hH5eaZ7HRMmmxuyMupNufApump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 519,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "E3ehwbvxnGTMddPK3eKozPKeAGyUtaCmbgso9Srypump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 404,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "E3ehwbvxnGTMddPK3eKozPKeAGyUtaCmbgso9Srypump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 404,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "E4AKbPcbSNnMcf271QFrQJfthpKYpxa1MRQj15LQpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 414,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "E4AKbPcbSNnMcf271QFrQJfthpKYpxa1MRQj15LQpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 414,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "EJ1PikVPpAurnEphhtYDUuSYBfa7LM717A3JoT1zpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 377,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "EJ1PikVPpAurnEphhtYDUuSYBfa7LM717A3JoT1zpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 377,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "EqbAurmYpBLy6THg2dMTqs3awR5SX1RgrGF32MTUpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 417,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "EqbAurmYpBLy6THg2dMTqs3awR5SX1RgrGF32MTUpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 417,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "EuK8wj65fyW6swEeGM6UGrXToT9VdbEwVgYtLNcJpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 401,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "EuK8wj65fyW6swEeGM6UGrXToT9VdbEwVgYtLNcJpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 401,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "EyLykxEJvnBZBgHHDLF4Mqx9AaZcEwWSSBdGvuVspump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 415,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "EyLykxEJvnBZBgHHDLF4Mqx9AaZcEwWSSBdGvuVspump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 415,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "F3ZwcvM2gHpCARTt7BVMLGaAdVCQxm3uJYn9KbeDpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 396,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "F3ZwcvM2gHpCARTt7BVMLGaAdVCQxm3uJYn9KbeDpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 396,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "F5AFoJgFKahqKpTtAc6bfsHRsrdztSmQhgEkLjBipump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 399,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "F5AFoJgFKahqKpTtAc6bfsHRsrdztSmQhgEkLjBipump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 399,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "FHtqz7Djr9cedN6syyU5SgXoNMizT5rCjCA9Lh2Xpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 377,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "FHtqz7Djr9cedN6syyU5SgXoNMizT5rCjCA9Lh2Xpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 377,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "FoQ94dujmmrC6r7u63rjdokXVeYpnu3HzFuA7zv5pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 393,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "FoQ94dujmmrC6r7u63rjdokXVeYpnu3HzFuA7zv5pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 393,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "FtJUNGegtRz3Z2d2YDCKHfh1nPj2CmWEtJPXSU7Hpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 407,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "FtJUNGegtRz3Z2d2YDCKHfh1nPj2CmWEtJPXSU7Hpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 407,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "FzQDLte7qU2AArQBZaTBaG6tZcqTfp2rHqCGCD6Cpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 393,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "FzQDLte7qU2AArQBZaTBaG6tZcqTfp2rHqCGCD6Cpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 393,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "G8v8RjjYpQKygitNvunNfcuwrxuwg4GYzZvgvQu7pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 410,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "G8v8RjjYpQKygitNvunNfcuwrxuwg4GYzZvgvQu7pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 410,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "G8wbcMRsKFXSDY5HsJz2iPyeXJF382grsjjvsYPEtrrn",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 381,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "G8wbcMRsKFXSDY5HsJz2iPyeXJF382grsjjvsYPEtrrn",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 381,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "GFWKhZBXCEuV4csJNyv8dEQyxALXBShi1qaKrKQH2xUb",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 367,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "GFWKhZBXCEuV4csJNyv8dEQyxALXBShi1qaKrKQH2xUb",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 367,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "GURDk6ek4cTUfEqwaw1dxKc2LDRUW2VyNmpz1W9Ximgn",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 419,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "GURDk6ek4cTUfEqwaw1dxKc2LDRUW2VyNmpz1W9Ximgn",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 419,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "GcQMYpqw65sFSVAJn1Wr17k41UhQg5LfJvuYpZTCuooC",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 374,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "GcQMYpqw65sFSVAJn1Wr17k41UhQg5LfJvuYpZTCuooC",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 374,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "GgCiqasMhugwrkZcCaA8FStmUQFwvnUXUi15xuhcpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 412,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "GgCiqasMhugwrkZcCaA8FStmUQFwvnUXUi15xuhcpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 412,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Gx5pseus49D1J29f7pahFHKu7vFqiJVtFsiFKPr6pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 389,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Gx5pseus49D1J29f7pahFHKu7vFqiJVtFsiFKPr6pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 389,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "GzMPZKKvkaQ3pNR7iXP1h2t9EJiEZAgx7E37fqwdpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 512,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "GzMPZKKvkaQ3pNR7iXP1h2t9EJiEZAgx7E37fqwdpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 512,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "GzWbwXufo11zgzLgow6pzcEW9vNPTaB9RiJxe5x7pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 416,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "GzWbwXufo11zgzLgow6pzcEW9vNPTaB9RiJxe5x7pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 416,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "HBjY6aooxtTEnvchNN8xzJjEJCoJXpeEvp8d15KHpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 423,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "HBjY6aooxtTEnvchNN8xzJjEJCoJXpeEvp8d15KHpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 423,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "HWycwk8L6mvhjfcUsczgKgt3jiTiFaepWFYWtLi2pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 412,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "HWycwk8L6mvhjfcUsczgKgt3jiTiFaepWFYWtLi2pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 412,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Hn5ZoPLF1Jd7gWMJaeEUGCHHnYwdwTMc3NAupUfpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 398,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "Hn5ZoPLF1Jd7gWMJaeEUGCHHnYwdwTMc3NAupUfpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 398,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "HvC9X7wPZH3Vbxc3NjQsnsUfDkjqyHPuajDhBb1fpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 397,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "HvC9X7wPZH3Vbxc3NjQsnsUfDkjqyHPuajDhBb1fpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 397,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "HzRu91N93FKR3swwYvT1Pet8jcCri2EfwQQBRZQopump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 405,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "HzRu91N93FKR3swwYvT1Pet8jcCri2EfwQQBRZQopump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 405,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "J1J1RPXa33kBwHvBFjXQu1f5PvGmx8gSLrQdgUDLpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 405,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "J1J1RPXa33kBwHvBFjXQu1f5PvGmx8gSLrQdgUDLpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 405,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "JDNMXti1y21Rof3gnS9jHAdAiXnEtcV2ufvHoUoqpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 412,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "JDNMXti1y21Rof3gnS9jHAdAiXnEtcV2ufvHoUoqpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 412,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "JGMuc1FvgNbxhvUNvykRGD8cjoNSsUqSHsuqWgjpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 417,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "JGMuc1FvgNbxhvUNvykRGD8cjoNSsUqSHsuqWgjpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 417,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "pre",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "So11111111111111111111111111111111111111112",
+    "kind": "CreatePool",
+    "len": 82,
+    "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "quote_mint": "3zdCQNGnmjDBbihgNEWdbAoUd5y7anoabuSAom17ULUo",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "So11111111111111111111111111111111111111112",
+    "kind": "CreatePool",
+    "len": 82,
+    "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "quote_mint": "CFBtb4RmcX3aW4erwMv72F6tzM88LT14qi6XmkiU9p9g",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "UYBSzkqHXRapashT6UZppntfFSq58Qopb12TB48pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 410,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "UYBSzkqHXRapashT6UZppntfFSq58Qopb12TB48pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 410,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "WnNcyeH2yirPYGAtTjy6EXuK2E1FbU8Wy7E78KZpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 433,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "WnNcyeH2yirPYGAtTjy6EXuK2E1FbU8Wy7E78KZpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 433,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "XfqdPMC8sQdRcP1br8ngZU8rszp2pqbC8mmJDGhpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 395,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "XfqdPMC8sQdRcP1br8ngZU8rszp2pqbC8mmJDGhpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 395,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "YKXvQJHM8TePGXFhqNokmTy6MJs3zye2B4VNAKLpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 402,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "YKXvQJHM8TePGXFhqNokmTy6MJs3zye2B4VNAKLpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 402,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "j6WTd5xSoKhPZVMyhfGiTg8TWDL4KSEyjCbyaubpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 401,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "j6WTd5xSoKhPZVMyhfGiTg8TWDL4KSEyjCbyaubpump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 401,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "qxJnPw5KmDiNdSz32Prtr6ke3Kmy5gn4Ycb2y33pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 412,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "qxJnPw5KmDiNdSz32Prtr6ke3Kmy5gn4Ycb2y33pump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 412,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "w8ZZv8LQiiGWFNYv2fnbrZDn6iha6DviZbDNGbapump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "CreatePool",
+    "len": 401,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   },
+   {
+    "base_mint": "w8ZZv8LQiiGWFNYv2fnbrZDn6iha6DviZbDNGbapump",
+    "extensions": [
+     18,
+     19
+    ],
+    "kind": "Migration",
+    "len": 401,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "sample": "post",
+    "transfer_fee_config": null
+   }
+  ],
+  "rpc_attempts": 4,
+  "summary": {
+   "post|non_wsol|CreatePool|TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": 2,
+   "post|non_wsol|CreatePool|TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 12,
+   "post|non_wsol|Migration|TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 12,
+   "post|wsol|CreatePool|TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 68,
+   "post|wsol|Migration|TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 68,
+   "pre|non_wsol|CreatePool|TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 6,
+   "pre|non_wsol|Migration|TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 6,
+   "pre|wsol|CreatePool|TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 34,
+   "pre|wsol|Migration|TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": 34
+  }
+ },
+ "extension_types_by_group": {
+  "post": {
+   "18": 160,
+   "19": 160,
+   "_owner_Tokenkeg": 2,
+   "_token2022_mints": 160
+  },
+  "pre": {
+   "18": 80,
+   "19": 80,
+   "_token2022_mints": 80
+  }
+ },
+ "extension_types_post_not_in_pre": [],
+ "nonzero_field_quote_mints_account_info": {
+  "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF": {
+   "extensions": [
+    12,
+    6,
+    1,
+    4,
+    16,
+    14,
+    25,
+    18,
+    26,
+    19
+   ],
+   "len": 902,
+   "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "transfer_fee_config": {
+    "newer_bps": 100,
+    "newer_max": 18446744073709551615,
+    "nonzero": true,
+    "older_bps": 500,
+    "older_max": 18446744073709551615
+   }
+  }
+ },
+ "post": {
+  "amm_txs_by_class": {
+   "mixed": 40,
+   "no_amm_trade_ix": 231,
+   "non_wsol_only": 7841,
+   "wsol_only": 8311
+  },
+  "amm_txs_truncated_by_class": {
+   "mixed": 4,
+   "no_amm_trade_ix": 1,
+   "non_wsol_only": 5,
+   "wsol_only": 7
+  },
+  "n_tx": 57080,
+  "pump_trade_events_by_event_quote_mint": {
+   "11111111111111111111111111111111": 4887,
+   "133GD7eQN2pbCvaoBkm5o5U81JHViWddtnDNKZv4pump": 1,
+   "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM": 1,
+   "3JpsrHbm6VXMLfqctxeRp65JULFVyjYXJB1Zxcq8pump": 4,
+   "3KaUQRdwEg4eRRd4E4RYSoX3JQNNZm6k7BTf4hWfpump": 1,
+   "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh": 92,
+   "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R": 1,
+   "4nudep46jxo3zfFX17dtVGDSrw2PGGHuVioxXLbypump": 4,
+   "4tE4fQb2C4pFRG4H3SrfjKY3kUkEWUqN5GETbrrLpump": 1,
+   "5NhmmBESQvXF3yZvH6Xi76MRhheScbbam1KhrXTMpump": 3,
+   "6oFvNKfNGvSkVZKq8RNVTszTp2wdMYU5SfC4Cge7pump": 21,
+   "7F3E1nSNH8MVXhBDmb3bLiXcKnS5rYpWAJigovQdpump": 1,
+   "7SL2VnfYsChvog5oQY9Nmtqu1wceaMiQzWoqoLQpump": 6,
+   "7fRsmS6PhxnPuEAmM98FLu1T6XSSKhopLETiCyCSn74x": 6,
+   "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs": 1,
+   "8qaUqpEvLPLL7Yy8Qrh9U3Bm2XfQgaHRRSc3iDe7pump": 58,
+   "91Af5cXJ6nGa9tvqfrm1Ne3oKGFBvVARhs6JQzzApump": 2,
+   "98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g": 56,
+   "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump": 1,
+   "9BzvUx5Sho6ra2dxBdQHZtKt39nbJS4Cxfq9XG5Mpump": 9,
+   "9HdKKm4XfhXeCFzi4FciDEXXK3b8wJL3o4Hq6zWzpump": 4,
+   "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS": 33,
+   "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe": 6,
+   "ASTERYpc2EhivYWSbtuWPuCMdXtZGmHwtH93NqYVw45Z": 1,
+   "AX9XjCfx5kTGRnketPWYCGjZ1BPFNowv7vXTpLNL9Dgz": 21,
+   "BMX6L8s3TEEgEQzhHHByMJzYxpBLwbpio2mWzVzwRLQC": 3,
+   "C5xph2yL6gMdxmuLGxJBkGpmuDFfyi5fqkBNhvL6pump": 3,
+   "C7R74iZxNyPU3oN4RAprSxESRWmWBEiFS2CBNvDjpump": 3,
+   "CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp": 23,
+   "CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump": 6,
+   "CYhqr7b3grdr69YtcEPJDZMcdGRMEqg7AiCdw5baSP6r": 2,
+   "CZEB3WNZuF2Yz1z2H81RcCk8T7fsw82KB33zqamASVsg": 1,
+   "DJTu7vi8norVzdVAffgvb39VP7wjKeTsgaMBJrzfxvoF": 10,
+   "DoGEV7LASBkQbibMc5k5vKnTZoMg423GpJ5QtJEGfm7R": 12,
+   "EFaQg27P3c3PHob2mFw4mHCUcWBHHDdatAEsXq2xpump": 1,
+   "EMFs63EqvacBgv4PLnCpnu6DANuKArc3gZ11wXN8pump": 3,
+   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": 158,
+   "EWdQppBd9XSgXEMeJhJLE9Ju6GpKiW4JV8K27WJYpump": 2,
+   "FPU7iUekspL4HcJQXw1sTr6x5VKHfgCZ3oZaBbCUpump": 2,
+   "FVzqGqRmr4UH1Fif6dewmwbJ1p4YUZCu8dcw4Efopump": 5,
+   "J3NKxxXZcnNiMjKw9hYb2K4LUxgwB6t1FtPtQVsv3KFr": 9,
+   "LeuLgs6tZxhTm2D4bHtwGURQZG9W4cCGNtJ4hv5gzao": 2,
+   "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1": 1,
+   "PEPEqnuuCDbBC89p1u9vpnP1KQ2oj1xTcQBsjt9X55m": 4,
+   "Pre9atBqkocK1QngFy7Q7zvyQictEFpXdLi6bZ2qnYy": 1,
+   "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF": 17,
+   "QUBTAD8C9bMU9LvmMNgKPhrmBGbHvxpu6vfWQtThxxw": 25,
+   "SNDKbwMUQvZhnLnxLduradgLHG5KrPuKwpnrkkGRhfH": 2,
+   "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb": 71,
+   "SQQQAa3gUxgnqcEsdjPA4RQNQBgB97TnG2hJhk2WaGE": 9,
+   "TTWofwAge91oFhZs7kpQdyrVRkmevgM88xijGvQFbKo": 2,
+   "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB": 2,
+   "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu": 1,
+   "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh": 19,
+   "XsqE9cRRpzxcGKDXj1BJ7Xmg4GRhZoyY1KpmGSxAWT2": 19,
+   "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re": 2,
+   "bZM9Yi66xBUzNnnoACekn6NfFttBbZTFVEUZ8pipump": 2,
+   "en6Px7mcH2CYUESXeGKZVJcxwzUVQLpdz3n7ift7o4a": 2,
+   "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn": 260,
+   "zK42Ztz6TdFUgd1f7cULoJMduX2B91auZpFK7hvpump": 1
+  },
+  "pump_trade_nonzero_by_event_quote_mint": {},
+  "pumpswap_events_by_quote_mint": {
+   "(none)": 335,
+   "12vGN19dnHbbTntb6GgYbtGuq23oPzHaTt6TjpYhYNxa": 72,
+   "133GpKGsYjfgwV2UBeNbTUebabPhQzNr94uW5nqvHoNj": 12,
+   "14SXy9gFjjche8BUrAW9F3tGkex8HSw7RmjenSoG12xE": 37,
+   "14aGYfWr3FJuS8DWXStCG4vhfgmvnpYhpys49WPUJ1os": 43,
+   "214ekfg6ZrRro4DpFMcg8PJaUFd4ydG2tUhmw72zKGjp": 6,
+   "23wkBK8a5s5RhZX9hnsvGGmzPJnYgCWogZbApk9doSri": 3,
+   "24QCYcdSdmPYwccb5qEEEm87epkpqv4ZvCPonaNHYXnB": 6,
+   "24SMP6crgLHGEkbVsme5psXa7DvTEgAE9Gfir2VmFaPq": 5,
+   "25gyfJAUFhH4epBrDEkrQZJzmuuSQbkwBwfoQJUnxQRc": 8,
+   "2AjdeWp3W564QkoxPSL5vC4F1WNzHpK9Gc8txfBA3sCk": 19,
+   "2EvfXnokViE3LpUcUEX2Wn94hevSbX371vvKR8Md2S4u": 2,
+   "2JB1AaMgTYDvMb3kbmadaFrA2Xj6Wm17pRpcopW9VfUB": 13,
+   "2Ln4R91yyQnFXQP2SoReQ2VZJyh8kkmZnbqKob6xxTS2": 4,
+   "2QmfcW6V4w1ktGeP4h96PjhwfpBzh4m2AxqArp6dbonk": 1,
+   "2RC6G18aDC84aoURZ7PQdYa3WapJqe2soZnptxMSYPof": 1,
+   "2RCABXajHavjD17E2BaymtenweG8dsGeuYZeEesc4oKH": 11,
+   "2W117n6PmpjVxJQYVtzWfU2JsZ14yUNgxa1hurbnFfSJ": 1,
+   "2ZLFDxSZ9rHSFHeQk2Vw44N1K84sYDFoWrmBS5pNoWjf": 2,
+   "2abX5Nko48nzExHPFoxwU49AhFr3tVyh6fE1eCKxGVBj": 79,
+   "2acL5H3C9ofErLxZqYwfyy1wknnu2Brr8nGqE5WN5ZBi": 22,
+   "2bGuSBFhmVhm8EG4VJ9gogQkYdvhb7iG6GYLGAFFrFJX": 11,
+   "2dVTtH3LXpjLYwcFPforWU7w86P7AegmzQaeK6ZP9ucE": 29,
+   "2eRYNB22GM4Kje61ELZxeLxPrK1NvkPp17VFwvLXerEH": 9,
+   "2ef85FTvXkkYKjVmSWbEp2wGsv9gB7yoxCG9c8YH6F4r": 9,
+   "2gTnCeDCDav1cLdsnYsADs5oDvqDupP4PoJV6y4QtYvZ": 8,
+   "2i8yxqJBhLiT8K3NvUzD9kTUMpQFJHyMKr1C3UZ8Ua23": 25,
+   "2iFBhTsWRLdqMyumVV1QUG6RGNg6zwk94LuMJ5xRSkZL": 29,
+   "2kGHTt8637napbaqVuDL99ckKNszFqvmLsKNDkpPVeGp": 3,
+   "2pjEcmrGPHFGk15Wx7Zzuey7wZXZq9BuWDnNmtiLYV3x": 8,
+   "2qggrys7qpsqzv8YMxNQASWKBQ3jCzXyFmGEMDRM6HGn": 2,
+   "2uHgoMgjnn8P5je6VkihnPDjEVoS7YKW2txbn7N7jwrs": 44,
+   "2uiD7KoZcruQHARGdRGBtha6FtykndFJuiGkbX9oeTCW": 24,
+   "2xAHktA7qZM7cgjXMsyDhZ9SJXgyat7hLg1mmny8hXTv": 16,
+   "2zAeToL8wzKCYxntKnd9ByLwSKgHk3MVmQBnWVB8HRru": 6,
+   "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv": 2,
+   "31HzUsjzTt7FBCGnDy68cBnELayVsnd3zYEBtsXXpump": 2,
+   "31nUxz1aKfvA6SmztVLaDzv6ai79kzkfsVu7BamUownq": 7,
+   "33DRe1Roxr3bPFqUgXCacpC2cLTq1jJCLzUbhQN7EhQZ": 5,
+   "39tcxtC9nngS5QMtEZJGmxivXTW9R88BpgxLhvTcTKGu": 17,
+   "3D2EnbkkpEW8qd3yKKnC6FhjxbGig7p7kQs8JGop8Gtd": 2,
+   "3EMheh5MPVWpAGDdXnGBgs6uaukKL29zv65uuXxspump": 1,
+   "3MpKv5T5CA9tYsremzmdfzBGvPt3A1isHk6BNgkfmoon": 1,
+   "3N678uVvPm8iYF3mmDCZFcU276nBJmdmsJLwsS6R5fsG": 5,
+   "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh": 191,
+   "3Q3vpWcDaiGczHzF6TapLz3gFJaBiNsFuwfoEr71mgsN": 8,
+   "3R7VVXqRjC2nPbKgUYmP4c32om8P4ouq9NKEJKaLpump": 2,
+   "3RujzbuRoPEkuRAQ4S2HvBTmhA9rzySoV8XNbaksus7h": 10,
+   "3V2FAUgmsJgW3nExMqo7G4gTq1nR7Lwe1gStweD9DY9D": 6,
+   "3WJjLmQAFmaptdwwczgY3o7MyvyRuGHwaB98sRS2FRKw": 1,
+   "3XWmSy3oEgFY7kf7ChMUPxoC3GQJPnrwvseUAvDPJafS": 3,
+   "3YBgYsrdM6tPv3Kk26byjYc2Rmjj9VfmAedSPQrDup7A": 7,
+   "3cHV8ycpo5jYMMUF5S7Pq16DKCXd5etXC29YVbikUjFH": 130,
+   "3dLu9dJRzc5Q2uBorPMJ4n6sLxknDa7kNaehLSoEtKuZ": 15,
+   "3dSAknHV7Bnkv7bWnZb5MLp5WAiq7iSYgKpgAuxZfGv2": 7,
+   "3daB8es77ffxDzao2swxv17y5Xn4qgKeWjk2mE7RtPBs": 19,
+   "3ddxAnMTK5wp2LLMSA6cUj5w3MDE4trHJ1WTXq5cwh4K": 32,
+   "3gkfjdeirGhRxqY5Nm1UTkYi6rurTYAyG9J9Yv8FHhyw": 7,
+   "3hbXh2fWJQYMpuNxLV78rwxV9bnKevWuGApp7g6jd5mC": 21,
+   "3i4rEyjYTy5841Xk9CcXgR6k1byhcpLtszeHGyzyDMLp": 21,
+   "3jqDXM3tAedivmqgQMSTdNuBSrZgL6Wvpgpp1jtjBQPp": 11,
+   "3kYzp3Cm1F4DzGyY6fT2G9fntRbteHs5shreXKQJXqTv": 1,
+   "3mEKgA526zTaXgLXAzpdtbermLPzDJ17NvkCEL1Z2kpe": 15,
+   "3n9Ay1SReDmVACsbj8XRhgJzh9L7A6GgqbML5pBpZpJS": 2,
+   "3nyB4ccueDds3EDy6hhjwKGHGpCohuBtoRYwRGdfKVEE": 15,
+   "3ochX3NA9P6Xcs3VjnYzFBvQpWJpyYWJh9jGh3sXQrS5": 5,
+   "3ofEgN3X7abC5as4aPunALYmiEEPBMURYd5QqUytPaba": 9,
+   "3qmEuPfDSQ7iyLZqC6we2egUw6uJjv8Vbv2sy4C9h5m5": 6,
+   "3tj5x8SdqscpjbobmzDvKqnHoroFSoz9pFGwVe14gz4e": 9,
+   "3uVGprt3QAKesGs8zxjKABxBA6BApav71HcCFshwzhoK": 27,
+   "3zdCQNGnmjDBbihgNEWdbAoUd5y7anoabuSAom17ULUo": 14,
+   "42PecrCb78q6YNyGvFJgzY2wRLcFgyVs6LBck8x6Zbhu": 3,
+   "43j2YYqBf1FMZkkzpyyES5KqHSavf1bNSWBLkhFxrdYL": 2,
+   "43o3WV4fYGn2hNpdKAayvEvbv17E7Zxr11R7AuagvnUW": 1,
+   "46cUjTM7z2GgyJqoHMYaPGsyyEztWmgs7vEeoHSXdAbp": 5,
+   "49aWQhdazMGwp2SGuoa9kKTazPprfpFzTvgEEqMRpkUz": 34,
+   "4BydBSnzDuDLxjtbXxESBKV5Rqk9xsjtMgQqGPhB6ysm": 5,
+   "4Cr2fJoy1LyQEM8pyH1Zc66WQPLzugN3ZyR4vv3RfuvV": 8,
+   "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump": 4,
+   "4Ej6RTCwvHjB2akywdA6o1QQGdd8fhBrhXYmpZh9zdPY": 2,
+   "4GXnNEFc5Mne316PA6HaLd5sqYfWCZMxH32suReHbhmj": 9,
+   "4HyLAGX8ZRg7rgUpTrw2HMtWbQdb2G5JKW1GShKJ86uN": 3,
+   "4KFoST7V33cYrxC6jTe1bEiz1AQgMewmqtUeUu674DpU": 6,
+   "4Kjbw3aUpwNRJdH12BPwwSwdfsEf7dnVoVwoPBn91XN5": 4,
+   "4LEk2unaaj3nsT3Wd1QtKkwrxYaZXEhFmAXMduX5SDLZ": 8,
+   "4MJrzFswkjtC2SkvePhDnYQ7jEL4KpeCwWmyJbiyZmQ7": 3,
+   "4PGSxme2JH3K4AKm9M8VVS3YvzLDucCvKsvXgsc6GJwh": 17,
+   "4SJvS5qswrf41q3AdP6VunxRG3i2P4qLRvg7uRCLAZ93": 10,
+   "4UwkHqUNFMoX2CYyDNX8U9w8gSEcayWFAJGirLNApx8h": 12,
+   "4VUTqeT4Heycu13mydP76hEG6AwkrnGAA6e5jHvtU4Tu": 8,
+   "4XVRVtB7ZAYyzkjU8cVLCzD7mxGMsYGvg2LEU7F3uv3j": 6,
+   "4Ypd76qCthPcPXbJwXWyT5qJQz3QGc2e3mHjqdEumoon": 1,
+   "4c9gNokWrYu26mNdcvjEyrwjK4wwiXbMKMJiGq7SqP73": 1,
+   "4cfGRKr5pMWEMwAn7SHbwZi6sRv1URtpLWXPGGvwy3yq": 12,
+   "4dLruAmPptt66p7PnGtzNSAf8Eepotk9iXGB8U3mbVhC": 9,
+   "4e2PoivRei5PWVHL63J8TrHxLDPTv7eWcVb5vcFpmwLP": 5,
+   "4en9D1AiRKRk5VVbFSSyL2omGS2BbKofir68KKRo7LM3": 7,
+   "4gshcWA4NS1Uht6CEuacecFtsFbtPCqcgPWkNDuqGJa6": 15,
+   "4i6KJrgLXZ9vgMJkVPdam3xmumMK2Tz8gWZj9qNLYGMy": 3,
+   "4jKWH8qFUgKSiGunaUtYYAjrjZArPWMcmdc4HNfwPkYN": 12,
+   "4jzvoPsTj7JsrJZ8xN3hbbzTrwDqmqpbBXMxNnxLiAEy": 17,
+   "4knjH4CvAkakS1wZofU89Pp8eCCizMJd9ucKqFcLupVG": 28,
+   "4mPPvw7KgAf3pUWUDb1JcxW88pKERnZK7JGjChkJvhVH": 26,
+   "4nTUQn8285bzqRSXjiubSBwPgYdjmmVwQBkdruebHVqy": 19,
+   "4oBv1Jg35FsBMsjE6xULdFwJfTfnUfe5RZYrgQk7sHXs": 9,
+   "4pDEgWVDUabrKyFk4wZXQKbTGG6bnYxDtHKoTfz99LMf": 8,
+   "4rhWXhVLhogpQxhwFegHrib5urFPimnfuDeSfPy63Muv": 6,
+   "4tgtuEtc98VDYvuJcarVcgLeE5CvqrLmQeyATrffGFgf": 4,
+   "4v4Etwua72bimgyVC8j6qGhzecWfhMtzHhkhw4itwFRR": 8,
+   "4v6GoLThz4stUULx2PeKubijW3hEU5Ri6iMcoMPypump": 2,
+   "4vhMJT1wMoCjW6Xh8wzAYgsXFRSDgYfQbXdRqAgDYazB": 46,
+   "4wjYtninPo3mDPQaUjPfdticJSNDprzNzy4pvdR8n2jF": 50,
+   "4xfgAfBJt4bJFwVPcHGyWBW21crVzo3miaf1dYfQ1jew": 2,
+   "4yzLK4pw2W1ZJGuR55EA6qJZkwSY2RqjubGXqhQoJbu": 74,
+   "57651PAVutNCTppbhuS35BQJzBBM4LqG1PxB9XDDNzS7": 6,
+   "57Hmg6ddbicFK8VbpqzUL8An6FoKVeh5MyVEQsBdoXP4": 4,
+   "5CMQrBsPG4hjYH6bCn4PRbzjDEXY1NwkThHYc59TU2sm": 18,
+   "5JhnmytrASmAGcWhw9FevG71b4fyxqYp2pR2bWZ88vfY": 13,
+   "5N5jGhiEgbHxYS5AUxRswSjVrjqJW5oYAJnTbzB1K96q": 17,
+   "5NnvJh9oq1QBybAJ5PPD3a3Txs921n6u21CJZ55iyBRp": 4,
+   "5PihkmUSGe7ZDuhHTWDUb4PoYAXcctkVqSJFu7ke5P1L": 6,
+   "5Qj2eRs3nSwpNtMo4i1q5u54GUzNUsBBD4HsKEUhQKfs": 6,
+   "5TFYNDp36sX1F5ZtfN7EuT4QFhBhaGczxBA9ZEHn3ksd": 23,
+   "5TXSNqGGgfKzQ74DaBMbEqmgoCgwUFv8Enpzf9EosGSr": 2,
+   "5Y4Fbc9YcTRzamCDghAckuHDvJ687oDbA3hHvnteec5P": 5,
+   "5Y4JZLiJ8jGEz8fJQzfAAgVotGLaxkqY5ucqYhtQhW1S": 6,
+   "5Yit5t8uuns9NNVgKvz5PD3Ls9ZYSgFXcL6iKUWEWG8Z": 78,
+   "5ftLTNznhSTdmcEvQjKcreYaF3phKiZvouj9HJazhrZQ": 5,
+   "5hpwPGege7yjQpSispx3Xg9wrEAhV1Hf1KEk9nQayY11": 1,
+   "5mUGh6ofM6LNuDvdwGVrwWfz6vMt6iD8kv2phLzzf8Yi": 6,
+   "5mUfu9fVNn8mbNZTNrFpgHqTtR7wYtPa5t3jbN3xeGrn": 31,
+   "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz": 25,
+   "5oErrxHsiG4Unng6UNJChmWYqXwdngqpTngXsQ4yQhfG": 5,
+   "5psGUtjwG7J3f93YerAbmngSikRACcZip4W9Dac1NXS3": 3,
+   "5pxJX2LuyLCA8xUGGdu17CXHwpUeCsrRTKDQshM8Krqb": 8,
+   "5riXjHYT15VdQjDK3mpPFn9cg3fptVqSaCnSkPDx3A9H": 1,
+   "5sMZS5hb99Z2k2dPQ2DgG3YdnxNytMwcfqz7YLhpgqsQ": 78,
+   "5vDyQzgHWwNV1ZLxFp7R54fq5RF4JJNy37fAKDy8tcmo": 6,
+   "5vEBR9qctVYxRiryKQFBRKKfDdvXc3SmATR1qcSKN15o": 19,
+   "5vGiRyC5vzSiBvf6xohDATUyKqLJzvZN39Bg4UTXEhd3": 18,
+   "61FarEUZ9AUDQ5ybtGiKJzFcqothsmgJAyfxSF3AfsWf": 3,
+   "643vFtkP3XXT1Wf6gjPUaSJdhidfEftuKYUGAmpJvkS": 3,
+   "64BPAMxgghxbDJTnWGZPqXkhyfUGQmKNLX6XzdHjcn3r": 7,
+   "65jLo9fbTnsiK26CML5Bd858WXxTTJHCphro6stuaYyT": 18,
+   "66LPmREAYBqPeyidL7LMW7RaJjKbfADbuUMsqatkpump": 6,
+   "676NtNqcjr443k1XRXkPHtFRqUYDuKQJfEzT1mmQHUeN": 13,
+   "6ArRmNibgugv1TFsGB6UVBJuVUEEKpXQaF9xxmPZkoCi": 2,
+   "6BzctvcgNuUwyh87XHLswCGfYmhSpqLwvSmzV9cFksS7": 10,
+   "6DbwaVRFFCikXFYyb81oezdjsNgUQvEot4NLScyPP2Fv": 5,
+   "6FP1oJMzicsMezuoagnBL3K1LeY7dNDUtQ661jXyjC9m": 76,
+   "6JdpuKXDpyXLPRoeFMYvefMP9MSC95jEm5xSG3eUmoon": 2,
+   "6LDewfjJvz8j6tDVRwUpsXR3mkxykEYesYV4uqJAUhm": 22,
+   "6MViKY1TCR1bfoinUamEsbcUQs4svcbgdGKn2G9shvGm": 6,
+   "6NE4XVRs3dU5mMUbUjv8qovU9amniYDhnswtcuEzPwNL": 4,
+   "6NN9Dc2UK11Av7a7EChyxYbacQNrsEXD5Ktpcd2nbonk": 1,
+   "6P8J8TkAEmKpPHNZhKjcEc3E4RSiauS7irBSbdA1pump": 1,
+   "6QR6An3Pptzmm6F43L2JFAvZqh9EJgkBfWANeg26pL89": 13,
+   "6SMrc951MPK5nUkCyGGsCfBGPzQcLwiyodyF5yDhGV4p": 7,
+   "6SdPJrE6UFRCpsZuJgTLJXwfyF7b9X2oNRN5qg4WhicA": 11,
+   "6T6JXgbxTx1E4e8JogKWG2SbQQAsrzGPNsfLpVyXtdXb": 14,
+   "6UpQcMAb5xMzxc7ZfPaVMgx3KqsvKZdT5U718BzD5We2": 3,
+   "6UrLyvMvZ2abauAKZw7wCCT72CSaR3xYtm9Eivd9b2rm": 3,
+   "6W1SC6GVhMZffKs3XX8A6wv9XttHxhaJoAyxC2VESWxw": 3,
+   "6WYjEQEAn1c4b9XJESmLfCDG9fWDsFTVXccGA9vHmoon": 9,
+   "6X32nV83DpZaabdWg6Q68dnyxa9e9jkZMuSsdPb8DSBK": 3,
+   "6ZuuSWa9iPvd3WSazq2owC8U3L8NKd228niEA2FK9vzu": 3,
+   "6a2shyo9ZATW2ajWgRXACMW97PnR8DEYiyNdmeeu5ahz": 38,
+   "6dJzUf9zUTLoGbzJ6MZMPouvM4x7JPrMEAQcgcn7oLgm": 28,
+   "6ev6hVUojdaYr1zkiBSqfYQ4AnhW83JRarQALkzzJkFN": 2,
+   "6fP2nGvmgCj8fF3KCR9KicxSckwg9nYPpJ7cMFvwZxq": 6,
+   "6feCrtMtNn13e6Ra8ooQh6rkCXUvWkx1StXnVxtkYPS": 5,
+   "6j3jPzdMbQ2izEtXLuNsHETXi3RHasWqb8MhizeCog3c": 7,
+   "6jTJDvTXmFJoMbV6Rq6vu78haYrLgYEuGBBYEaY3bonk": 2,
+   "6nj8pmrtDsjJZznVLi6cxZwA9aiRbGmTt44dxAypZVfG": 1,
+   "6pdS3QUDPsAuVtQFqG6U7CV3cayXyHNvtoSpLxbHRkwK": 11,
+   "6rdAnajZoRvQBVoTbnD5GSXp8xpYsYUmf9nfJqrtSjnC": 8,
+   "6se7SuGrPhETWuSVTcwWidqLZwWSWUABzjsDNzDg1fVy": 4,
+   "6tXBFuza7HaB9g1f3Gmy8rArMYpzS7BqSSw7KmCGiMd": 15,
+   "6u8fh3hjz4tEkBGke5D9MAv5CT3CocMXfKZXjTDk6LFG": 6,
+   "6uKsM6AE5rbbSL53VW2558oxj32UYme3aHJLqsR5xNXk": 42,
+   "6vfCAQ2RUERVGih9Gnd7wPxrFd6mYbi73UJVsXHHgLjg": 50,
+   "6wCnMqVdTf2xunr7LtAj9V7YLKvoFVt4aLT2ofZzy7ks": 25,
+   "6wqopmtXsCdAerh7qnKUj9ejhGrpexRJLcjQ9TTh39yp": 15,
+   "6yfMG5m3uFYC1wwdbwHeSJ6ALUqPQoL1Ax3sExok8qZP": 17,
+   "74SBV4zDXxTRgv1pEMoECskKBkZHc2yGPnc7GYVepump": 2,
+   "75A6hx4TCdcDYEMpxaDmHamxrQqe1wCEAYJ2v48tm5wH": 50,
+   "7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh": 3,
+   "7LeuCRa5SGFFN7xt7GSVaoft4NgtE8HVsqt6LUHmMVt9": 19,
+   "7MFNHm1HRKJTwo8poe17kgw9RXVLCdDdjxPXVQmyiyid": 11,
+   "7RAaWQZeaEckM82ZUGMWaBvQ5BkRe68NyyfjChev8oG8": 143,
+   "7SL2VnfYsChvog5oQY9Nmtqu1wceaMiQzWoqoLQpump": 12,
+   "7ShdQRSv5iNWhskDrEyVn4uzGkjvRrzsuAaXqA3Webon": 26,
+   "7YSLYBse6HLkM4Grk83fFEBE6rtuBNo1naf7oc56k4V1": 18,
+   "7amevbbeAvnJrkYu7sKhKJ7xV8fE8QU9BGQevaLJ2SGH": 11,
+   "7bYtE6PpcUQ7tk6hu2dhUNAooRURVnMun5hz4sfyVBn5": 22,
+   "7dp1ChzXbfKFrc9uPoN4rcdYWKXmmZkLma2K3GZPfekc": 43,
+   "7g8kjwrDucJN7Nt6jRhzeAMGBzfPpNDoSnVCV5ddbMeo": 4,
+   "7hGy3pMe3Bg7qNB2ia2ENJguV2hrQP3f4GfEzkXErvXV": 6,
+   "7i3eE7xSoCrzvTggcz3VQEve5CbATPpWiKBqbYC2MfQ9": 11,
+   "7nE8EKTtPjvohbp73okLBozdqRyaBJqZyQrnc7iHQvVY": 63,
+   "7oMutvqyihT3LjAQQ8wjkVPKbuLfgbcPGDMhENWfjKiQ": 1,
+   "7rybeiAmoBCY8wV1GQkv4ootszy7Fke6Jd7Lhdf7TCZf": 8,
+   "7sngVJKU1E1Hqzqo9pTc7AhiuT2riLGA524ASixC3LzN": 12,
+   "7thaRKUN7ctgL7pnQCoYN1qAtDpY6WYhwX1s7rsWrQF": 6,
+   "7x4Mn7zqM9SY3eXE3121DqPUDbx8RQbHvUjzrbePdNBc": 4,
+   "7xnTtXnpA3yVEtUgfavrsiy4wEvwXzXD1nXd9PifiE51": 5,
+   "7zBwcv9DiUpsWrfatQnpzgTdioqgUVia23noqXX8Qit3": 45,
+   "7zdxqZNyGeyQyy2PaQKnfti3mS9pjRmbUYqPWCaccbmk": 107,
+   "826oBY1qp5Qc8hpWLkordfXqWtmi9hqwMLeCwSC5i2vR": 22,
+   "82MmG1uH2BWLyoU7VCFYMohP9CT63q5paiKHAAAn3zWx": 1,
+   "84DiBjnWy6R4tnAtUYEP9gc4K96BFFkz54MQiBGobF6P": 16,
+   "86UkqKYMjJJEBgK4a9DysEa8mnM7YwdjxotWQ3npSxAF": 4,
+   "886osqgSjaVep8fjWkTxUpy1zRySwQr7k5NAEMKibKMb": 8,
+   "8D1LiWy7XrzvwgVzrJHApWA1f4Czc2v3FiwDpsm44Wnj": 2,
+   "8D3MRWTzcqRUHubLUpLj3oT74GPybxcH1ZfecYmNoBK5": 7,
+   "8Dea3o2UQpRd7uEU9kW7E4rWQ1G7zWezoPPzW1Am8h53": 3,
+   "8HXFgiLuE3sgmjHXrXzxG6ZWEm1QxYBJxvQkLCfvoGnv": 14,
+   "8Ld8ACmznYTBzhkjycgWC2EfGNRBcvGf6mJoPJh2i9fp": 9,
+   "8LqQFbTr9DSSDhg5oxaxWwc2kag6Zdgh1632wdHrKggv": 36,
+   "8NEskj7XRoRH2FxEmVNqX1jbnkm6EJYvdcWNEi4QpFcJ": 8,
+   "8RTcWqyDoGNB9KNMN9FtBKs93hLHbzD4K3Kyns1SVEmH": 23,
+   "8TmSMYCdDsvLdom8cpnoDsBitdV5hU63M2iCLV41yQnk": 42,
+   "8VMDMzKNUbLhKysFynhX9GoifoSi2yFvfCRFJhgwUHWk": 2,
+   "8VvghmXUrUSAboc452fce2z4m4x3sGNJupoBeJfEbonk": 3,
+   "8YeuPki66ByRwLdjCcbBbpvR3VZNbGGVwzr22zAYY4DS": 7,
+   "8aBvEtYnhtohSvwJ7v91EoK5RZJRYn9J9zgTaJe2pump": 2,
+   "8aHcjEPpxCcnqgP34N1uwjaBV7pJq5GNFdi3EgvPE3eP": 3,
+   "8dT1SJmQS1u4Ws9MQFXGMxr6t4LWjU18nLoyyLVRKHzg": 7,
+   "8duYGUpRdAacTxX775XYNpMX5zkZD5GoncEPizXebtR1": 14,
+   "8fApcAN1gSfn6DLxNXzw8dvzz4Ay8DGu5TgP8ZBVr2VX": 3,
+   "8hnUrx4tSDQLETxcvcoJ7QWyFASoSa1B9hBxoHrQLdpX": 21,
+   "8mDEZ14JR5qFKZtFT1TnV8KCReF2sBWmmSC4szeYxEx1": 2,
+   "8nPFJUn1DR6sntB4W6K26HhrEBCUuxWiHaTqCxLMZLEC": 6,
+   "8p86FUGmxZK7zSEnX14Yjq9Bd69EuMJpn5Vcyy3ppwSK": 16,
+   "8qaUqpEvLPLL7Yy8Qrh9U3Bm2XfQgaHRRSc3iDe7pump": 21,
+   "8r1xw53KrmAreHqUXC3uCmeRYNtkPSSdUbramJ92v8Ru": 5,
+   "8r8Y6Xqi44sXKXi6VBBkyW9JpAeeabKVYRGbg7TS5gPh": 3,
+   "8u3ckXyoQo34zvLabq6AZmAX2yTwnbK67YGJXUPVHN9R": 8,
+   "8xM6984PbedP2rnGaac5J9PxVj11jsKns8bsk38nsSTn": 7,
+   "8zMGwXA5Fw1ijkNRyLiVB3fSrmjCSd1G5tQLepfD5wV": 45,
+   "94wmu6UwSziaKGsk4fsG2QkQrdV6uqcYsmJugqfopZFW": 31,
+   "95L4gxFVKSuHyMiXfEyQXdj6HJMhQLTj7hEMwqCYvioz": 6,
+   "9647Ds7Z5kwr2Zh2xJHb5Rkg86Ua2TQGVM2CRMKeFyFu": 7,
+   "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump": 9,
+   "98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g": 6,
+   "98zTntbCycePBhgQBnkus2MmuVBDmbRUpWHHq75W1sSw": 5,
+   "999wjSwuGGrBj4fp8VJKuPUPQ3vKFAz15E2n8SHSFB2f": 5,
+   "9A72TtdnSfRN3umWjMvKVQsJf34y2TXAPBJhJaN3fRnW": 6,
+   "9BAmHd9j8yP563W1rhyCrJk3RcH7gP9p82W27BAK82ne": 7,
+   "9JdmNWU1vbZUrf8ggJCwsnvwCaPMR78ZzoGEpaxbjfuH": 9,
+   "9Jjg2uTgbQdLV4wz89iibqDV6sDMmi3eSoro3PBmq6eL": 2,
+   "9Jue9dK87qSjHWK5MPKdVuyYa9ewyHh9KFVRvDU3c1zZ": 16,
+   "9L7t37xEYHr4qSz4hr3m2ND9giydXATUQ6dLJUmQCXZB": 5,
+   "9LjgFtTcaNi2HdcqRU3bbbAE8HNnN5EHGyTPKkKnsLvJ": 24,
+   "9LjpYA2hhf92yWbxkVPXjckHizA8E9vGQXHpAFbveJLD": 34,
+   "9Pbfv428WyrNgo1TnCdbiDo6iCMsjW3LxkjtskDuthCL": 29,
+   "9SguyWjeeTFw4SpwFeLHwy1j9rhwmQpim8AR3vGzA8Xu": 9,
+   "9SrPCTTrW8ZThFZg71Pp5J2jedgYgnfqS5fU7FJ4L9UN": 5,
+   "9W2eQ82xe6P7xAWPsZXqc9ncnFXnQJcDXWTh9NFvpump": 3,
+   "9WgU3jf2QXRsCVraTZanayidmvDjrFNC4zALhhG6ZL5J": 17,
+   "9XaQu3ZTq8nUDFgidvJfwTrqhMFe7TmTtqhLQCsWfL2h": 9,
+   "9XxBf5DMf3g4uCj6ynMXy3JUteLFgNekCxnFAEoVsigr": 11,
+   "9aLC1p2fLXjRP9ss5qEuAa5Mcx85LGSiNHTNy4pPXUKy": 23,
+   "9egYpNDnvbxQu71VB3EF5zqUFYafXiPtgKKErCDnZfZ": 1,
+   "9gqtoVqf1Wmd8M9PLHyQGmpsRH4ojebRHRmnFxbN9KZx": 1,
+   "9hWyJ2KHvH3WfWrPidjnDCEcDYu1enNaLsYGvVVgmoon": 1,
+   "9haTTboXwtYtnT1DfuX19LsTxBH9DaaXMTaXYE4nBjGG": 2,
+   "9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump": 3,
+   "9hqbTzRhLYysW4xGjx2fDJ4AtJavunYcpSdhktbP6qbV": 34,
+   "9kBCr3H16TR45hRg32LkExh4vzB2512zMpDvX8cmeu8U": 6,
+   "9oKX7JdRuLeaLcgF5AJGBJFCG4cMoFCC3pKyAfRBKnHu": 9,
+   "9qPCv4ASMohipXFrxm6gtei1itr4UYm9svNtY5DJyJJM": 9,
+   "9qVj18wpELGoJDiYf1sH4ju9UyHaZ31eWmEvYDhcWTfr": 15,
+   "9rTyKWmuocxCUZrEe31CPpXYf5yucYo9PxfFmmdkmoon": 1,
+   "9roaNDr11yw9hUtv8coRZRVBDhYW5wBifVbX9skP3Qeu": 17,
+   "9tbxZx1gvxXBdXQUxevTFPUawbF6AM1Dna3YqjHjsww9": 8,
+   "9tg6Jjp5TS6amTpXJT83cP66ueMosFjHtYnfzjkiUAxu": 7,
+   "9uxdUHMjgcfmQZHqPS9TbVB3fb8DL7N8oH6fazCxbonk": 1,
+   "9vinurBij389tE38KbNnFMp6HULUdwirzBjSd5yybXi": 12,
+   "A2YjrVVcr5XhPf6b2MJt4NAk8DeWvpt6Z3V9Pfzi7qrN": 12,
+   "A48QgshjDXShcTznnqDRsNZRBE4mkuPEyPymTJQhky3X": 31,
+   "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS": 7,
+   "A8RKSrykjkEeYSadcZUtPTVXiThZniCTFJ6Ldavm2xo8": 6,
+   "A9wFU6Q8vxEqt1sWHNfcdCVMqb5m6nW6ZAHHsmVULaj6": 2,
+   "ABfCZ5jkis4VvgiMEExyYrEa5yiiEe8Njof9RqTetaUW": 14,
+   "AChptT2ePoRFU92oKpYDgaN9JfdCrxPZ5RGoPx7Hw2sM": 15,
+   "AEwjXiZF6u97kZ7enxqn35DterWgfsT6GrkwtVXzYv2G": 4,
+   "AGmamfnT595MmpdFeoRqj5gGb3ExtyKwC6N9FmE9iWmp": 7,
+   "ALmbwKZC3QqibShvisW35aKAJn259qrh1w22kSUnTvdF": 9,
+   "AMC1qwR9KhiyrQBRPrxnfo4JfMeMZqEBvt5tgTytNNoc": 3,
+   "AMD8XwJXgQ9WV45Wyj9yFLejxzf2J6VM1PJY8bJEjeES": 1,
+   "ANiif5U6VmsNVCBFuBkLtHtixtyFzjwqmMhNQMVVUKH8": 12,
+   "ANvsL4A6tJKAXJsPg7XVSHQA7KYmFcpW42jPuhVtpump": 9,
+   "APy9jzGPtrpFFauKhspn9K9dptPrCJBYDgGmEWQd7FNy": 30,
+   "ARVBCjAxrsdc1rVH3rBWJH6a3K8BGvQChLAgw8sFPybR": 1,
+   "ASan3ZfEESnKqP7fAPCZXxr6bAabkAvoEeJm15WB66E4": 8,
+   "ASezMZkdKvRsSXAXX177U3PcjhNcApy1fAKnTiyAmoon": 1,
+   "ATCTmhxQNNKpf9x3Qa2CLN7p5oXoo9sjtweZAwYZ3B4d": 6,
+   "ATjSxKdSS9jWHgEipih9vaugGoq4Ngm7ffiA2v3jrS8M": 14,
+   "AUdYwi8oaQbkMHbrWf9Q9sRgfomaL9T1t8TTiDvfwS4C": 1,
+   "AXzX4agi2M571P6ANbGvvcci6QJU6j3cTfwDxhPbK1i": 35,
+   "AYcuapGC9x1mmKrWY2aSRiPtyseK4otP7JnLtqDLyUHF": 82,
+   "AZfJxqvALHETjM8Q9aRxRPM6aX7W9bFGcNnxvapMmoon": 1,
+   "AaU2ok8tgLMoaoiTQKq1xxDnudL5UqoXFLB8umvAiQsP": 38,
+   "AbUqATNsDwtXeF9RkfGf18N5xaiSHrPb3V9j6rRRWoyo": 54,
+   "AbybimACu76n5SgrJ6EfMHycjqraXLbSCJqRG4RWE4XS": 5,
+   "Ac3GX5rmrtRK3FseHhJuwRAA9G2W2z8nxhB6EwVGYmkS": 32,
+   "AjFCsDqFJUvJ3Chv12p93wbC8Pahncqi9DVVGJrmSCDU": 10,
+   "AjnFZMWdUuQwxcAH5n5tXNowAir54GvyLNNthFxGJQMS": 127,
+   "Akc4ynG53o5MkoytSH3NZEX3q3xaSNrwPU1DjG1jp8o1": 10,
+   "AkfHhmpa8SUn4rWpdnpqVQSza6viXv6BcJRqM9qEZ4he": 6,
+   "ApAfCE8ActHpdG9bsPrps9x4q34yVwaiBY2CXFkBTBBR": 27,
+   "ArtuYhWp4ysfevwqGukZb2Hehbwd89Nycse3VW9RvQgR": 8,
+   "Arx24rrYf5YPkjsPsWeu6SXnRt57nPxpoPeR1zZGyXu6": 1,
+   "AtjScyXpx8xCxxDWJgwS4evPVj3jS7FQDK9r4w7uDfXU": 4,
+   "AucwWE4VVkxcEvhG4mAyFGwxSSQR6SHP5WZxAQa9Zi6u": 5,
+   "AuvgGNaXVfDVeT42PRqM9mjLFq5xFnt7MHHtRmmfHpPm": 2,
+   "Ay2tmqb99zW8jvmyKzdzP7TPAT7wb4v5HoMJpmnyC2VY": 58,
+   "Az6dJvj73ZUWbESCqZLqFH9rxavi23JTSmsfW5A91tt7": 7,
+   "B5cPjm69bw7VKHYHG2DSvTUumSPUhZtodR4WmQThnCtL": 51,
+   "B6CRj4XdxGDHhGcG2VJU3udxTju6PYJtwAk84zohDKb7": 43,
+   "B6rAtw3D1Xb3bGBcxWpHu1jabzLg2CG74jgWu37ZLvnx": 57,
+   "B7FdWuwGwPaakvwa8LVThkfpA81Nzk7kWuaVtUrh2ix": 21,
+   "B7KtWEzuFvWrvyyu7N2Bto4V5q4jBARDGVbbkz9JFJSz": 11,
+   "B8dA4koQ4GU9gvYgAqAUUQnWNiXEdXMFNDuXmjLYzois": 2,
+   "BCcHFGNsvF9CMurHVgGWnHMpyyNpPShXKiXczsUSbonk": 2,
+   "BDVvM8h8VZJuKmFfrryzdEzAw7s5u3CtniKHmMcEbonk": 2,
+   "BJBqf9cREa4qBbiGERszia82SgxjGheNNji1cv15eRUY": 115,
+   "BL6qwCHL9PRp1PpToEnNfKphNg9gYYhmcDtvHUTV9ffb": 7,
+   "BL71CiKAMquZeRjj1r7Bgm5wzgvWdh8Yuy2Pwg52bonk": 1,
+   "BLtbDpybW9k5RxKpejEeHyTnyZMCrmPbj5fPuFPzaq7b": 6,
+   "BMKdM4yUxX12moFqVk195k7coMbaybd4RUKCUdm7D1Sk": 13,
+   "BMfJ2QAnshMM3PSFXjExqrgcPvReUsi4EWDBNkZheV9E": 3,
+   "BMmVCVSVs8o1FBRTKF1QmHAWjC9dnA8FCA6xG61qSAQx": 2,
+   "BNQZ9g2W6acyr1sL9CDGMtBcENWCMcHQsZ49QyH1kqjN": 4,
+   "BNihuF3NPVb1vZv98zT326TVgtvXqpBbKZuHpA8KYQ11": 1,
+   "BSC1obYuAkmregB9sbsEq5K5wAHTBSovzxdD9oAQ6MP9": 1,
+   "BZFYNPeQAEW3HWQ4DNsTVahC1n4ZjTgn6jB2nnBbB96W": 3,
+   "BaGuUazDrfkoiTty2oMEX1kYPEhgofBrsfQfuQwbMFx9": 9,
+   "BagE66JjCvq8z8TSYwN37BJLEXUpHGFmqoxvsFxEmRBe": 18,
+   "BiBBqHQmdMQ7QLHiiBETfSHttNXEQUoGAWc99G6VkYge": 7,
+   "BigKQAUNpJs5k83D9aaRL7zfA7AGYzWiAE535zM25sRr": 6,
+   "Bjmkx1qTuo35T1to7W3nG41E6YgyPZ98vQK6wyScAhJx": 4,
+   "BmU7FHngPTRCZf4Wv4vPsP8xvB1DqvxDJ6ttjpFDVsEZ": 11,
+   "BvkPHQCKRPiiNbi3ajccoyJz8c2s3Wtjeme78oAdq7Dt": 12,
+   "BvkbJaz3tZt5dLvp14bjSCYVPpmGSGQD8GGF5wKeYauY": 5,
+   "C3HLRCgBFipnZrbT4yH45thvSxFEj3H6DqHdhde2Ypx5": 10,
+   "C5s7Cat2HaLgoWttx9ScdLFC2aa23WzTLTSVKTQvmoon": 3,
+   "C5xph2yL6gMdxmuLGxJBkGpmuDFfyi5fqkBNhvL6pump": 74,
+   "C7JRpFBRdXdhPeZF2RRQG8jpZs3XY14QAqZTjVTkCsEb": 15,
+   "CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp": 7,
+   "CBX3t287TqztYMFGrDXq1txxmtrfyxz3LGNvKdVjzi3n": 3,
+   "CCVwuP9Q4PacwwaVCij7N2FRiEmhgGgjx9HBf5bn5qzd": 2,
+   "CCmPmJrxpGLbEC8oc4n9L7maNJXsGXTf13Uxos4g2Z3U": 10,
+   "CDY7vgt3B5qsJnWe64cdZH4DJMArvzy7S8ERN7H1HNRv": 3,
+   "CFBtb4RmcX3aW4erwMv72F6tzM88LT14qi6XmkiU9p9g": 28,
+   "CFkumtPfbjv21LTK6aTB8dXufvJXViKCNniHBT8mNQpz": 5,
+   "CG1T1RPVSgpfA87xAbr59GsdVDDRtzn5YAinFa7e6ZBm": 5,
+   "CGUynXkAdqW65obs2kL1ttxssD3etUxc2dZadPudmNDg": 32,
+   "CLVKobXWvpUk5rFycPhdrXLz55XXJuQVQ9dbPEcmnU2b": 8,
+   "CLXz5cdyfBto3uMDXUApcz5bVD8wNDriqxNLZdn1Tse4": 9,
+   "CNPad2EqxpRbzmzhnN9JBSwSV3a9Nz7E7cQvt5uGiJ4T": 8,
+   "CNmAZ9AJPDMjzbGG8cji4dsE1UEpWRZTWeAsT9i3pump": 3,
+   "CRh8zdxDdQi82mQraLHko5pMbFfBwLkH4pyZxn1Kan7F": 5,
+   "CSos2dBruC3eKMgPJ8bTTGmq554qmRAzp3nfeENgQM3U": 47,
+   "CTXGxYEXgqUzJJ2VRQeXuFrv2paxr2apuCgyJBKxjGHN": 11,
+   "CUp2dNAh6P2MWS2VXjX14A3ZXz8AoGLXcUiSYE1sCuHq": 10,
+   "CYyZVHqDTKT15tLvJcjc5zfEhvBWEKjnr1TBxUtFUQC": 47,
+   "CZPYuwT4n3ErXDN3cNdbguSKWcgRtqBqj8X1UabHsVA": 3,
+   "CaXfuSfV3BhTWpXhVSLbVk8Pp4tv9cztwWbPAHUuHUtF": 28,
+   "Cb6EQYNUQHKE6PXsLtvdmP4w2pMqhzYPSRdfA1tfvbDg": 3,
+   "CbEXERwGwWterf4svycLMGaeUE1AP45kFfyLYugXxcXV": 8,
+   "CbqNg6ibPWisdK3KwWeABU45i9baa5gk2swVdmfYQhov": 5,
+   "CcgFhJM3vdrkMQWgDXrUqJZK946EPsxp8FHSyb7d6McH": 7,
+   "Cdfzt5eWv1B4bh3sXoNtn7wCwmUgNXDupZHksGf3AiVv": 6,
+   "Ce4Ksw6eTXNeFy229R48SVvfNGFY4oxoRefpdA36gZVz": 9,
+   "CeEnpq27AmBTxHaScSfH9vn8zy8CWm43d8g417RZ4gov": 11,
+   "CetLKx8YKazqXBMqDFeVDxjSwevMXycRZQJsu8jFkrAC": 8,
+   "Cgyrb7nn7BNmB2Sheb8iJJZgXfVrRdDDPMnMENUcBfHk": 4,
+   "Chtdue3ZDwBFNsqHn4AtwBkz3BnVEpEFRB3H84FNzL5Z": 4,
+   "CjUuwjn8T9hdPLx2agFEcbgVXHiT739ZxvJKfFsK9r4j": 4,
+   "CmAmvvDJaxrftQxvMTPNPwbtSGvt8d1fvSTZCS8r779t": 5,
+   "CpMwAPNPYNBYp9HSPLvuGT88iYjQqSXE6NhjK88mQSxp": 21,
+   "Cq1vEitxMy3P7d3xTb5LD3UNsC3j17BTCjgxevrZpVzV": 3,
+   "CrTsnq9NuwyjcxJsiEmR6oMx7PhyVpbVRB1Z2bYL78Hx": 26,
+   "CsCVFNCVSsywGhYkUhvdL2d3fANf4QvsRqe4PMhLBcCy": 7,
+   "Cu9okZi8RRUmGeyJV94gPjiYa1T8MMxFfMLxLPqjnFzR": 30,
+   "Cw9piPPxfSxfQhFV3zn761svwGftgMB9JoLC1Uqe1hFM": 6,
+   "CyKoddiEPYvB76a2qnwyvwLD8pnXN6cN1QUJ5FH1MLgJ": 213,
+   "Cz4DBQxiFmAGoJ9bmQp3Cfntgy1uLfJ1ukrfEPZjsx8g": 6,
+   "CzDdnbqEf1QM46YbJ7bEaYGfQJuEHetLTqvdYqqBjido": 27,
+   "D2MLBxMPH94NaWvzTGT1RoTi6SbgWSVscQrrqJnGJ7XH": 6,
+   "D482PkfAbPPHw5aj6xBuhBKeJoBji7Yw6J3kTz9UubSm": 10,
+   "D5fZQPVP9pY7TExz6BK77h2yvniURPQuEDY5JWVm2GHi": 81,
+   "DHesqNdc9vMJpDq9PCGkSxghBaTNjDpb5W8kU18vVeRp": 6,
+   "DKhHmPgR5X6hFRqvbLMEzvHdAxmjqj36h71CUQfvaAFF": 23,
+   "DLJLHUt8DpKuoZomZSrm3tya9bmqdWEV44VyyjUYbonk": 2,
+   "DLrNUsRYTWfmWz3piib4BmphNAHcvwDUo3npucRwttMW": 29,
+   "DN9QUgbufvKxzVQ8Fcq9hZXqHJaDn27vD7iZ83bJKotL": 1,
+   "DPK9jBv2K1zUxcSnVWo81SyL2zcz9sviPJMwEQ3tj5sC": 20,
+   "DQrPBX7Y2HPW8bk5zcTWtbM2Sw66RY4mTLn4MUuwWvZF": 30,
+   "DRHtXBvrNGSocXiQVXhc294M2NV3riec13wz58WhZkAB": 5,
+   "DTt5nProiEbTkmnWxsaATcPjHfcrXdDcR4yyypgweDFk": 20,
+   "DUXRtduvFNfFAAjPjWGMGiMLAuj8F8XvsucowE53PZq1": 8,
+   "DVpwoMTV7teTwrBG1UiDcn8QBfGwuQ1ZaUdV2MNxFQ1a": 43,
+   "DXadDNgbpwDS7HzKXGW5hoSqp9AtnMS3ECtEPVWX92tt": 26,
+   "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263": 3,
+   "Df7Gj5T61maL2WfhhVHooqV8eKbsWN3R9KFYWbkHthQW": 2,
+   "DfdzqaySixELRnbP9tpEskjD1hu1QT2MK37hrJj8Wnu": 5,
+   "DffdPtAKvnP91k9Ct6QvZ8TwVvWbJ6CxRtGNGNh9pump": 9,
+   "Dg7vgLgKvtYcCbzkVZZxMKBqnusT9rzfdmrnQiFiTy6N": 102,
+   "Dhmm1wXHYMQwYrPF4sf17ihyMmRuGhfwmwVLBFd4HEpy": 24,
+   "DmEPhHPzXS7AVe4NUJzWkYgNDrDjoMK9d7x8zXSxzV4": 33,
+   "Dn4nhKduhY5psSYswLZQ6TwVZspTS95h5oCXzwtSCGta": 38,
+   "DnX4TdHSLXs8zriHgKwtCCKQA8AKLG8ui9KjWu81Ynsk": 8,
+   "DoGEV7LASBkQbibMc5k5vKnTZoMg423GpJ5QtJEGfm7R": 4,
+   "Doggoyb1uHFJGFdHhJf8FKEBUMv58qo98CisWgeD7Ftk": 2,
+   "DqA61hs4c61Y3WaUfHfXzvPAyV7cdV1rwa6co4CyxJqF": 1,
+   "Dt8V1d7RmVSh4vi5xhrJckV6d8YEPb5wkUFcAVpzPjLk": 21,
+   "DvdmEnztCmXwBnAbedD48XVGZJSxq31zNvnyftXdpump": 3,
+   "E2k1HBBjVh4ux2u9Ma4478CHv1KPD7dKaVExNMrjRBKB": 30,
+   "E2qUUnW3JD7ktqVhG64Y3pTGdgHkLzmeuYN1GXtQ6jS": 8,
+   "E6PLHDYu4PdB1j6eYCAvwyBm8zKaMpgse6aqdRhR5q7g": 29,
+   "E954vkZXMLVgnTtpWcxEtyyuhN5RqYJcrVrYTYP4qoHq": 7,
+   "E9FktfAzY3utryRdDoGp2c7CgAGrjTakKqMbbpMWTyQ3": 9,
+   "EAiDnvVx2wd4V4iuewVXSuRm4WPQHfP332dJTfvCs8Lg": 8,
+   "EAvhoXYaCXoEtKnUFU6Rrr7zamFddhU8YqScbtPvVeeb": 5,
+   "EGtnHN5ZeB7avsSvC3aBgmcvzjxheVfd4Y6TJUMmBNYS": 225,
+   "EKw2t6hyLHNQaZ9qB2MMJcLi1dXQhbDmBataZFi87bw7": 4,
+   "EL5jWNfrYEcaFQJbB55jbZeBqXQcmET36JhizxvjsFx1": 12,
+   "EMrcCbXMkhcMBmF2sg1sgkeBjAzMDxSZCVR8M4NQfU8T": 17,
+   "EPAYjK4qQbWfumsoHPxpB9M35gZR5an4BFUDdP7mnsyP": 10,
+   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": 158,
+   "EPqc9wWQe9H1xsUgdJ9d2NUZDZtCKGFrcQAXodeUWSg3": 44,
+   "EPtVcDa7ZNmsmXf6w27axQaC3djkstSXiGWbp7R2KRve": 7,
+   "EQaTjwPXQL1mwxfpwxVXyowDuirZuyc1S4SCmr4g3BFU": 6,
+   "ERSpPeNccd6FSJW1DhPVFPMxiQuYr7pszQAAfXispEG6": 55,
+   "ESWaGXZPqSDxQ5XRjGBVHPWNDi6LNFztF1yEDSf4jXYr": 46,
+   "ET2pKsYog61yNZ9DGUyYkk9NHMQtP5DEA5X8YNeZbbfy": 4,
+   "EVQWGcLnuVQXymmoTWVKQNYZHippinQj12arKuVakyLy": 23,
+   "EXAAi6CLWJBYvhVEfhTGciX87ZHuty5EM92AhGZR26oZ": 6,
+   "EYV5JS22BCPXP4Tq8VHDU87pJLgZKzc48FmUq2gHMj1o": 4,
+   "Eb1CkRw3G26LE5NxuS7bLBTdvnw6JKpSfxArHk6befb7": 39,
+   "Eb7cPY4rLdyZGHV2RJqSu44X8nmVRZKEBjDsPtLDFTUc": 13,
+   "EiSSkgkBb5MKkaPPLSH75jA7yYY7rs5icwHjsrbviovC": 7,
+   "EitwiinjMYquvyqWCT6oreekxp4qUAddsgB9afvuppjm": 11,
+   "EmZTcprRPEycJx7xQY2wVKUjgmx34yeFLqhpRcZBMTUn": 3,
+   "Emxbsv4NtkRggAtydNdo8gQ9tRArQAfZoQVqrMMGunmG": 9,
+   "EnGaWY6yBrgjDjsQXbvxiTC47vev6uJaycbfAvNq7777": 4,
+   "EnZZewYrQvu72QE9wtrmsoJLrBza7E5mNPpdAwrFaPNV": 9,
+   "EqRrejiZn7gScMniPeJj7cxNhbKuvuSrZ1bj3KHB1wha": 10,
+   "Eqi7oK6NQz9NECwGGiQiZoQbnf4hLcG76ChGuEcMQLa8": 5,
+   "ErJ2Un4yKHL8Yk9ndPvNL18zrfW7oHdsHtbPizs9Vtk5": 26,
+   "Et3ZQTfQAhM1nWubHSC1gR8bV4SyFRreuC1Zykj11eWK": 8,
+   "EuZF87TuPEeMRw5zwQFkWviGtm9C6HwUtChz1bSjKbs": 30,
+   "EvPuAT8twAicxs2npcjXzPQZ1YMZJHwzCu3ogvddJcgT": 27,
+   "ExGPxVuYr2SXRc2U5rTYyqnTVrkEGiocJ2RZyD7SKnxA": 8,
+   "Ey8mUkYxpcJhcQXagCh7KYv8EucxoaJ6rp4QNDqg7ac2": 7,
+   "F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4": 5,
+   "F8VV9SWR6nN1e1KD9CK9PVetohDE1XCfsNdSt3nzq7zQ": 57,
+   "FAeXMqxCVgu1djKHTZ8Mqo73TBKHmxEA4uddVEY8kUsa": 8,
+   "FCuwr1acNGVktJPfN5YUdJKZ7i2FWEL4YgNpaYVdtiuY": 1,
+   "FEznL1HkcQK3UTwNTaBmhT69PKHwd9tea3vHn5VhdoJG": 1,
+   "FFRcHBDSX578taJFXATsJvPyYvjjgcjM4PjqqXut3ByN": 31,
+   "FG3oXwC19rX1dCKUQMuCCfkuDEGPuBcFzCYuwqzzhkTZ": 5,
+   "FJN9YwSdstdMj6Dbx3bi1iZFyVnP6PzzswuGAtPZo6Tp": 4,
+   "FJqM6nTWvoyLgUFtQHQWqPDMsSg6NwH1M3TGNdqegx7x": 2,
+   "FPYrNRPhasxeufhnzmCExdcfoKs1dvpjeK54rDdt9YNx": 14,
+   "FRh4Woc6KbEpEUoGoiu7BJAosJNBxuBMRzdB5auy2oaQ": 26,
+   "FS8AV7wPwfrxw3giZr2g7Za8weD7GjN7BUChkmwD7777": 13,
+   "FSchBxePEYCaMSj6XktVrjxfmDB4pySB3ZbrWoB91Eex": 1,
+   "FXsyQM46nCLvZ9h4cWQZ3k2LPyXfyGRXPGPY2PgKbonk": 1,
+   "FZ1atsf7WAfxuDNLvc323ujZsNzJbpmeQi8xjXokHxDp": 8,
+   "FdqoPBssptSU7h24h27YE692U1fRGBogzCMAujdVVg1C": 26,
+   "Fgch4HYyvxQ7ZywYNg95TJm3EKjntALt9rxuuLpzF8qq": 5,
+   "FhLZUaWbNXLHdxMHtwcPf5mDsdGNRT7ha2NxebFQdPAY": 5,
+   "Fj79E8PmD29rzGmLVaW2cGtoc2HCQDm9GeQxZeNXGsFJ": 7,
+   "FjWmR62XXyzypR4CqziAuh1grZabPbkJXMYk6JihuQuR": 10,
+   "Fktdf3tGLDdbPms4NYUq2mqB4vmXGfvcDwsAXdBrV5NT": 6,
+   "FnTHvrhifpF8n8QEannssKqG8r1eW9MFz4rxdpfNTTWW": 49,
+   "FqHviXnNJJhGq7mWbkCPyaWN7zosqCpVAifYW8haahKE": 6,
+   "FqqWJm3Eapq21cHeWcWMhiocCL7ysKm2bP4bQSinmoon": 2,
+   "Frg8YdnSgwg1EEiU4mFA3cAFGENjMBiWCjSc8b2tsoRd": 6,
+   "FsochJ5HEpU7Lg28RxCDtUAQw3rQeSg3MAtNw4rFbUdv": 11,
+   "FufVkUXRNY27J6EPByLKuV2qyoQKaWViEwyht5Y3moon": 2,
+   "Fvm6bG5YBfReC1jdVN46nPYVQinLZ5UCXE4Zpdz3ULeq": 3,
+   "FwiEJUbo7KnuxbN8L7hedPemCUF71gME5Pkhu7UGT3QP": 3,
+   "Fyx95dxRKmo9Lc41qKy71xoZvw9QXXjbTnqh3N3CFETv": 11,
+   "FzzwQLB3UgESpKRaYz53LdxN62w38dcxw3YXJFXXfHib": 3,
+   "G2WXZtR1oKR48DAbXjKtxyfsx6G6Jb7UDLuUz3HCLfFU": 7,
+   "G4F8ne5w63t6NTSWNEy4yRNAcdCiyeuPMczETTDCaeYd": 5,
+   "G5nRJY4vuEmTXB2c664feVE9o5Q1KsQNPU3cMaPVxRfE": 15,
+   "G79i75PtXox7ZD17MUCUm4FQ8qZJH995VwESMdyHJsC4": 6,
+   "G7bF8xPk8i3MEcaLUju511Ke73FGVQfcRfRAythCuzqX": 8,
+   "GAdEuEipoFMMCkDU7GZNZfSwe9xmnogHpnNap4taYQYf": 27,
+   "GAoBWmHpBKGGVpQ43FoarU6CCrGPFN2S2XLj9K9Y62ro": 15,
+   "GC1ofJrwCTjPM6nBMYmgeB2Zjmvny8Vi5JpTBphvEM6M": 4,
+   "GCGDbWG6eqSxBEE8WbWwUfSxJ4PVuWBcwcpW5cjoEzYa": 10,
+   "GDbTYY4NeWcigpF3j8DYrKDCBMpEitsW4q8z7QU4ujCN": 2,
+   "GEmnGSfPhELCaw35kzNeyByvwhMACCdouAZZQYqmffdT": 8,
+   "GG6hQxZ3mVdcQTdaohT3MD28GjwF2TXq4GD1bg63cjg1": 9,
+   "GHQsKK1Q4b2UMZiu65GxPFjSjE8kr3dqVAjWNvKf33Dt": 6,
+   "GHnLB6Vut6UeYohKyyXX9ARQuEbXvocLbnHNaFpLs4Ge": 3,
+   "GHzEZ1o9j5uGN2dNjQGgvpTLP6n7NvCkhgMnhLZsYfk3": 8,
+   "GKUVWECPtzbPgWRgDWgZEEbYAEfTWmtKpFrMXcTMj5WV": 18,
+   "GKZASwh3xUd8aB93X7RyUu5iCxwUTngyukeHkzP7NdRD": 5,
+   "GMKUfQWzHJHNvm9KRRPXsLpRUyZk2kWjo1mnvca1VRnc": 5,
+   "GR1uHibz7K45jftdtwoLHhR7RQmsAwSGM46bDx21XZYB": 3,
+   "GRKf5h494qnPyz5zEADBanmJUGYeynemRGFDw3YZqgZU": 14,
+   "GRNDYDpqwpCm6jVxpbh4xT5AM4r3p391qYsKTHqgaET2": 1,
+   "GSQwfTnWBnbAjb1TgwX1FDgwrTmQyfqYfXKhZNCNNTFg": 39,
+   "GVE6FuMsJyRrQXM7jJeKFqhyxvxEQt9XwW2LrueuybE3": 10,
+   "GYB4VCBcQuuGRE6CrKW7EVvmMa9GDfjHv2Ga8zBRP51T": 1,
+   "GZYTn4Bqgk9xfPtyco4dqSUY7UbmuNy9szcKEMTXLXps": 6,
+   "GaWiEPmJCq5koSy8qcktu7PBLL55oPvK7RAfzVXvHj6z": 6,
+   "GbtQmYHnKo7W4reXk2yD6fG1f5CD2cyNC7HkRgdbErZG": 4,
+   "GeZozuhCJ5UN35FNGDmAyC5gCr64jtWVaVM98eutUxYz": 2,
+   "GexThZHgaswpAQ7Fi8QrHFubjPimUNSYhJiAA7XZpump": 5,
+   "Gf4UUMUteYLBsfXBCA2mfEM1wzYuL1jCBf4eRNnnxg2": 29,
+   "GgffRPCZxRdYggbDdBtc7zYtayZpfeetqsNJFbDX4c6y": 28,
+   "GggRhtgRcX8Q3WL14h8g2wMVBiSeBBfGheQxHUa9sWnb": 6,
+   "GhALdA8syjbwuUXC7zhvwe2fZKNmFH46cC52rjGdwhYv": 21,
+   "GhJH4iQ8J6utLAPuqGYc4eCKd2cKvo2SBzfxsK4WQamT": 11,
+   "GhZN3Rkdx3zygHVBh7VrLfxfE6zfQdNMh9DXTUzP2jLD": 7,
+   "GmNsAK1Y6tTWNBKZSTAtJY49czUQveboEU9poyGBJwgT": 14,
+   "GmmmeacyEH2wh9d8kGBmS5MjnsV88jJ7a8vJq7Mm1tPr": 19,
+   "Gr1WK4Zra2eyUYCHx7HAoHVhgyagpdy4jdfqrJX9DBFt": 12,
+   "Gsn8bYqQfdMxKQUw4FBHJcKXbeCVaD4BfL2Rej8qxmfK": 23,
+   "GwrT53ZX7iiY22fXHCUmPtXaPBERJ3wE57URAJCF4ChR": 1,
+   "GwuUCiw6wktDkg1SA3NP4dkbUxC3UYVhYNcFrcB1mSiw": 7,
+   "GzWaMkSkXAHnJn8AaEiy9rLFbXYa8S3CymDThbY1FocZ": 8,
+   "H2Xw6ces94bzwePQXuJsZmyebQn4nfuQzQJc934TsiGq": 15,
+   "H4jYr7ZBGaGjr99kXWbdCistoDengNopZncsXvJt6m5u": 10,
+   "H74CYmXgMkYHYuSRsZt6RJb4NYp2u72Vw8BS5huApump": 1,
+   "H9Bbmd2SuQRHGUPSdQFbYafDYPgbFsYX8XdrPXct2CSn": 7,
+   "H9FVGVLSaeKASCSniLbTh5Y23sWgAhSvVtpx2DBGAVuJ": 4,
+   "H9zccmDT4romipwXYPZxwkW4oA1KuDxBZnpPYKSr1RRD": 14,
+   "HBCWQb7AGCc8vh4TfCpDGMYmM6FYmprTbR6r8Hvu6oAD": 22,
+   "HDTsUEVZzTenPbe9LMa7ryppSPDtYgi2CWEfyHveiWFb": 6,
+   "HEU9EJZeAN7ufFyNSpnN1dFJJbPmN6Seb9kBdFWPYzGx": 14,
+   "HFCKHuiZVA1Uxmi1q9SRky8dR8GHwgNvjvGJbXKvEN42": 3,
+   "HFncRWB3s8vGCmDHPLj3M3QWmiTxAjPm4CfFBqX2GDdt": 3,
+   "HGYyQMyAUpv2RE56FQfkmZdEehkkeaaEJJ4m71XGZp8J": 18,
+   "HHzzJa51VpVyUUn9jijPtmcq8KPQTXthRW8mkAzFrMRq": 7,
+   "HKCUg6cdEynrG1ofhLwmpmgLsn7fR7KnAVXwvEb7Seak": 10,
+   "HLoDnwUuULj1adqnCaA5YDQ3azyeXs2jfcdFHwFhfKkT": 4,
+   "HPiKUqtS8w9z7uTGErCXyJXVUMg4H84kqj2jiR7Ruor1": 8,
+   "HPtJMxf88nuvs4ie5DunCxFGnGGp8pjwtE2LndszSH5t": 8,
+   "HSUQfQvJsP2e1LAWsctoY1vTbgrRskEd7D1mNVYA1zD": 84,
+   "HUZSMiQYcYwk2nCGjvKfjNJX26xaGcuFWE9e9ikibkGr": 9,
+   "HWkpRkxrtVuGTaf49TcNGoCR2gEKxqPxbFHWiC47moon": 1,
+   "HXJ9zuSJNGyLSBskwCBkNF7cwaUGR4PmB45nYHJGoQm": 23,
+   "HZfkaGdx2wBa6CUnCrRofrfXk7NC6WCdVuBNTuFC2DDc": 22,
+   "HcRy1S9d1BVxuvaXcwV9jxHFj3gKWtHrK7k74S2qa2fu": 13,
+   "He7DTMP8exAaky86cF4TCqzMxDptCnvWBCXo9UgZS866": 124,
+   "Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump": 3,
+   "HhhUfjuWqxQXpLvNd8YD17HrmbgBhyYmLNhDfXXgMPmH": 17,
+   "HjiBij1BcEwjcgPEb22K8y7imdgaf1kHGMHuEgcDpump": 3,
+   "HpTxPF6S8xz4PAVpDHApvvT14yKTjCw1NZqXaQ85Fbcw": 6,
+   "Ht6NzHQ2fhsbV8DFBEGuQcWRoTroNcuLrhY8JdNU4wvw": 3,
+   "HxydiQsohwVdFDtXmiehZYikXEbYceTi6dRP4mC1kMd3": 15,
+   "J5LN1d8r1tpE3qwTydVdfTtaVJVmQpLGXmKunBys4giA": 2,
+   "J7reZLCBbUPwr72BmiPkjEa3cjCv3iWJYG5rqSyz6KwK": 18,
+   "JBjS3aQxJ2oxGHQLHTGxTCm2inKvtF9UssKfkEyM1BzH": 5,
+   "JDBuxMLuHREsEb6SeiriXBUnyqutEt8PR2jtJNzLZjky": 11,
+   "JDSyKhUXxRXgdBqDGGrZTxfRNSyX56jUukC6MgRZbNG8": 8,
+   "JDpXyYeupG2bSWTFkY3tqBfB4F8WnTgbzEUkygR3hSHj": 4,
+   "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN": 2,
+   "K4jy8prw4HRLJsKGwMkocm8P2sRrgkSVeFxjeeW7h4R": 17,
+   "LqCTTpPGkUyNSwgrjLtQvc3n77RG5KDUt4PF51TyN4c": 37,
+   "METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL": 1,
+   "MYJncQePwUrFBJ8KUGU2tqRn1hSXA7z2rcYJmoqb1rf": 1,
+   "MsjtzSQut9fz2FtpYffzdcnXhBzgNRXJVJL9F8ixaGd": 13,
+   "MvtcqH8fYx3crg6yhZnqevmWgNQCEyRWe1QpnkA2NFj": 20,
+   "NEgsQaGeNY9gLtVJQ8K3HxTgVz7xC4kiLgKF3odtRRW": 53,
+   "NGq5xUNYbk9W57rqKfjx6f5NgetD87MunJdpE3TT8cC": 20,
+   "NjTGztPxqwFFQon4rmsVJJGGHyopFinAEu7TfP8RK27": 11,
+   "PcL6w1su91XDCVFX27zZNd9KxVjkSe3MLaaniKFTryq": 31,
+   "PcPUMWfcXhtiHYMxM4AW1fmGpTTaoW4k47fj2gPqY1y": 24,
+   "PgC47DkXptCWNz5UAaPQzeTxbK6T4YnYGKv2tM795Bn": 3,
+   "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF": 19,
+   "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb": 22,
+   "Sgmkkc4mJfUpJAKwJXjZw91z21e7j552yNoregXjGbv": 52,
+   "So11111111111111111111111111111111111111112": 8552,
+   "TTWofwAge91oFhZs7kpQdyrVRkmevgM88xijGvQFbKo": 13,
+   "Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg": 14,
+   "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN": 1,
+   "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB": 2,
+   "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp": 1,
+   "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh": 42,
+   "XsgSaSvNSqLTtFuyWPBhK9196Xb9Bbdyjj4fH3cPJGo": 1,
+   "XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX": 2,
+   "XsqE9cRRpzxcGKDXj1BJ7Xmg4GRhZoyY1KpmGSxAWT2": 32,
+   "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re": 7,
+   "YQs1eFGSNZfUSYcYoUCV34vLrJ7DkuVAgNyABQMGskj": 10,
+   "aT2ShhAPpgtwzrbHJDBijEhwqYfeUeQzXXWkWDonZiN": 7,
+   "hVPvuastNN9BjpE7BmuQdGYtcvGkkWTFgnfANCjwtZ3": 22,
+   "jgYfQvEEKqiAnM3iRxvq78pSCZxgxoy3Etf8NmZxSP7": 12,
+   "k5aaDUQpmSVD8UyPQgyTuvWk4hztk5v9f6spGNJwcf2": 14,
+   "k9NVqMN75ujcYh8XZp8qb5CtagDxpBf76f8Ai6fkCFj": 11,
+   "mWqBqGHntSgkVSe5JS16xgqDeY8fNc3RfekVktPdCrY": 3,
+   "n9DS7t5BP8YgdVBpB2BvUgxcUhCtqPCjoGfFJ1rAFGC": 2,
+   "owq3XuaAERDfwyXW56dss6hz2pHKGccyidzFzu3ztTR": 6,
+   "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn": 234,
+   "y1YADZHD3TnozuiwUezmPkZr5vmmEC9EhbaVuzpijaJ": 25
+  },
+  "pumpswap_nonzero_by_quote_mint": {
+   "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF": 18,
+   "So11111111111111111111111111111111111111112": 1
+  },
+  "trailing_by_class": {
+   "mixed": {
+    "nonzero": 1,
+    "zero": 92
+   },
+   "no_amm_trade_ix": {
+    "zero": 335
+   },
+   "non_wsol_only": {
+    "nonzero": 17,
+    "zero": 9375
+   },
+   "pump_trade_quote_other": {
+    "zero": 1019
+   },
+   "pump_trade_quote_wsol_or_zero": {
+    "zero": 4887
+   },
+   "wsol_only": {
+    "zero": 8459
+   }
+  },
+  "wsol_only_BuyEvents": {
+   "cpi_only": 4,
+   "total": 5160
+  },
+  "wsol_only_SellEvents": {
+   "total": 3299
+  },
+  "wsol_only_txs_excluding_episode_pool": 8311,
+  "wsol_only_txs_truncated_excluding_episode_pool": 7
+ },
+ "pre": {
+  "amm_txs_by_class": {
+   "mixed": 17,
+   "no_amm_trade_ix": 25,
+   "non_wsol_only": 2504,
+   "wsol_only": 2384
+  },
+  "amm_txs_truncated_by_class": {
+   "mixed": 2,
+   "non_wsol_only": 4,
+   "wsol_only": 8
+  },
+  "n_tx": 12760,
+  "pump_trade_events_by_event_quote_mint": {
+   "11111111111111111111111111111111": 1396,
+   "3JpsrHbm6VXMLfqctxeRp65JULFVyjYXJB1Zxcq8pump": 5,
+   "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh": 8,
+   "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump": 3,
+   "7SL2VnfYsChvog5oQY9Nmtqu1wceaMiQzWoqoLQpump": 1,
+   "91Af5cXJ6nGa9tvqfrm1Ne3oKGFBvVARhs6JQzzApump": 1,
+   "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS": 42,
+   "AKX8YpiYgEQYxsycJ9KVX5rmtGefy53XgHya2msjpump": 1,
+   "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump": 9,
+   "C5xph2yL6gMdxmuLGxJBkGpmuDFfyi5fqkBNhvL6pump": 1,
+   "CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp": 4,
+   "CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump": 6,
+   "Ce2gx9KGXJ6C9Mp5b5x1sn9Mg87JwEbrQby4Zqo3pump": 1,
+   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": 17,
+   "FUsiXJkC42gq1foRr6qKho3qUgaotCPsCBhGnjHKpump": 1,
+   "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz": 5,
+   "PEPEqnuuCDbBC89p1u9vpnP1KQ2oj1xTcQBsjt9X55m": 2,
+   "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb": 7,
+   "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN": 1,
+   "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh": 26,
+   "en6Px7mcH2CYUESXeGKZVJcxwzUVQLpdz3n7ift7o4a": 2,
+   "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn": 69
+  },
+  "pump_trade_nonzero_by_event_quote_mint": {},
+  "pumpswap_events_by_quote_mint": {
+   "(none)": 31,
+   "12hLQkSDLt7dmAXD4Hsinnn7SwNwp7RedxB1TGYQu6TV": 8,
+   "1325xzcXeuxf2wUaHMdgAbyqc5sUbWZPVUALHiwuuUpp": 4,
+   "26DKbUb5RGjYupEs1BPyXp1bGTG2rwDiTTjjH4zjtdFA": 56,
+   "26KrUrT29d7NzUydAxNsAvY1Mf1rcD52G4yELVqobonk": 2,
+   "28qNYEaY6piSWQiKEZ7GtmQzf2QS2gg74E6QnUkGNkPN": 12,
+   "28ssXMBC6fQKtmTCtWP1PLeYwoWXQMuyAbk82Dk7cjjn": 4,
+   "28zwttKxeGUgN4moesnX6amEYSh3pR4aUqcZYE2SAZYw": 1,
+   "2AxE7fYiythYrm377BWwXmJo6MiZPdETGSUgs2z3nWCW": 7,
+   "2HWFPa6y1Kq3Nv9Jxt3zGRRsSPdmJMK6qMcp4w7CJesQ": 7,
+   "2HecGsN5jGz6A6LutNnk5YFNbBUgSSPzhHKpKJjtXanG": 6,
+   "2JY7ntuMrF5u9XyTZgvG222bftyLZmUPhbgPtMMqiuZT": 36,
+   "2KPBo5v9niFgn7XY5qjEeKa4hRcH4gDgWXEUbjJigDfn": 7,
+   "2SLCGkLyTr743WkmfknNYYepCf87fmyU7jSk7NyCwuLe": 11,
+   "2TjByQ3JhfTwi3asgxRej72shUY4BmJGtwFGKbmaJqxj": 12,
+   "2WoSe9fgZE7bHFfzyj51mA69Cyz2uqLikg7prwa1KXwR": 6,
+   "2WwDAr9v7SZsbrtihq6ExiE86Gb9JtWEFV1UEwr3at8F": 3,
+   "2XYQrGRZj8tPAq59tQeauZFeBpFA4C1xsKbcuaeyk1Sq": 7,
+   "2ZLFDxSZ9rHSFHeQk2Vw44N1K84sYDFoWrmBS5pNoWjf": 2,
+   "2aUREsWjAq5X2meXGzCKZZW6ZraqprHqWN7jFu1sDF6n": 8,
+   "2fWhwz3187tvX8HgUCALbZy5FD2DRBx7stt9HqSbQdTk": 2,
+   "2pjEcmrGPHFGk15Wx7Zzuey7wZXZq9BuWDnNmtiLYV3x": 6,
+   "2vafjkZYasJVo2XocVRx8xz3CEyUEkrKasNLfH6zjx8n": 5,
+   "2yKGJBun1fpgfJeS4z31WsAQuono27ySJv7kGkisstjv": 19,
+   "2z1fDwJsqGDARd2NTUZyg7RMQAusQmdKdCwhkpVbkoVU": 7,
+   "31HzUsjzTt7FBCGnDy68cBnELayVsnd3zYEBtsXXpump": 2,
+   "34E58oRdqXB9sEAKwYi9Ppgpz8EHGxx34dM7kHm4DMsL": 7,
+   "37CMHVaptE94Ez6Z9x4P1MTLFJodJ97jE2zWM4dgx6GB": 3,
+   "384L1iFztgs7LqJTiaTZhWQHxnvuWFKAfnWnQfYnVWRn": 24,
+   "3Cm3A8GH3xmnPGJdsZAh8yFVPZCsdATtb69BCwTrvCYy": 32,
+   "3DcAgzF6pXZoBpiFfwbnkM8RWMDKBYHEUsxTzRP28chS": 9,
+   "3LgwcYantRMChkAiN3uaDCiuVEZThLS1NejaHxUCqfj3": 6,
+   "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh": 29,
+   "3XGjDfS4fHxfY8ogspXf3Cy3r3ugtp6CGNCPBcK5Pv7j": 46,
+   "3YZ5zdxLCSPi4RjUNNiZ9Lcz3d8WDVwQJRsRmL7hVG6X": 13,
+   "3ZaA5nVotdx7n55qiye5mG4dTmxRMawVzc6e91MLMxEB": 9,
+   "3cHV8ycpo5jYMMUF5S7Pq16DKCXd5etXC29YVbikUjFH": 108,
+   "3f5sseCWdfLktLM34HW2CgffrcDPM3H7KS2hSSsW8DaY": 5,
+   "3fuCpyD6zGmswZRF2HvmR9w936UUojNk9iQb3YNcpump": 4,
+   "3g1eBHTP1zzs5Wygc3Z7ULm1r9raupMqivYoyRJhxyvQ": 2,
+   "3iwxwo2GGzXsJb1Na2JhXDX8EVcMYCESMgWzqmNTxGEA": 13,
+   "3nBuiKADQVNH8K5jobCXj9wgwX2MtY5Y5U6jL9zAt75b": 5,
+   "3wi8noweqMuWMvoJZBEukFRGzNXCwqWRAhiDirXBGs6g": 7,
+   "3zCEksbqoKvE3oMeVNLo4hbKVsNbh74QKJmVyu57Mjgx": 9,
+   "41GqrUM84wDU4gUXkQADz6LbGSxaH2qdc1js6PQKCtyj": 1,
+   "4B7foqHkUAfL69Kxr1zAXSPz2HrGgVhTTnwGemYxoGrC": 9,
+   "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump": 5,
+   "4KFsskVHZuTJjticEYf3KVyg52Kc527c2BSWtgscVhEo": 5,
+   "4fFJEaompNkX9nE2psk3HUQpxTKwjqMMSVd63RSP23Za": 5,
+   "4j3h2SxgXCWsn4j8RRzbozHhw4wmwaQ2EiUCCz5igN47": 5,
+   "4kPufTAv2nwXQgt5ZQwpBcGEn1FAAeWMfVL4KVy844J6": 9,
+   "4tjvMXmca2bgoHgai7KsetMeaeymgFTKhMxusCXqf2dZ": 8,
+   "4v78BmdTYjLbSSg3pBwcW3wah57L43RAESFYSbkmbMNr": 26,
+   "4yYwU4rgAKqSdWq7hoBTfV9UPRKKxxCk5JSgzNv8ofmJ": 8,
+   "53LSDkQ6XFqZrDwtNewPWxkXeb3J9ZLemC9E6sXcswsx": 21,
+   "5GWWxj6bKnbrv6scSGgqKsZukAKJJwHAigX3sMJFwc5x": 8,
+   "5NdpNEsdTibStM5keJ9nAuwFzmrUC6LJ5eWcQrAWePtB": 2,
+   "5VKNKN2rBxKz1kzbTgt7Lk2TVdHZTHr9spPPSCUh1ex9": 3,
+   "5WRbUJJsqF2hf2aAXdWhm3s4ZMRDPFzXb1LjjadBXd18": 1,
+   "5h22fYyDQy4oD3ovEnRSfRFpLWE8GgmTLGLdez6zcr4x": 2,
+   "5ig6UCfinktxhztPfmr8mhVPKQ8qkbhbP33MzcqZmoon": 2,
+   "5m7aefD6tPD2XfXtp6x4EDuiR5FEe2A9TXUuFnFXgZtX": 1,
+   "5mhp8cAPmUXaHF4Hj5xwhdshWyUgUSMmQoTBrKN1AXz": 40,
+   "65UmzBicCMgJgKzfQquiowFtDYUiDJDNbDbMbKJ9kugU": 11,
+   "65kRSyUX86zEHBkpPy3tjvspE6meQFhkCBmRqGTGG9gc": 4,
+   "6APT2baDFNfZ2NmcJCexR3zJgMNYKRv2wmYFAGkZWswa": 1,
+   "6D4GC4933V8C9yDkE3dcSqtyTAy7ramwwnWpoGRSMSvC": 7,
+   "6H14NVompy66fSVvdhQRyU5vSnj63qJdXknqJLdQVRjY": 8,
+   "6cksb6WPQUW4M2sEVpaZujmvichyxpD7Kofi5ikTZyKE": 20,
+   "6dJzUf9zUTLoGbzJ6MZMPouvM4x7JPrMEAQcgcn7oLgm": 36,
+   "6fP2nGvmgCj8fF3KCR9KicxSckwg9nYPpJ7cMFvwZxq": 21,
+   "6fk2E9bd7St82oez2fLu8cc7hRGwo9MjeAULoAEfSshm": 9,
+   "6gn87jHdE4TSSkzqVSUTDdnbCteLJi84Xq9Q6v3hnHJL": 7,
+   "6goEEsaGfkxvTQ26mroAcmENGqAc1j3ZR5LNmTEL3sQL": 6,
+   "6gvhHkHYdjYDGH9koggXaz5hUvpmatCEsr3zrcXv3q3": 9,
+   "6mCjjAi6HBeaPRLu3wAX2kjuSNZsv8fYSm72EMUSRPWa": 3,
+   "6vfCAQ2RUERVGih9Gnd7wPxrFd6mYbi73UJVsXHHgLjg": 26,
+   "7P4HBFesCedy48gX2ZF9inqUYwDGmYsoFryFZwQJ32Gf": 8,
+   "7Q5f35bW6zqdW3HZyhDUDGxVRZLyYmCKisvcrS5BrpK9": 2,
+   "7SL2VnfYsChvog5oQY9Nmtqu1wceaMiQzWoqoLQpump": 2,
+   "7UeaJGHhJhgmVkEhguboEYjj6A5n4wVQqoNpqU1xb9Tc": 4,
+   "7amevbbeAvnJrkYu7sKhKJ7xV8fE8QU9BGQevaLJ2SGH": 13,
+   "7bAdqJzSUnE7FDyvyamPCbLPfH7gZrUxaBobVyAYBJpq": 6,
+   "7bgjtkNLTeuC1hDRAZnDGXdjjDeSurz5v9yMWn7iVccP": 7,
+   "7bvNG8c6vKNMTbXVR9hpwX88WXb7JRsZk3skfETt6mk": 34,
+   "7f1LTHWnycy3x18TjyBYcQ6nMwcyj2tAh2271mSD9fKT": 12,
+   "7fMNvkv1NSiQYR2WyZamkCBztMFBUuuA2Chixt1xrT1N": 7,
+   "7oMutvqyihT3LjAQQ8wjkVPKbuLfgbcPGDMhENWfjKiQ": 7,
+   "7oarDxxeeSFdia5r3BuEiehXixU6YEL2AcYBTY4KJNPw": 6,
+   "7ovesLcVPi8giC5kkegdDeWCD3D5RC9r5UNXBxTnMtxD": 9,
+   "7qj3Mx4Kh53vxd5ZX4cTG8NXVfbVouCxgk3VGdmYGNCE": 16,
+   "7sngVJKU1E1Hqzqo9pTc7AhiuT2riLGA524ASixC3LzN": 6,
+   "7thaRKUN7ctgL7pnQCoYN1qAtDpY6WYhwX1s7rsWrQF": 15,
+   "7xnTtXnpA3yVEtUgfavrsiy4wEvwXzXD1nXd9PifiE51": 9,
+   "7zdxqZNyGeyQyy2PaQKnfti3mS9pjRmbUYqPWCaccbmk": 14,
+   "81ba5UwBpCGrvxeExRBUJxgwMwQ8gXe4DtutHPAc16b6": 2,
+   "82LH4aP1XMnD9y32MLkdXKZnevigC7mxNf1E8hGj6YBB": 6,
+   "83o1bHerafv1WtBSKPgujo6sAdqqNSnyjm8iKyDYEsoq": 16,
+   "85zPkA2NdXhmXYwbMajBb1gw32Y6Fic3NWR6w6JQFJaG": 2,
+   "88GReo9ed7ipUX5AHUgjVAFiZy1vG8nv9AMyfJJWcpvd": 1,
+   "8D4kxiBEuhGkMZ639fuPDYcxLKrFGWxNW9nphyfpjDV": 32,
+   "8LaWcYaH1dWYP4Y56pGQm8B2QpNYxJGocfxVGybTyb96": 6,
+   "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ": 7,
+   "8UUZmtRPAU3X2RviYXHCBaobYEwpKDcoAVjXwJVWbHKJ": 13,
+   "8VMDMzKNUbLhKysFynhX9GoifoSi2yFvfCRFJhgwUHWk": 2,
+   "8Wm2bZKzE5e7HCf8PepmwRrkhPQFPh2wYoETw5v2eFRg": 47,
+   "8akixKbLRfdUTaQQZGrpHsAYHb79cfqWpXiQ8qqVX5sq": 3,
+   "8dNcod3F6QMgwYQd4G5KkFgPGTZKHaXyDEy1om89VPQe": 8,
+   "8nQn6i5LN5zjQLwxQCeQ5rXHwRdiHBHoWsgiLurm5xRH": 10,
+   "8oLAdkQs4zPxaxRVLsfLsYy2rD5Juq61bvwkShWgPdG9": 9,
+   "8qkDvPGmkkGHv1JaEyzLrJsauW6xGda88mpcSKL1pHaR": 19,
+   "8u1Pstdgi9YUAygxo5Me5aX3QHBYEfdpT7Juz4pTwxDc": 9,
+   "8y2X2Ft3qE3b74zmBKrK7Ps8vb84Fq6bFbUt6a4Jpfqh": 7,
+   "9Gn6RkMsVH48sErQ7HBzNBXBXH1DKnhBgW2MEN1jHR7": 3,
+   "9SzFJeY2sqbvLpJwKjW4sckpWPHCkwQMrf168jqnCyRV": 5,
+   "9Tyco4AhqtpQ9NQH4rSP5d39egP2VfTjoL3nZxhu1HWZ": 12,
+   "9UAuMmDF1eDzq2hLfffssRYH4Su4wF7fbQ5NWYv2bonk": 2,
+   "9UpX8UCsWkwukVVAnyYTsxoswEb7vUYgNzVQsMq487Re": 2,
+   "9Wt5rHgkoATiJDi5JWnJwk89MuW5yJoZY8nBQjdTQVEV": 8,
+   "9XaQu3ZTq8nUDFgidvJfwTrqhMFe7TmTtqhLQCsWfL2h": 10,
+   "9agr1sbyKpjZ6dST1NSZ9yGqAT4u1M571yBvSJmzmoon": 2,
+   "9hd457A4T86UFffx94r8UxBGVepWgewPSTkv96aGM4ga": 5,
+   "9hqbTzRhLYysW4xGjx2fDJ4AtJavunYcpSdhktbP6qbV": 70,
+   "9inxbRSpS35TFcQLEC6yDQN69avL3Ned29rbDHZDP5Bi": 2,
+   "9q9NJ9DGZAuNVQTkUbqaHyCq5NvACges269sRX8Hmoon": 1,
+   "9xfcxKdAw3rhVadJjErUnBSBQDANwwsYj24EqvYQ4YfK": 30,
+   "A6oYokQTLTy4pqSY9VkoHVtWph3wTgybs1G5sTdEXyCN": 2,
+   "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS": 1,
+   "A8yXoDwQbQkdpcksKmLQpiLwUtZ9sXKmrGBkx8rTMczG": 14,
+   "AKhvthCrNLJ7kueKb2es2qJzk422VDHj64KQ4Wmzk8B7": 18,
+   "AKnU2jfVJV6cm9ofywfGvV15MUWKFtbSRCp4NuhNoWu": 2,
+   "AMC1qwR9KhiyrQBRPrxnfo4JfMeMZqEBvt5tgTytNNoc": 1,
+   "AeU6kMMhxK9WiD9qJbFUKRGoNxxTVpV2c1JBSDhcy3FZ": 14,
+   "AeibbwqUzLhtcw1bBYBkdAg3LApQDprRJBv63bZ1K4zb": 2,
+   "AiX6YH4BzQwLmFT5JJ34ywDJUdUUU2VGE5zjfikh1RLM": 6,
+   "Ap33V5D7EM3JAeoVhkDC3Wg96BASaTxpwYEG3EGnSFvn": 7,
+   "AtLDnsU22Hxk9Wwc3NHhzd6538k59hPUTihGTWry32CX": 6,
+   "AuARvm6w9orQ3SGVmkTK89ryMBTrTLWNRjzCvWkMAGYb": 10,
+   "AxCSkrCKKjRAQnygmQPpg2xEAfKWvQvuDMa5qiWsrQxu": 32,
+   "B5d3CBRb5GwWuSYcAeHaGkTzoRgg1HX1Gwy5tiz3sEK": 5,
+   "B7c3UCqJMDRpL1bfhStSH8VjeDJmkDPb3ZPivwsVdni6": 1,
+   "B8dA4koQ4GU9gvYgAqAUUQnWNiXEdXMFNDuXmjLYzois": 3,
+   "B8zGiHFsita1y7tzRa6FaoaCc4k2er2J9SnGm1oxT1bp": 10,
+   "BLNMx3VYUsiKfrtr1qvEhjUhAwxm7HzoQAeVpnfZsJFL": 4,
+   "BQtXMJKoSehtqXCUcHgAin4pnvAhpy85rtjgRz7T4UxD": 4,
+   "BVeVred9q7s9MbzMJy8rjNsXP1d1MtYXtghVucqJZajM": 6,
+   "BWJtb54fTC1htq4SvYanL3Me3idf6MTDWQHkW91hAgpi": 29,
+   "Bgaicv2bChXmJVGCrZ9q6Au7u7DmrnfpLm6GN7vAfmDi": 9,
+   "BjZXMi9YttKbYre63z3u47PtvrNZ8tz4naxJ47wyq8zz": 13,
+   "BzRM99DkFyNuWjgTDPiEscBVhfcmYL2sEoqF69y2aA5M": 3,
+   "C2WYPBBHuEWU84wgxEXSD1xLE3cLP6SqQPahyNbnnSzp": 1,
+   "C5PMnzauAoHTZ9mEAcwB8ayREL1JPfa2mUQyo436rWPt": 4,
+   "C5i61DiD17y5ULPPpRuMXLKEgxEhPT28E6F6bXy4NaKC": 5,
+   "CFf1K5LzPQTGg8uXcfy1VXKPdwYZkvXNhSZYXbB7GYRh": 11,
+   "CFjd19FoqT2Mzq5cDpHUvbs2R2BHp7cyXCdJYNMvsw87": 2,
+   "CGU7mLw19ENo2hzgtySPuWNrLaErHdpfeLwMmKF9nmxq": 2,
+   "CLwcpgXxjgEhLBCcXi7rPzvJcCkqvNBjFdY1zR6ooV1k": 13,
+   "CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump": 4,
+   "CN8Q5ufiNmbfNihdPc54Bfeqsdd7racBJAWN7hYWAbP": 24,
+   "CNDfYJDujqGKEjZtqbakLThBxYfgAt4HQZVRtm8mhjCT": 1,
+   "CRiLpkRcjoXwNKTZsudYDYXX1tPbWUAnYHHWQfNNPuDJ": 4,
+   "CUp2dNAh6P2MWS2VXjX14A3ZXz8AoGLXcUiSYE1sCuHq": 5,
+   "CUpyeCisyMWYDTqDf2YU373nHm1BaJ7bFUSyGqctQ6af": 7,
+   "CZWbsti64odqsD6XDdUfiNgz2hG4Q9htzTmo78NR6Cs": 17,
+   "CarF36Tw2gxz6RUxLD6tvqkC4G2LDggKbK3kCZMimFeN": 5,
+   "CbcyNo7m1amFWqEQm2m4PLv1UNvpcL3C1Ujm6AkzpKoU": 4,
+   "CeoEJB5sfBY8MSygKPAGWoKCrUMiB2CW9iSaxBgXjTAu": 87,
+   "CfsqF47EqEyjDduYLYcfRR9JrqxbW2gAQHZ5QtazGUfi": 1,
+   "CjwovqsuypwuCUcwBPTQMUaN4vK6tSvBGXGAdLLAZpp9": 4,
+   "D1chnXKZ4X6467HaMfMdPb8UeMZ4XD2gzhgwfuXNVuQN": 5,
+   "D4F6Lhty9J7iwDGSqmoSbsL2uAynmnwvAy7qQErrzd4M": 20,
+   "D56KQ5tXWaVepDVeYsDH7TJ6JTLqrrYBpMaRgwyyjk3d": 10,
+   "D5fZQPVP9pY7TExz6BK77h2yvniURPQuEDY5JWVm2GHi": 42,
+   "D6CfQoXKyqgJC9uRydurs5tpxFrywog1GPuBC2spdHvR": 11,
+   "DN9QUgbufvKxzVQ8Fcq9hZXqHJaDn27vD7iZ83bJKotL": 9,
+   "DVpwoMTV7teTwrBG1UiDcn8QBfGwuQ1ZaUdV2MNxFQ1a": 27,
+   "DWtfNgG9ZrxzRtwVtdYtodHayM5MPqJ83H4kv4g9nAe6": 7,
+   "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263": 2,
+   "DfdDTNPmA64VBBgPu8WuEUzT7GZvmjxyUppbDCa5LmVE": 36,
+   "Dg7vgLgKvtYcCbzkVZZxMKBqnusT9rzfdmrnQiFiTy6N": 53,
+   "DgyGGm6WNteGFAfKcyy5rcSoSJCBtNfZK9JtfS8CDeHy": 4,
+   "DokDfbgWcnpEcncAXHv7XDWVPpj9fBAvhhdcefv9YnL6": 10,
+   "DqMbnJFPSnWTBV9Kz39E8G8A39ELFrsNYXyySwCBBt9G": 2,
+   "DyUBkg12T3NMqZ7E5hZFeCFN5rSXmfv7vMrMN97SDjnS": 9,
+   "E8ybJ8aPHKXodSKdWURoUe1Uzvdnav68FVqgddi2654t": 4,
+   "E9FktfAzY3utryRdDoGp2c7CgAGrjTakKqMbbpMWTyQ3": 6,
+   "EMrcCbXMkhcMBmF2sg1sgkeBjAzMDxSZCVR8M4NQfU8T": 26,
+   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": 34,
+   "ES8g2RtKD3v3BGp6ewo8PQm4RourDZyd6xNeijFwhnW6": 1,
+   "EVQWGcLnuVQXymmoTWVKQNYZHippinQj12arKuVakyLy": 6,
+   "EYwXfv65WYtm2seHZ5VrDo3NFi4AHeeZQ9uHh8mTb4WC": 3,
+   "EiSSkgkBb5MKkaPPLSH75jA7yYY7rs5icwHjsrbviovC": 7,
+   "EitwiinjMYquvyqWCT6oreekxp4qUAddsgB9afvuppjm": 1,
+   "EmvLwj7dcicCoPRDaYU8gvebNp7FEWPg7LEtt82LfhF": 16,
+   "EryAkE4SMSK1Wy46QWQ2dnMc9F34n58HkHqLkM14GiJ9": 39,
+   "EzWsdEom7kaCvviTcLv6DNQtgNGz9fiARozGBzdstZ1d": 1,
+   "F1Mq5E3Tzar14ZPsp936AHJHbbpKciPxaPFDDEMyjp7E": 3,
+   "F1NwrbMqor6NbvgdubPbCSAbso71ArPf2Z6XuQRoXVjN": 5,
+   "F3wDPhmV3jtoUokAD5XmyrXg4BabBoY1dSWNbr1yGWdT": 7,
+   "F4Pmco2o4uKcQ9Rd9xV85BhSP6BYz3HKGKti5TrXmoon": 1,
+   "FB9GqHbCDsZ3trRxZ9ZB1ug9pquJArDi9Z5UKnDuNJAW": 2,
+   "FCuwr1acNGVktJPfN5YUdJKZ7i2FWEL4YgNpaYVdtiuY": 8,
+   "FLKL1m8BJhD5qAfj2dXvaojJ55tZYsv199wqWRHTqYn1": 3,
+   "FMqs7xfDVrm21bs2RWBDu7Wg4BVT5UaGcccpmtqYx9Lc": 15,
+   "FNZx9wD32eStfquJKoak6ZdaHGoHr1BHDQ2hKGtTrcHM": 25,
+   "FPC8u8WP1VjEojyMwbySWZr9i2yNMZViVCtZ2SN3ZZvi": 2,
+   "FRHWTVujYgjEA2NrtGQd9jbZdH6FXR9pSkNTeXWR2rW1": 70,
+   "FZvCBjdaVZg3EHCHLjL4a1m3CrCDD8PHByiSwyf47p5y": 21,
+   "FcREKaxPNkJ8MiusUJM41t7v5a1FdTiF3BSCfbZHXCLX": 12,
+   "FfeAWxgo7m9eUYquLWRrA5pRRYp1aheRYtaXJ5WB7zCz": 26,
+   "Fg1LUB4ogL1bqttTvGnqhzmaaGD5VGihaY9ukiTYbLZo": 1,
+   "FhmJ8uYdZNbruNoPcknoe4dpd9yRgUAjCpK2GDPzQdcL": 22,
+   "FnTHvrhifpF8n8QEannssKqG8r1eW9MFz4rxdpfNTTWW": 25,
+   "FqGf4XaDHKdz66BVWxM7XpzipiNhKsf4SMuj215kVaSG": 8,
+   "FsnbxyG3d556Edyw7DURE3Dv3nk1QtcycN4bQeWqLHZp": 6,
+   "Fw4Au3TEpNmvxx7j4uXNhuMM6RuAnnzApeJNWGL2tcZU": 8,
+   "FzsdFo2bnJ1698Ys9NH5rBhT3RHb1jN4DBTzGREuAvwG": 7,
+   "G1WCbJpgAonHoe46azuASMvD5y2idXojXz1S27sxMgJn": 7,
+   "G4F8ne5w63t6NTSWNEy4yRNAcdCiyeuPMczETTDCaeYd": 25,
+   "G58Euy3524iNmi75pe21RxAU62pu2JZzdD8vSLhbnPYk": 4,
+   "G79i75PtXox7ZD17MUCUm4FQ8qZJH995VwESMdyHJsC4": 5,
+   "GNLH73afBEPxwPz5G1ZS7YTMPAg5wZkimsFWW3f5B8jQ": 6,
+   "GNyBH952sjxjhKAPuvritgTbRjXa1Xy87c2sacrPQ6BL": 4,
+   "GakY9SQzAwriPqbhAv3kYSfM668DGUhsWZXMzrMR79Hk": 37,
+   "GdqoteP6qNqpdFSLjpjBnvGX6W1FsoDVcL8omhGfhN3c": 8,
+   "GiVNYvt8GVBzixDVgPjUVCHK7KkezQKVCmBd2W85tx7x": 6,
+   "GkJkFYe4Qkec52rnk72FRme2AfFrvPcsS3ySue8SDL1b": 2,
+   "GmJqZpE5zewAMdZqKVzuxcA9CzYntyQfTZH5zSuMFhfg": 27,
+   "GpEKud3JpJDc5D3Gek8UVCb6vAiahGmDUZMQFnf5btai": 2,
+   "Gs4j462qfSPWSmyFTLxNsAyGKgULDXqHyZoF9K9zsCkZ": 10,
+   "Gyt7Kf7EXY2Az7SB432gQgAv86TmfRrEbku9L3yUd3Ry": 5,
+   "H4jYr7ZBGaGjr99kXWbdCistoDengNopZncsXvJt6m5u": 2,
+   "HDTsUEVZzTenPbe9LMa7ryppSPDtYgi2CWEfyHveiWFb": 8,
+   "HGYyQMyAUpv2RE56FQfkmZdEehkkeaaEJJ4m71XGZp8J": 10,
+   "HMQadARwrTkJCsYJrjmqWAxy9Uy1SmmdMGnmVXFZ7k8": 22,
+   "HUZSMiQYcYwk2nCGjvKfjNJX26xaGcuFWE9e9ikibkGr": 7,
+   "HW6Ad84iiNfUFTf2xnaTiCAB1xgLHVBLKUcmzXqGjswF": 5,
+   "HWzyTxgfb2EH2mwZL5nMqovg2EzARK1LEn2hwXJZyfxe": 8,
+   "HZfkaGdx2wBa6CUnCrRofrfXk7NC6WCdVuBNTuFC2DDc": 29,
+   "He7DTMP8exAaky86cF4TCqzMxDptCnvWBCXo9UgZS866": 7,
+   "HmonqRwasZWGbcpgVLmEGf9TXeypynuLCepV2GPpump": 4,
+   "HxpLqQH9zmM52VHF4DZaMr9s5QXmXe49R5G7RrYtu6ZT": 14,
+   "HzXHZFyYLJiVN5SwpJmm1E9k1FpnsCFBReJptNBkK3yh": 53,
+   "J5LN1d8r1tpE3qwTydVdfTtaVJVmQpLGXmKunBys4giA": 22,
+   "J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump": 4,
+   "JDpXyYeupG2bSWTFkY3tqBfB4F8WnTgbzEUkygR3hSHj": 6,
+   "Jz1d7xHdUCmM5VEBDf6NZiTLWXuGgg2WSRBgXVpb5hM": 13,
+   "KPZ7PDnmiScRRohMS3wMGAVN9znXotVR6HVAZCeUXXZ": 29,
+   "NJ9Cbs7SzkZtog8bro19kg9EtzbXdAdR1Ddid7j6FfN": 32,
+   "QigxpUFT4eRBH6Gpcjb7QNCHgnaJvz8taMJE1XNLebn": 20,
+   "RP3s7LPpmATjoi3YFqhdSacY4vfegfBsBfLsFHuZAQd": 5,
+   "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb": 25,
+   "SVZQmciEcTMPnYSdahh9uSKp8hq7R8uQts4EQxemEnd": 3,
+   "So11111111111111111111111111111111111111112": 2443,
+   "TTWofwAge91oFhZs7kpQdyrVRkmevgM88xijGvQFbKo": 6,
+   "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp": 2,
+   "Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg": 1,
+   "Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x": 1,
+   "Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu": 1,
+   "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp": 1,
+   "Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc": 4,
+   "XsgSaSvNSqLTtFuyWPBhK9196Xb9Bbdyjj4fH3cPJGo": 1,
+   "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re": 1,
+   "atmLs9Lzm9RsvRkvq3REHSAZVRRE2UFCM7B9EpPhVYN": 7,
+   "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn": 33,
+   "v1rmzuerH88WNR1jCsjQVRNyM4UdHp8K7ai93f8EqSq": 14
+  },
+  "pumpswap_nonzero_by_quote_mint": {},
+  "trailing_by_class": {
+   "mixed": {
+    "zero": 41
+   },
+   "no_amm_trade_ix": {
+    "zero": 31
+   },
+   "non_wsol_only": {
+    "zero": 3000
+   },
+   "pump_trade_quote_other": {
+    "zero": 212
+   },
+   "pump_trade_quote_wsol_or_zero": {
+    "zero": 1396
+   },
+   "wsol_only": {
+    "zero": 2402
+   }
+  },
+  "wsol_only_BuyEvents": {
+   "total": 1495
+  },
+  "wsol_only_SellEvents": {
+   "total": 907
+  },
+  "wsol_only_txs_excluding_episode_pool": 2384,
+  "wsol_only_txs_truncated_excluding_episode_pool": 8
+ },
+ "wsol_mint": {
+  "len": 82,
+  "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "transfer_fee_config": null
+ }
+}

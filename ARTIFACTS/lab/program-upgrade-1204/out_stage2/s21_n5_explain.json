@@ -1,0 +1,19 @@
+{
+ "post": {
+  "n": 36,
+  "by_ix_set": {
+   "[\"pump_amm.boost_buy_and_burn\", \"pump_amm.e445a52e51cb9a1d\"] <- [\"pump_amm.BuyEvent\"]": 21,
+   "[\"pump.e445a52e51cb9a1d\", \"pump.multi_hop_curve_swap\", \"pump_amm.multi_hop_swap\"] <- [\"pump.TradeEvent\"]": 2,
+   "[\"pump_amm.e445a52e51cb9a1d\", \"pump_amm.multi_hop_swap\"] <- [\"pump_amm.BuyEvent\"]": 3,
+   "[\"pump.e445a52e51cb9a1d\", \"pump.multi_hop_curve_swap\", \"pump_amm.e445a52e51cb9a1d\", \"pump_amm.multi_hop_swap\"] <- [\"pump.TradeEvent\", \"pump_amm.BuyEvent\"]": 6,
+   "[\"pump.e445a52e51cb9a1d\", \"pump.multi_hop_curve_swap\", \"pump_amm.e445a52e51cb9a1d\", \"pump_amm.multi_hop_swap\"] <- [\"pump.TradeEvent\", \"pump_amm.SellEvent\"]": 2,
+   "[\"pump_amm.e445a52e51cb9a1d\", \"pump_amm.multi_hop_swap\"] <- [\"pump_amm.SellEvent\"]": 2
+  }
+ },
+ "pre": {
+  "n": 3,
+  "by_ix_set": {
+   "[\"pump_amm.boost_buy_and_burn\", \"pump_amm.e445a52e51cb9a1d\"] <- [\"pump_amm.BuyEvent\"]": 3
+  }
+ }
+}

@@ -26,7 +26,7 @@ MIG = json.load(open(BASE / "raw" / "migrate_index.json"))
 TAXNAME = lambda n: "tax" in n.lower() or "block0" in n.lower() or "block_0" in n.lower()
 cov = {"A1": {"slots": [], "hours": collections.Counter(), "txs": 0, "txs_by_program": collections.Counter()}, "A2": {"slots": [], "hours": collections.Counter(), "txs": 0, "txs_by_program": collections.Counter()}}
 tax_fields_seen = collections.defaultdict(int)   # "<idl>.<event>.<field>" -> events scanned
-trig = collections.Counter(); trade_rows = []; creates = collections.defaultdict(set)   # slot -> mints with a CreateEvent
+stop_rows = []; trig = collections.Counter(); trade_rows = []; creates = collections.defaultdict(set)   # slot -> mints with a CreateEvent
 trail8 = collections.Counter()
 
 
@@ -109,7 +109,7 @@ for src in ("A1", "A2", "M"):
         if not t["b0"]: d["block0_fee_zero_by_quote"][t["q"]] += 1; continue
         d["block0_fee_nonzero"] += 1; d["block0_fee_nonzero_by_quote"][t["q"]] += 1
         d["nonzero_top_level_program_shape"][f"pump_top={t['pump_top']}|amm_top={t['amm_top']}"] += 1
-        if t["amm_top"] and not t["pump_top"]: trig["STOP block0_fee nonzero on a trade whose tx has a PumpSwap top-level ix and no pump top-level ix"] += 1
+        if t["amm_top"] and not t["pump_top"]: stop_rows.append({"sig": t["sig"], "slot": t["slot"], "quote": t["q"], "src": t["src"], "mint_creation_class_filled_below": True}); trig["STOP block0_fee nonzero on a trade whose tx has a PumpSwap top-level ix and no pump top-level ix"] += 1
         if t["mint"] in tx_has_create.get(t["sig"], ()): cl = "in_create_tx"
         elif t["mint"] in creates.get(t["slot"], ()): cl = "same_slot_create_event"
         elif created_at.get(t["mint"]) is None: cl = "undetermined"
@@ -127,5 +127,5 @@ res = {"T_tax_slot": T_TAX_SLOT, "A1_last_slot": A1_LAST, "coverage": {"A1": cov
        "coverage_A1_plus_A2": {"n_blocks": len(cov["A1"]["slots"]) + len(cov["A2"]["slots"]), "n_distinct_hours": len(allh), "n_distinct_hours_le_2026-12-05T03Z": sum(1 for h in allh if h <= "2026-12-05T03Z"), "hours": dict(sorted(allh.items())),
                           "n_successful_txs": cov["A1"]["txs"] + cov["A2"]["txs"], "all_A2_slots_after_T_tax": all(s > T_TAX_SLOT for s in cov["A2"]["slots"]), "all_A1_slots_before_T_tax": all(s < T_TAX_SLOT for s in cov["A1"]["slots"])},
        "item2_block0_fee_by_source": res_i2, "pumpswap_trailing8_by_quote": dict(trail8), "tax_like_field_names_seen_on_pumpswap_or_migrate_events": dict(tax_fields_seen),
-       "triggers": dict(trig), "rpc_attempts": c.total_calls, "bonding_curve_reads": len(need)}
+       "triggers": dict(trig), "stop_class_trades_pumpswap_top_level_no_pump_top_level": stop_rows, "rpc_attempts": c.total_calls, "bonding_curve_reads": len(need)}
 (OUT / "s49_stage2_coverage_triggers.json").write_text(json.dumps(res, indent=1, sort_keys=True)); print(json.dumps(res, indent=1, sort_keys=True)[:6000])
